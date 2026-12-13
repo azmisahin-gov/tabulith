@@ -1,7 +1,7 @@
 {
   "name": "@tabulith/profile-telecom-tr",
-  "version": "1.0.0",
-  "description": "Tabulith Türkçe telekom genel profili ve sürümlü kod sözlüğü",
+  "version": "1.1.0",
+  "description": "Tabulith Türkçe telekom profilleri ve sürümlü kod sözlükleri",
   "license": "Apache-2.0",
   "type": "module",
   "main": "./dist/index.js",
@@ -26,6 +26,10 @@
   "dependencies": {
     "@tabulith/parser-core": "workspace:*",
     "@tabulith/record-schema": "workspace:*"
+  },
+  "devDependencies": {
+    "@tabulith/adapter-csv": "workspace:*",
+    "@tabulith/validation": "workspace:*"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",

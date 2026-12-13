@@ -1,0 +1,19 @@
+{
+  "name": "tabulith-sdk-pilot",
+  "version": "1.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Tabulith SDK tarball iç entegrasyon pilotu",
+  "scripts": {
+    "start": "node index.mjs"
+  },
+  "dependencies": {
+    "@tabulith/adapter-csv": "^1.1.0",
+    "@tabulith/adapter-xlsx": "^1.1.0",
+    "@tabulith/export-jsonl": "^1.0.0",
+    "@tabulith/parser-core": "^1.0.0",
+    "@tabulith/profile-telecom-tr": "^1.1.0",
+    "@tabulith/record-schema": "^1.0.0",
+    "@tabulith/validation": "^1.0.0"
+  }
+}

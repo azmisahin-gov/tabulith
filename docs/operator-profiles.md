@@ -16,6 +16,11 @@ operatör adı veya sütun sırası sabit kodlanmaz.
 - `columns`: alan → alternatif başlık listesi.
 - `footerPatterns`: altbilgi/lejant başlangıçları.
 - `dictionary`: sürümlü kod sözlüğü.
+- `validFrom`, `validTo`: profilin geçerlilik tarih aralığı; bilinmiyorsa `null`.
+- `testedFormats`: profille doğrulanmış girdi biçimleri.
+- `worksheetLayout`: sayfa/çalışma sayfası düzeni açıklaması.
+- `reportedCountScope`: kaynakta bildirilen sayının hangi satır kümesini kapsadığı.
+- `goldenTestIds`: profile ait altın test örnek kimlikleri.
 
 ## Sözlük kuralı
 
@@ -38,6 +43,25 @@ Genel Türk telekom profili şunları tanımlar:
 Bu profil resmî bir operatör şartnamesi değildir. Yeni operatör profili eklenirken sütun
 eşlemesi ve kod sözlüğü gerçek sentetik örnekle test edilmelidir.
 
-OCR ile üretilen metinlerde tip ve yön alanları yalnız bu profilin sözlüğüyle kesinleşir.
+## Operatör bazlı sentetik profiller
+
+Aşağıdaki profiller operatör adı taşır ancak **resmî şartname değildir**. Her biri yalnız
+kendi sentetik altın fixture'ı ile doğrulanmış örnek sütun eşlemesi ve kod sözlüğü içerir.
+Gerçek operatör dökümü için kaynak dokümanı ve yetkili örnek ayrıca doğrulanmalıdır.
+
+| Profil kimliği    | Sürüm | Tarih/saat biçimi      | Süre biçimi | Fixture                                         |
+| ----------------- | ----- | ---------------------- | ----------- | ----------------------------------------------- |
+| `vodafone-tr`     | 1.0.0 | `yyyy-MM-dd HH:mm:ss`  | `seconds`   | `fixtures/golden/operators/vodafone-tr.csv`     |
+| `turkcell-tr`     | 1.0.0 | `dd.MM.yyyy` + `HH:mm` | `mm:ss`     | `fixtures/golden/operators/turkcell-tr.csv`     |
+| `turk-telekom-tr` | 1.0.0 | `dd/MM/yyyy HH:mm:ss`  | `hh:mm:ss`  | `fixtures/golden/operators/turk-telekom-tr.csv` |
+
+Her fixture'ın beklenen kayıtları ve manifesti aynı dizindeki `.expected.json` dosyasındadır.
+`pnpm test`, bu dosyaları birebir karşılaştırır; kayıt, uyarı, kaynak konumu veya sayım
+bilgisi değişirse test kırılır.
+
+Profil sürümü ile sözlük sürümü birlikte artırılır. Daha önce üretilen manifestten hangi
+profil ve sözlük sürümünün kullanıldığı okunabilir.
+
+OCR ile üretilen metinlerde tip ve yön alanları yalnız seçili profilin sözlüğüyle kesinleşir.
 Sözlükte bulunmayan veya OCR'da karışan kodlar `bilinmiyor` olur; kayıt inceleme durumuna
 ayrılır.

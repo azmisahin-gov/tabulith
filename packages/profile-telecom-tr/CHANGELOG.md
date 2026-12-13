@@ -1,5 +1,13 @@
 # @tabulith/profile-telecom-tr
 
+## 1.1.0
+
+### Minor Changes
+
+- Şifreli OOXML/XLSX (Agile ve Standard) desteği, Vodafone/Turkcell/Türk Telekom sentetik
+  operatör profilleri, operatör altın fixture seti ve SDK tarball iç entegrasyon pilotu
+  eklendi.
+
 ## 1.0.0
 
 ### Major Changes

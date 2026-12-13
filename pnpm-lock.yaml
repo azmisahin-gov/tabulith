@@ -167,6 +167,12 @@ importers:
       '@e965/xlsx':
         specifier: ^0.20.3
         version: 0.20.3
+      '@noble/ciphers':
+        specifier: ^2.5.0
+        version: 2.5.0
+      '@noble/hashes':
+        specifier: ^2.5.0
+        version: 2.5.0
       '@tabulith/parser-core':
         specifier: workspace:*
         version: link:../parser-core
@@ -225,6 +231,13 @@ importers:
       '@tabulith/record-schema':
         specifier: workspace:*
         version: link:../record-schema
+    devDependencies:
+      '@tabulith/adapter-csv':
+        specifier: workspace:*
+        version: link:../adapter-csv
+      '@tabulith/validation':
+        specifier: workspace:*
+        version: link:../validation
 
   packages/record-schema: {}
 
@@ -1160,6 +1173,14 @@ packages:
   '@napi-rs/canvas@1.2.1':
     resolution: {integrity: sha512-dTFJYKi4eE9Yr9FlLi7hN/Q+15VVmpnA1HrKkTzGQuWiVw5MWBL2reLXAaXUMENmzKxtlqYCtCp1NIeQqx+uEA==}
     engines: {node: '>= 10'}
+
+  '@noble/ciphers@2.5.0':
+    resolution: {integrity: sha512-8GB6VZwFrAex77/Mu3UBHhoTKxod8lc0yXxoGyhhyp9uXDLBVE4LoIQCJyOcQInmU7s7GcT0jqa3Vm7aTu7Xww==}
+    engines: {node: '>= 20.19.0'}
+
+  '@noble/hashes@2.5.0':
+    resolution: {integrity: sha512-SJV8dKyHXdSX3YveupF9LGoP5fzCZVsB0uC9m30zc0b3/K6yElQq4VKAaCnw06yr2/sznoE7FrBBFRVtiUi7nA==}
+    engines: {node: '>= 20.19.0'}
 
   '@pdf-lib/standard-fonts@1.0.0':
     resolution: {integrity: sha512-hU30BK9IUN/su0Mn9VdlVKsWBS6GyhVfqjwl1FjZN4TxP6cCw0jP2w7V3Hf5uX7M0AZJ16vey9yE0ny7Sa59ZA==}
@@ -3945,6 +3966,10 @@ snapshots:
       '@napi-rs/canvas-linux-x64-musl': 1.2.1
       '@napi-rs/canvas-win32-arm64-msvc': 1.2.1
       '@napi-rs/canvas-win32-x64-msvc': 1.2.1
+
+  '@noble/ciphers@2.5.0': {}
+
+  '@noble/hashes@2.5.0': {}
 
   '@pdf-lib/standard-fonts@1.0.0':
     dependencies:

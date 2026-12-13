@@ -1,11 +1,24 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { utils, write, type WorkBook, type WorkSheet } from "@e965/xlsx";
-import { bytesInputSource, createParser, type ParserEvent } from "@tabulith/parser-core";
+import {
+  bytesInputSource,
+  createParser,
+  DEFAULT_LIMITS,
+  type ParserEvent,
+} from "@tabulith/parser-core";
 import { telecomTrProfile } from "@tabulith/profile-telecom-tr";
 import { toExportRecord, type ExportRecord, type Manifest } from "@tabulith/record-schema";
 import { xlsxAdapter } from "./adapter.js";
 
 const HEADER = ["Tarih Saat", "Arayan", "Aranan", "Tür", "Yön", "Süre"];
+const FIXTURE_PASSWORD = "Tabulith-Test-2026";
+
+function fixtureBytes(name: string): Uint8Array {
+  return new Uint8Array(
+    readFileSync(new URL(`../../../fixtures/golden/xlsx/${name}`, import.meta.url)),
+  );
+}
 
 function toBytes(workbook: WorkBook, bookType: "xlsx" | "biff8"): Uint8Array {
   const output = write(workbook, { type: "array", bookType });
@@ -28,11 +41,11 @@ function basicSheet(): WorkSheet {
 
 interface RunResult {
   records: ExportRecord[];
-  manifest: Manifest;
+  manifest: Manifest | null;
   events: ParserEvent[];
 }
 
-async function runXlsx(
+async function runXlsxRaw(
   bytes: Uint8Array,
   fileName = "kayitlar.xlsx",
   password?: string,
@@ -53,8 +66,17 @@ async function runXlsx(
     if (event.type === "record") records.push(toExportRecord(event.record));
     if (event.type === "complete") manifest = event.manifest;
   }
-  if (!manifest) throw new Error("complete olayı gelmedi");
   return { records, manifest, events };
+}
+
+async function runXlsx(
+  bytes: Uint8Array,
+  fileName = "kayitlar.xlsx",
+  password?: string,
+): Promise<RunResult & { manifest: Manifest }> {
+  const result = await runXlsxRaw(bytes, fileName, password);
+  if (!result.manifest) throw new Error("complete olayı gelmedi");
+  return { ...result, manifest: result.manifest };
 }
 
 describe("XLSX altın davranışı", () => {
@@ -155,5 +177,68 @@ describe("XLSX altın davranışı", () => {
     expect(events.some((event) => event.type === "error" && event.code === "FILE_CORRUPT")).toBe(
       true,
     );
+  });
+});
+
+describe("Şifreli OOXML/XLSX", () => {
+  it("Agile AES/SHA-512 dosyayı parolayla çözer", async () => {
+    const { records, manifest, events } = await runXlsx(
+      fixtureBytes("sifreli-agile.xlsx"),
+      "sifreli-agile.xlsx",
+      FIXTURE_PASSWORD,
+    );
+
+    expect(records).toHaveLength(2);
+    expect(records[0]?.kaynak.satir_no).toBe(2);
+    expect(manifest.kaynak_dosya.sifreli).toBe(true);
+    expect(manifest.kaynak_dosya.sifreleme_yontemi).toContain("Agile");
+    expect(manifest.kaynak_dosya.sifreleme_yontemi).not.toContain(FIXTURE_PASSWORD);
+    expect(JSON.stringify(manifest)).not.toContain(FIXTURE_PASSWORD);
+    expect(JSON.stringify(events)).not.toContain(FIXTURE_PASSWORD);
+  });
+
+  it("Standard AES-128/SHA-1 dosyayı parolayla çözer", async () => {
+    const { records, manifest } = await runXlsx(
+      fixtureBytes("sifreli-standard.xlsx"),
+      "sifreli-standard.xlsx",
+      FIXTURE_PASSWORD,
+    );
+
+    expect(records).toHaveLength(2);
+    expect(manifest.kaynak_dosya.sifreli).toBe(true);
+    expect(manifest.kaynak_dosya.sifreleme_yontemi).toContain("Standard");
+  });
+
+  it("parola verilmezse PASSWORD_REQUIRED üretir", async () => {
+    const { events } = await runXlsxRaw(fixtureBytes("sifreli-agile.xlsx"), "sifreli-agile.xlsx");
+    expect(
+      events.some((event) => event.type === "error" && event.code === "PASSWORD_REQUIRED"),
+    ).toBe(true);
+  });
+
+  it("yanlış parolada WRONG_PASSWORD üretir ve kayıt üretmez", async () => {
+    const { records, events } = await runXlsxRaw(
+      fixtureBytes("sifreli-agile.xlsx"),
+      "sifreli-agile.xlsx",
+      "yanlis-parola",
+    );
+    expect(records).toHaveLength(0);
+    expect(events.some((event) => event.type === "error" && event.code === "WRONG_PASSWORD")).toBe(
+      true,
+    );
+  });
+
+  it("şifreli OOXML dosyasını probe aşamasında tanır", async () => {
+    const result = await xlsxAdapter.probe({
+      fileName: "sifreli-agile.xlsx",
+      bytes: fixtureBytes("sifreli-agile.xlsx"),
+      limits: DEFAULT_LIMITS,
+    });
+    expect(result.format).toBe("xlsx");
+    expect(result.reasonCodes).toContain("OLE_ENCRYPTED_OOXML");
+  });
+
+  it("adaptör parola yeteneğini bildirir", () => {
+    expect(xlsxAdapter.capabilities.password).toBe(true);
   });
 });

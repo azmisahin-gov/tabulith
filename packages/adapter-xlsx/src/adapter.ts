@@ -15,12 +15,13 @@ import {
   type RecordDraft,
 } from "@tabulith/parser-core";
 import type { Cell, CellValueType, ScalarValue } from "@tabulith/record-schema";
+import { decryptOoxml, detectOoxmlEncryption } from "./encrypted.js";
 
 const ADAPTER_ID = "xlsx";
 const ADAPTER_VERSION = "0.1.0";
 
 const CAPABILITIES: AdapterCapabilities = {
-  password: false,
+  password: true,
   ocr: false,
   streaming: true,
   worker: true,
@@ -193,6 +194,18 @@ async function probe(context: ProbeContext): Promise<ProbeResult> {
   }
 
   if (startsWith(bytes, OLE_SIGNATURE)) {
+    try {
+      const encryption = detectOoxmlEncryption(bytes);
+      if (encryption.encrypted) {
+        return {
+          score: 92,
+          format: "xlsx",
+          reasonCodes: ["OLE_ENCRYPTED_OOXML"],
+        };
+      }
+    } catch {
+      // Bozuk OLE kapsayıcısı probe aşamasında hata olarak döndürülmez.
+    }
     if (containsAscii(bytes, "EncryptedPackage") || containsAscii(bytes, "EncryptionInfo")) {
       return {
         score: 92,
@@ -218,15 +231,15 @@ async function probe(context: ProbeContext): Promise<ProbeResult> {
   return { score: 0, format: "xlsx", reasonCodes: ["NO_SIGNATURE"] };
 }
 
-function readWorkbook(context: AdapterParseContext): WorkBook {
-  if (startsWith(context.bytes, OLE_SIGNATURE) && context.bytes.length < 512) {
+function readWorkbook(context: AdapterParseContext, bytes: Uint8Array = context.bytes): WorkBook {
+  if (startsWith(bytes, OLE_SIGNATURE) && bytes.length < 512) {
     throw new ParserError("FILE_CORRUPT", { detail: "OLE kapsayıcısı eksik veya kesilmiş" });
   }
-  if (startsWith(context.bytes, ZIP_SIGNATURE) && context.bytes.length < 22) {
+  if (startsWith(bytes, ZIP_SIGNATURE) && bytes.length < 22) {
     throw new ParserError("FILE_CORRUPT", { detail: "ZIP kapsayıcısı eksik veya kesilmiş" });
   }
   try {
-    return read(context.bytes, {
+    return read(bytes, {
       type: "array",
       cellFormula: true,
       cellNF: true,
@@ -243,9 +256,15 @@ function readWorkbook(context: AdapterParseContext): WorkBook {
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     const normalized = message.toLowerCase();
-    if (normalized.includes("password")) {
+    if (normalized.includes("password is incorrect")) {
+      throw new ParserError("WRONG_PASSWORD");
+    }
+    if (normalized.includes("password-protected") || normalized.includes("password protected")) {
+      if (context.password === undefined) {
+        throw new ParserError("PASSWORD_REQUIRED");
+      }
       throw new ParserError("ENCRYPTION_UNSUPPORTED", {
-        detail: "XLSX/XLS dosya şifrelemesi bu sürümde çözülmüyor",
+        detail: "BIFF/XLS dosya şifrelemesi bu sürümde desteklenmiyor",
       });
     }
     if (normalized.includes("encrypt")) {
@@ -265,7 +284,24 @@ async function* parse(context: AdapterParseContext): AsyncGenerator<AdapterEvent
     throw new ParserError("CANCELLED");
   }
 
-  const workbook = readWorkbook(context);
+  const detection = detectOoxmlEncryption(context.bytes);
+  let workbookBytes = context.bytes;
+  let encryptionMethod: string | null = null;
+  if (detection.encrypted) {
+    if (detection.kind === "unsupported") {
+      throw new ParserError("ENCRYPTION_UNSUPPORTED", {
+        detail: detection.method ?? "bilinmeyen OOXML şifrelemesi",
+      });
+    }
+    if (context.password === undefined) {
+      throw new ParserError("PASSWORD_REQUIRED");
+    }
+    const decrypted = await decryptOoxml(context.bytes, context.password);
+    workbookBytes = decrypted.bytes;
+    encryptionMethod = decrypted.method;
+  }
+
+  const workbook = readWorkbook(context, workbookBytes);
   const sheetNames = workbook.SheetNames;
   if (sheetNames.length === 0) {
     throw new ParserError("FILE_CORRUPT", { detail: "çalışma kitabında sayfa bulunamadı" });
@@ -276,8 +312,8 @@ async function* parse(context: AdapterParseContext): AsyncGenerator<AdapterEvent
     });
   }
 
-  if (containsAscii(context.bytes, "EncryptedPackage")) {
-    yield { type: "source-info", encrypted: true, encryptionMethod: "OOXML-CFB" };
+  if (encryptionMethod !== null) {
+    yield { type: "source-info", encrypted: true, encryptionMethod };
   }
 
   for (let sheetIndex = 0; sheetIndex < sheetNames.length; sheetIndex += 1) {

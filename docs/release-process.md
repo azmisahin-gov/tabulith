@@ -24,12 +24,14 @@ değiştirilmez; düzeltme yeni sürümle yapılır.
 4. Güvenlik taramasında çözülmemiş kritik/yüksek bulgu yok.
 5. Destek matrisi, README, gizlilik ve changelog güncel.
 6. `exports`, `files`, `license` ve `repository` alanları geçerli.
-7. Chromium uçtan uca testi CSV/XLSX/XLS/PDF/ZIP, şifreli ZIP ve OCR için başarılı.
+7. Chromium uçtan uca testi CSV/XLSX/şifreli XLSX/XLS/PDF/ZIP, şifreli ZIP ve OCR için başarılı.
 8. Service worker precache listesi PDF worker'ı ve standart yazı tiplerini içeriyor; OCR
    dil paketleri precache dışında ve çevrimdışı önbellekte.
 9. Harici SDK tüketici testi yayımlanacak tarball'larla başarılı.
-10. CycloneDX SBOM üretilmiş ve sürüm artefaktına eklenmiş.
-11. Geri alma yöntemi doğrulanmış.
+10. SDK iç entegrasyon pilotu tarball'larla başarılı.
+11. CycloneDX SBOM üretilmiş ve sürüm artefaktına eklenmiş.
+12. SDK tarball'ları, `sdk-release.json` ve `SHA256SUMS` sürüm artefaktına eklenmiş.
+13. Geri alma yöntemi doğrulanmış.
 
 ## GitHub Pages
 
@@ -55,3 +57,13 @@ Release'e ekler.
 > Not: npm Trusted Publisher ayarı ve `npm-publish` environment eşleşmesi depo sahibi
 > tarafından bir kez doğrulanmalıdır. Bu ortamda gerçek npm yayını yapılmamıştır; yayın
 > sonucu platformdan doğrulanmadan başarılı sayılmaz.
+
+## SDK tarball artefaktı
+
+`pnpm release:sdk`, yayımlanabilir bütün SDK paketlerini `artifacts/sdk-tarballs/`
+altında tarball olarak üretir. Yanında `sdk-release.json` (paket adı, sürüm, dosya,
+SHA-256 ve boyut) ve `SHA256SUMS` dosyası oluşturulur. Bu artefaktlar GitHub Release'e
+eklenir ve iç entegrasyon pilotunda (`pnpm verify:sdk-pilot`) tüketilir.
+
+Tarball üretimi npm yayını değildir. npm Trusted Publishing kapısı ayrıca açılmadıkça
+paketler registry'ye gönderilmez.

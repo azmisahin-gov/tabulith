@@ -38,9 +38,14 @@ const ROWS: SupportRow[] = [
     note: "PDF.js parola doğrulaması; yanlış parola reddedilir",
   },
   {
-    format: "Şifreli XLSX/XLS",
+    format: "Şifreli XLSX (Agile/Standard)",
+    status: "destekleniyor",
+    note: "Bellek içi çözme; eksik/yanlış parola ayrı hata kodu üretir",
+  },
+  {
+    format: "Şifreli XLS (FILEPASS)",
     status: "desteklenmiyor",
-    note: "Şifre çözme kitaplığı bu sürümde yok",
+    note: "XOR/RC4/CryptoAPI kombinasyonları doğrulanmadı",
   },
 ];
 

@@ -2,6 +2,35 @@
 
 Bütün önemli değişiklikler bu dosyada tutulur. Sürüm numaraları SemVer 2.0.0 izler.
 
+## 1.1.0 — 2026-12-13
+
+### Eklendi
+
+- `@tabulith/adapter-xlsx`: OLE/CFB kapsayıcısındaki şifreli OOXML/XLSX dosyaları için
+  Agile (AES-CBC + SHA ailesi) ve Standard (AES-128 + SHA-1) bellek içi şifre çözme.
+  Eksik parola, yanlış parola ve desteklenmeyen algoritma ayrı hata kodlarıyla raporlanır.
+- `@tabulith/profile-telecom-tr`: `vodafone-tr`, `turkcell-tr` ve `turk-telekom-tr`
+  sentetik operatör profilleri ve sürümlü kod sözlükleri.
+- `fixtures/golden/operators/`: her operatör profili için CSV fixture ve birebir
+  karşılaştırılan `.expected.json` altın seti.
+- `fixtures/golden/xlsx/sifreli-agile.xlsx` ve `sifreli-standard.xlsx` sentetik şifreli
+  XLSX fixture'ları.
+- `pnpm release:sdk` ile SDK tarball artefaktları, `sdk-release.json` ve `SHA256SUMS`.
+- `examples/sdk-pilot` ve `pnpm verify:sdk-pilot` ile tarball iç entegrasyon pilotu.
+
+### Değişti
+
+- `@tabulith/adapter-xlsx` 1.1.0, `@tabulith/profile-telecom-tr` 1.1.0 ve bağımlılık
+  nedeniyle `@tabulith/adapter-zip` 1.0.1 sürümüne taşındı.
+- Şifreli XLSX/XLS satırı destek matrisinde ayrıştırıldı: XLSX Agile/Standard desteklenir,
+  XLS `FILEPASS` ve CryptoAPI/RC4 desteklenmez.
+
+### Bilinen sınırlar
+
+- CryptoAPI/RC4 ve BIFF `FILEPASS` şifrelemesi desteklenmez.
+- Operatör profilleri sentetiktir; resmî operatör şartnamesi değildir.
+- Bu sürümde npm registry'ye gerçek yayın yapılmamıştır.
+
 ## 1.0.0 — 2026-12-13
 
 ### Eklendi
