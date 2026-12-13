@@ -17,9 +17,9 @@
 Parola yalnız işlem anında kullanılır. Log, URL, `localStorage`, IndexedDB, manifest ve çıktı
 içine yazılmaz. Parola kırma, sözlük saldırısı veya koruma atlatma yapılmaz.
 
-- Şifreli PDF ve ZIP parolası UI'dan Web Worker'a tek mesajla aktarılır ve iş bitince atılır.
+- Şifreli PDF, ZIP ve XLSX parolası UI'dan Web Worker'a tek mesajla aktarılır ve iş bitince atılır.
 - Yanlış parola ayrı hata koduyla raporlanır; otomatik deneme yapılmaz.
-- Şifreli XLSX/XLS bu sürümde açılmaz; kullanıcıdan gereksiz parola istenmez.
+- Şifreli OOXML/XLSX bellek içinde çözülür; düz kopya diske yazılmaz. CryptoAPI/RC4 ve BIFF `FILEPASS` şifrelemesi desteklenmez.
 
 ## Depolama
 

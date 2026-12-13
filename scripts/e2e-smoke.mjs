@@ -111,6 +111,16 @@ try {
     expectedWarning: "Saat dilimi kaynakta yok",
   });
   await runFormat({ file: "fixtures/golden/xlsx/temel.xlsx", format: "xlsx" });
+  await runFormat({
+    file: "fixtures/golden/xlsx/sifreli-agile.xlsx",
+    format: "xlsx",
+    password: "Tabulith-Test-2026",
+  });
+  await runFormat({
+    file: "fixtures/golden/xlsx/sifreli-standard.xlsx",
+    format: "xlsx",
+    password: "Tabulith-Test-2026",
+  });
   await runFormat({ file: "fixtures/golden/xls/temel.xls", format: "xls" });
   await runFormat({ file: "fixtures/golden/pdf/temel.pdf", format: "pdf" });
   await runFormat({ file: "fixtures/golden/zip/temel.zip", format: "zip" });
@@ -158,7 +168,7 @@ try {
   }
 
   console.log(
-    "E2E smoke testi geçti: CSV, XLSX, XLS, PDF, ZIP ve şifreli ZIP ayrıştırma, OCR, özet, JSONL indirme ve çevrimdışı CSV/PDF/OCR işleme çalışıyor.",
+    "E2E smoke testi geçti: CSV, XLSX, şifreli XLSX (Agile/Standard), XLS, PDF, ZIP ve şifreli ZIP ayrıştırma, OCR, özet, JSONL indirme ve çevrimdışı CSV/PDF/OCR işleme çalışıyor.",
   );
 } finally {
   await browser.close();

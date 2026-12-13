@@ -1,5 +1,12 @@
 # @tabulith/adapter-zip
 
+## 1.0.1
+
+### Patch Changes
+
+- Updated dependencies
+  - @tabulith/adapter-xlsx@1.1.0
+
 ## 1.0.0
 
 ### Major Changes

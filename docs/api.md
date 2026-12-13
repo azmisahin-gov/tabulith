@@ -121,7 +121,21 @@ eşitliğini denetler.
 
 `createZipAdapter({ innerAdapters })` ile arşiv üyelerine özel adaptör listesi verilebilir.
 Parola yalnız `createRun({ password })` ile işlem anında geçirilir. Parola loglanmaz,
-manifeste ve çıktıya yazılmaz. Şifreli XLSX/XLS desteklenmez.
+manifeste ve çıktıya yazılmaz.
+
+`@tabulith/adapter-xlsx`, OLE/CFB kapsayıcısındaki şifreli OOXML dosyalarını bellek içinde
+çözer. Agile (AES-CBC + SHA ailesi) ve Standard (AES-128 + SHA-1) kombinasyonları test
+edilmiştir. CryptoAPI/RC4 ve BIFF `FILEPASS` şifrelemesi desteklenmez. Eksik parola
+`PASSWORD_REQUIRED`, yanlış parola `WRONG_PASSWORD`, desteklenmeyen algoritma
+`ENCRYPTION_UNSUPPORTED` üretir.
+
+```ts
+const run = await parser.createRun({
+  input: bytesInputSource("sifreli.xlsx", bytes),
+  profile: telecomTrProfile,
+  password: kullaniciParolasi,
+});
+```
 
 ## PDF OCR
 

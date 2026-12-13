@@ -28,6 +28,10 @@ jobs:
           cache: pnpm
       - name: Bağımlılıkları kur
         run: pnpm install --frozen-lockfile
+      - name: Üretim derlemesi
+        run: pnpm build
+      - name: SDK tarball sürümünü üret
+        run: pnpm release:sdk
       - name: SBOM üret
         run: pnpm sbom
       - name: Sürüm notlarını oluştur
@@ -35,8 +39,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           NOTES_FILE="docs/release-notes-${GITHUB_REF_NAME#v}.md"
+          ASSETS=(artifacts/sbom.cdx.json artifacts/sdk-tarballs/*.tgz artifacts/sdk-tarballs/sdk-release.json artifacts/sdk-tarballs/SHA256SUMS)
           if [ -f "$NOTES_FILE" ]; then
-            gh release create "$GITHUB_REF_NAME" --notes-file "$NOTES_FILE" --verify-tag artifacts/sbom.cdx.json
+            gh release create "$GITHUB_REF_NAME" --notes-file "$NOTES_FILE" --verify-tag "${ASSETS[@]}"
           else
-            gh release create "$GITHUB_REF_NAME" --generate-notes --verify-tag artifacts/sbom.cdx.json
+            gh release create "$GITHUB_REF_NAME" --generate-notes --verify-tag "${ASSETS[@]}"
           fi

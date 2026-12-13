@@ -10,7 +10,7 @@
 | `.zip`                | Destekleniyor  | Üye, kota, yol kaçışı ve iç içe arşiv testleri geçti            |
 | Şifreli `.zip`        | Destekleniyor  | ZipCrypto ve AES doğru/yanlış parola testleri geçti             |
 | Şifreli `.pdf`        | Destekleniyor  | PDF.js parola testi; doğru, yanlış ve eksik parola              |
-| Şifreli `.xlsx`       | Desteklenmiyor | Bu sürümde güvenilir OOXML şifre çözme kitaplığı yok            |
+| Şifreli `.xlsx`       | Destekleniyor  | Altın test, birim testi ve Chromium uçtan uca testi geçti       |
 | Şifreli `.xls`        | Desteklenmiyor | XOR/RC4/CryptoAPI kombinasyonları doğrulanmadı                  |
 
 Bir biçim ancak gerçek örnek dosya, beklenen kayıt ve tarayıcı testi varsa “destekleniyor”
@@ -34,6 +34,19 @@ olarak işaretlenir. Uygulama içi destek matrisi bu dosyayla aynı olmalıdır.
 - Sayı biçiminin gösterdiği baştaki sıfır kaybı `POSSIBLE_LEADING_ZERO_LOSS` ile işaretlenir.
 - Makrolar, harici bağlantılar ve gömülü nesneler çalıştırılmaz.
 - BIFF8 okunur; desteklenmeyen BIFF/şifreleme kombinasyonu açık hata üretir.
+
+## Şifreli XLSX/OOXML kapsamı
+
+- OLE/CFB kapsayıcısındaki `EncryptionInfo` ve `EncryptedPackage` akışları birlikte okunur.
+- Agile şifrelemede dosyanın kendi parametreleri kullanılır: AES-CBC, SHA-1/SHA-256/SHA-384/SHA-512 ve dosyada bildirilen spin sayısı. Her dosyada AES-256 + SHA-512 varsayılmaz.
+- Standard şifrelemede AES-128 + SHA-1 kombinasyonu desteklenir; diğer algoritmalar `ENCRYPTION_UNSUPPORTED` üretir.
+- CryptoAPI/RC4 ve BIFF `FILEPASS` şifrelemesi bu sürümde desteklenmez.
+- Parola yalnız işlem anında kullanılır; log, manifest, çıktı ve depolamaya yazılmaz.
+- Eksik parola `PASSWORD_REQUIRED`, yanlış parola `WRONG_PASSWORD`, desteklenmeyen algoritma `ENCRYPTION_UNSUPPORTED` üretir. Parola kırma denenmez.
+- Şifre çözme bellek içinde yapılır; düz kopya diske yazılmaz.
+- Kullanılan kütüphaneler `@noble/ciphers` ve `@noble/hashes` (MIT, denetlenmiş) olup yalnız yerel çalışır.
+- Altın fixture'lar `fixtures/golden/xlsx/sifreli-agile.xlsx` ve `fixtures/golden/xlsx/sifreli-standard.xlsx` dosyalarıdır; sentetik parola testlerde açıkça tanımlıdır.
+- Chromium uçtan uca testi Agile ve Standard şifreli XLSX dosyalarını kapsar.
 
 ## PDF metin kapsamı
 

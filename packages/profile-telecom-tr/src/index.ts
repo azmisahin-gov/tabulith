@@ -137,4 +137,20 @@ export const telecomTrProfile: OperatorProfile = {
   dictionary: telecomTrDictionary,
   notes:
     "MO/MT eşlemesi bu profilin açık sözleşmesidir; başka bir kaynak için doğrulanmadan kullanılmamalıdır.",
+  validFrom: null,
+  validTo: null,
+  testedFormats: ["csv", "xlsx", "xls", "pdf"],
+  worksheetLayout: "Başlık ilk 10 satırda aranır; tek veya çok sayfalı çalışma kitabı.",
+  reportedCountScope:
+    "Kaynakta bildirilen toplam varsa yalnız kabul edilen ve inceleme gerektiren kayıtlarla karşılaştırılır.",
+  goldenTestIds: ["csv/temel", "xlsx/temel", "xls/temel", "pdf/temel"],
 };
+
+export {
+  turkTelekomTrDictionary,
+  turkTelekomTrProfile,
+  turkcellTrDictionary,
+  turkcellTrProfile,
+  vodafoneTrDictionary,
+  vodafoneTrProfile,
+} from "./operators.js";

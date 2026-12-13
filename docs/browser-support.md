@@ -1,8 +1,9 @@
 # Tarayıcı Desteği
 
-Otomatik uçtan uca test, Chromium 156 (Linux) üzerinde CSV, XLSX, XLS, PDF, ZIP, şifreli
-ZIP ve taranmış PDF/OCR dosyalarıyla çalıştırılmıştır. Diğer tarayıcı ve cihazlar hedef matristir; “test edildi”
-sütunu gerçek test sonucu olmadan doldurulmaz.
+Otomatik uçtan uca test, Chromium 156 (Linux) üzerinde CSV, XLSX, şifreli XLSX (Agile ve
+Standard), XLS, PDF, ZIP, şifreli ZIP ve taranmış PDF/OCR dosyalarıyla çalıştırılmıştır.
+Diğer tarayıcı ve cihazlar hedef matristir; “test edildi” sütunu gerçek test sonucu olmadan
+doldurulmaz.
 
 | Tarayıcı                  | Hedef          | Test edildi                |
 | ------------------------- | -------------- | -------------------------- |
@@ -17,6 +18,7 @@ sütunu gerçek test sonucu olmadan doldurulmaz.
 `pnpm e2e:smoke`, üretim derlemesini Chromium'da açar ve şunları doğrular:
 
 - CSV, XLSX, XLS, PDF ve ZIP dosyaları için ikişer kayıt üretimi.
+- Şifreli XLSX (Agile ve Standard) için parola alanının kullanılması ve ikişer kayıt üretimi.
 - Şifreli ZIP için parola alanının kullanılması.
 - OCR dil paketlerinin indirilmesi, SHA-256 doğrulaması ve taranmış PDF'in iki kayda
   dönüştürülmesi; tüm OCR kayıtlarının inceleme durumunda olması.

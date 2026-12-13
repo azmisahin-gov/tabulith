@@ -91,6 +91,18 @@ export interface OperatorProfile {
   footerPatterns: readonly string[];
   dictionary: CodeDictionary;
   notes: string | null;
+  /** Profilin geçerli olduğu ilk tarih (YYYY-MM-DD); bilinmiyorsa null. */
+  validFrom?: string | null;
+  /** Profilin geçerli olduğu son tarih (YYYY-MM-DD); sürüyorsa null. */
+  validTo?: string | null;
+  /** Profille doğrulanmış girdi biçimleri. */
+  testedFormats?: readonly FileFormat[];
+  /** Sayfa/çalışma sayfası düzeni açıklaması. */
+  worksheetLayout?: string | null;
+  /** Kaynakta bildirilen kayıt sayısının hangi satır kümesini kapsadığı. */
+  reportedCountScope?: string | null;
+  /** Profile ait altın test örneği kimlikleri. */
+  goldenTestIds?: readonly string[];
 }
 
 export interface AdapterCapabilities {

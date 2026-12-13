@@ -22,6 +22,8 @@ const requiredFiles = [
   "docs/api.md",
   "examples/sdk-kullanim/index.mjs",
   "examples/sdk-kullanim/README.md",
+  "examples/sdk-pilot/index.mjs",
+  "examples/sdk-pilot/README.md",
 ];
 
 const problems: string[] = [];

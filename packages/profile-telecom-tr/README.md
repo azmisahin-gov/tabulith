@@ -1,5 +1,11 @@
 # @tabulith/profile-telecom-tr
 
-Genel Türk telekom dökümü profili ve sürümlü kod sözlüğü.
+Türk telekom dökümleri için genel ve operatör bazlı profiller ile sürümlü kod sözlükleri.
 
-Bu profil resmî bir operatör şartnamesi değildir. MO/MT yön eşlemesi yalnızca bu profilin açık sözleşmesidir.
+- `telecom-tr-genel`: Genel Türk telekom profili.
+- `vodafone-tr`, `turkcell-tr`, `turk-telekom-tr`: Sentetik operatör profilleri.
+
+Operatör bazlı profiller resmî operatör şartnamesi değildir. Her biri yalnız
+`fixtures/golden/operators/` altındaki sentetik fixture ile doğrulanmıştır. Gerçek döküm
+için kaynak dokümanı ve yetkili örnek gerekir. MO/MT yön eşlemesi yalnız profilin açık
+sözleşmesidir.

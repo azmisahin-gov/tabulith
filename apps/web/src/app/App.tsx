@@ -56,7 +56,7 @@ export function App() {
 
   const extension = file ? (file.name.toLowerCase().split(".").pop() ?? "") : "";
   const isSupported = ["csv", "xlsx", "xls", "pdf", "zip"].includes(extension);
-  const needsPassword = extension === "pdf" || extension === "zip";
+  const needsPassword = extension === "pdf" || extension === "zip" || extension === "xlsx";
   const mayContainPdf = extension === "pdf" || extension === "zip";
   const needsOcr = ocrEnabled && mayContainPdf;
   const ocrReady = ocrLanguages.length > 0 && ocrAssets.ready;
@@ -277,7 +277,7 @@ export function App() {
             ) : null}
             {file && needsPassword ? (
               <label className="field">
-                <span>Parola (şifreli PDF/ZIP için, isteğe bağlı)</span>
+                <span>Parola (şifreli PDF/ZIP/XLSX için, isteğe bağlı)</span>
                 <div className="password-row">
                   <input
                     type={showPassword ? "text" : "password"}

@@ -42,7 +42,8 @@ kütüphanesine bağımlı olamaz.
 
 ## Dış kütüphaneler
 
-- `@e965/xlsx`: XLSX/XLS (BIFF) salt okunur hücre erişimi. Formül çalıştırılmaz.
+- `@e965/xlsx`: XLSX/XLS (BIFF) salt okunur hücre erişimi ve CFB/OLE kapsayıcı okuma. Formül çalıştırılmaz.
+- `@noble/ciphers` / `@noble/hashes`: şifreli OOXML (Agile ve Standard) için AES-CBC/ECB ve SHA ailesi. MIT lisanslı, denetlenmiş, yalnız yerel çalışır; parola veya düz kopya dışarı gönderilmez.
 - `pdfjs-dist`: PDF metin katmanı, kelime koordinatları ve parola doğrulaması. Worker ve
   standart yazı tipleri aynı origin'den sunulur.
 - `@zip.js/zip.js`: ZIP okuma, ZipCrypto/AES parola doğrulaması ve akış. Web worker'lar

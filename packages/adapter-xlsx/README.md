@@ -8,5 +8,10 @@ XLSX ve XLS dosyalarını salt okunur biçimde açar.
 - Birleşik hücrelerde yalnız sol üst hücre değer kabul edilir.
 - Sayısal hücrelerde biçimin gösterdiği baştaki sıfırlar ham değerle karşılaştırılır.
 - Makrolar, harici bağlantılar ve gömülü nesneler çalıştırılmaz.
+- Şifreli OOXML/XLSX dosyaları Agile (AES-CBC + SHA ailesi) ve Standard (AES-128 +
+  SHA-1) kombinasyonları için parola ile bellek içinde çözülür.
 
-Şifreli XLSX/XLS dosyaları bu sürümde açılmaz; `ENCRYPTION_UNSUPPORTED` hatası üretilir.
+`createRun({ password })` ile parola işlem anında verilir. Eksik parola
+`PASSWORD_REQUIRED`, yanlış parola `WRONG_PASSWORD`, desteklenmeyen algoritma
+`ENCRYPTION_UNSUPPORTED` üretir. CryptoAPI/RC4 ve BIFF `FILEPASS` şifrelemesi desteklenmez.
+Parola loglanmaz, manifeste ve çıktıya yazılmaz.
