@@ -1,6 +1,6 @@
 {
   "name": "@tabulith/adapter-ocr",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Tabulith yerel OCR motoru: Tesseract.js, aynı-origin dil paketi ve SHA-256 doğrulaması",
   "license": "Apache-2.0",
   "type": "module",

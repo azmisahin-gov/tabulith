@@ -1,6 +1,6 @@
 {
   "name": "@tabulith/worker-protocol",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Tabulith UI ile Web Worker arasındaki JSON uyumlu mesaj sözleşmesi",
   "license": "Apache-2.0",
   "type": "module",
