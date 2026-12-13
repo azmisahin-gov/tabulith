@@ -15,16 +15,34 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
+  kontrol:
+    name: Pages durumu
+    runs-on: ubuntu-latest
+    outputs:
+      pages_enabled: ${{ steps.check.outputs.enabled }}
+    steps:
+      - name: Pages sitesini kontrol et
+        id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh api "repos/${{ github.repository }}/pages" >/dev/null 2>&1; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::GitHub Pages sitesi etkin değil. Depo sahibi Settings > Pages bölümünden etkinleştirmeli."
+          fi
+
   derle:
     name: PWA derlemesi
+    needs: kontrol
+    if: needs.kontrol.outputs.pages_enabled == 'true'
     runs-on: ubuntu-latest
     steps:
       - name: Depoyu al
         uses: actions/checkout@v4
       - name: Pages'i yapılandır
         uses: actions/configure-pages@v5
-        with:
-          enablement: true
       - name: pnpm kur
         uses: pnpm/action-setup@v4
         with:
@@ -56,6 +74,7 @@ jobs:
   yayinla:
     name: GitHub Pages
     needs: derle
+    if: needs.derle.result == 'success'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
