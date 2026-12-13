@@ -2,6 +2,25 @@
 
 Bütün önemli değişiklikler bu dosyada tutulur. Sürüm numaraları SemVer 2.0.0 izler.
 
+## 1.1.4 — 2026-12-13
+
+### Eklendi
+
+- `@tabulith/profile-telecom-tr`: `telecomTrProfiles` dizisi ve `findTelecomTrProfile()`
+  kimlik çözümleyicisi dışa aktarıldı.
+- Web uygulamasında genel profil ile birlikte `vodafone-tr`, `turkcell-tr` ve
+  `turk-telekom-tr` sentetik operatör profilleri de seçilebiliyor.
+- Worker, seçilen profil kimliğini kayıt defterinden çözüyor; bilinmeyen kimlik
+  `PROFILE_UNKNOWN` hatası üretmeye devam ediyor.
+- Chromium uçtan uca testine operatör profili senaryosu eklendi.
+
+### Değişti
+
+- Operatör bazlı profillerin sentetik olduğu ve resmî şartname sayılmadığı arayüzde
+  açıkça belirtiliyor.
+- `@tabulith/profile-telecom-tr` 1.2.0 sürümüne yükseltildi.
+- Uygulama sürümü 1.1.4'e yükseltildi.
+
 ## 1.1.3 — 2026-12-13
 
 ### Eklendi

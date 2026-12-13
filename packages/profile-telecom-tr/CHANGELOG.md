@@ -1,5 +1,12 @@
 # @tabulith/profile-telecom-tr
 
+## 1.2.0
+
+### Minor Changes
+
+- `telecomTrProfiles` ve `findTelecomTrProfile` dışa aktarımları eklendi. Web uygulaması
+  genel profil ile üç sentetik operatör profilini birlikte seçilebilir hale getiriyor.
+
 ## 1.1.2
 
 ### Patch Changes

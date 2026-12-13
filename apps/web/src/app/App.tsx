@@ -3,7 +3,7 @@ import { SCHEMA_VERSION, describeWarning } from "@tabulith/record-schema";
 import { toCsv } from "@tabulith/export-csv";
 import { toJsonl } from "@tabulith/export-jsonl";
 import { sanitizeDownloadBaseName } from "@tabulith/parser-core";
-import { telecomTrProfile } from "@tabulith/profile-telecom-tr";
+import { telecomTrProfiles } from "@tabulith/profile-telecom-tr";
 import { FileDropZone } from "../components/FileDropZone";
 import { SupportMatrix } from "../components/SupportMatrix";
 import { useParserJob } from "../features/parser/useParserJob";
@@ -264,6 +264,7 @@ export function App() {
             <h2>2. Profil seçin</h2>
             <p className="muted">
               Bilinmeyen profil otomatik eşlenmez. Sütun eşlemesi yalnız seçilen profille yapılır.
+              Operatör bazlı profiller sentetiktir; resmî şartname değildir.
             </p>
             <label className="field">
               <span>Operatör profili</span>
@@ -273,9 +274,11 @@ export function App() {
                 onChange={(event) => setProfileId(event.target.value)}
               >
                 <option value="">Profil seçin…</option>
-                <option value={telecomTrProfile.id}>
-                  Türkiye telekom genel ({telecomTrProfile.id} v{telecomTrProfile.version})
-                </option>
+                {telecomTrProfiles.map((profile) => (
+                  <option key={profile.id} value={profile.id}>
+                    {profile.organizationLabel} ({profile.id} v{profile.version})
+                  </option>
+                ))}
               </select>
             </label>
             {file && !isSupported ? (
