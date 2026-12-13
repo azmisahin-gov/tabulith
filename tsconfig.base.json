@@ -25,6 +25,7 @@
       "@tabulith/adapter-csv": ["./packages/adapter-csv/src/index.ts"],
       "@tabulith/adapter-xlsx": ["./packages/adapter-xlsx/src/index.ts"],
       "@tabulith/adapter-pdf": ["./packages/adapter-pdf/src/index.ts"],
+      "@tabulith/adapter-ocr": ["./packages/adapter-ocr/src/index.ts"],
       "@tabulith/adapter-zip": ["./packages/adapter-zip/src/index.ts"],
       "@tabulith/validation": ["./packages/validation/src/index.ts"],
       "@tabulith/export-jsonl": ["./packages/export-jsonl/src/index.ts"],

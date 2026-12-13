@@ -14,7 +14,7 @@ const pageErrors = [];
 page.on("pageerror", (error) => pageErrors.push(error.message));
 
 async function downloadJsonl() {
-  await page.getByRole("checkbox").first().check();
+  await page.getByRole("checkbox", { name: /hassas veri içerebileceğini/ }).check();
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "JSONL indir" }).click();
   const download = await downloadPromise;
@@ -26,6 +26,49 @@ async function downloadJsonl() {
     .map((line) => JSON.parse(line));
 }
 
+async function prepareOcr() {
+  await page.getByRole("checkbox", { name: /yerel OCR kullan/ }).check();
+  const downloadButton = page.getByRole("button", { name: /OCR paketlerini indir/ });
+  try {
+    await downloadButton.waitFor({ timeout: 10_000 });
+    await downloadButton.click();
+  } catch {
+    // Paketler zaten önbellekteyse indirme düğmesi görünmez.
+  }
+  await page.waitForSelector("text=OCR paketleri hazır ve çevrimdışı kullanılabilir.", {
+    timeout: 240_000,
+  });
+}
+
+async function runOcrFormat() {
+  await page.setInputFiles('input[type="file"]', "fixtures/golden/pdf/taranmis.pdf");
+  await page.selectOption("select", "telecom-tr-genel");
+  await prepareOcr();
+  await page.getByRole("button", { name: "İşlemi başlat" }).click();
+  await page.waitForSelector(".status--running", { timeout: 10_000 });
+  await page.waitForSelector(".status--completed", { timeout: 180_000 });
+  await page.waitForSelector("text=4. Özet", { timeout: 180_000 });
+
+  const body = await page.textContent("body");
+  if (!body?.includes("OCR ile üretilen kayıt inceleme durumundadır")) {
+    throw new Error("OCR: inceleme uyarısı arayüzde görünmedi.");
+  }
+  if (!body?.includes("Tesseract.js v7.0.0")) {
+    throw new Error("OCR: motor sürümü arayüzde görünmedi.");
+  }
+
+  const records = await downloadJsonl();
+  if (records.length !== 2) {
+    throw new Error(`OCR: iki kayıt bekleniyordu, ${records.length} bulundu.`);
+  }
+  if (!records.every((record) => record.kalite?.durum === "inceleme")) {
+    throw new Error("OCR: tüm kayıtlar inceleme durumunda olmalıydı.");
+  }
+  if (records[0]?.taraflar?.arayan_e164 !== "+905551112233") {
+    throw new Error("OCR: kaynakta beklenen E.164 değeri yok.");
+  }
+}
+
 async function runFormat({ file, format, password, expectedWarning }) {
   await page.setInputFiles('input[type="file"]', file);
   await page.selectOption("select", "telecom-tr-genel");
@@ -33,6 +76,7 @@ async function runFormat({ file, format, password, expectedWarning }) {
     await page.locator('input[type="password"]').fill(password);
   }
   await page.getByRole("button", { name: "İşlemi başlat" }).click();
+  await page.waitForSelector(".status--completed", { timeout: 60_000 });
   await page.waitForSelector("text=4. Özet", { timeout: 60_000 });
 
   const body = await page.textContent("body");
@@ -75,6 +119,7 @@ try {
     format: "zip",
     password: "gizli-parola",
   });
+  await runOcrFormat();
 
   const context = page.context();
   await page.evaluate(async () => {
@@ -92,6 +137,18 @@ try {
     await page.waitForSelector("h1");
     await runFormat({ file: "fixtures/golden/csv/temel.csv", format: "csv" });
     await runFormat({ file: "fixtures/golden/pdf/temel.pdf", format: "pdf" });
+    await page.setInputFiles('input[type="file"]', "fixtures/golden/pdf/taranmis.pdf");
+    await page.selectOption("select", "telecom-tr-genel");
+    await prepareOcr();
+    await page.getByRole("button", { name: "İşlemi başlat" }).click();
+    await page.waitForSelector(".status--completed", { timeout: 180_000 });
+    await page.waitForSelector("text=4. Özet", { timeout: 180_000 });
+    const offlineOcrRecords = await downloadJsonl();
+    if (offlineOcrRecords.length !== 2) {
+      throw new Error(
+        `OCR çevrimdışı: iki kayıt bekleniyordu, ${offlineOcrRecords.length} bulundu.`,
+      );
+    }
   } finally {
     await context.setOffline(false);
   }
@@ -101,7 +158,7 @@ try {
   }
 
   console.log(
-    "E2E smoke testi geçti: CSV, XLSX, XLS, PDF, ZIP ve şifreli ZIP ayrıştırma, özet, JSONL indirme ve çevrimdışı CSV/PDF işleme çalışıyor.",
+    "E2E smoke testi geçti: CSV, XLSX, XLS, PDF, ZIP ve şifreli ZIP ayrıştırma, OCR, özet, JSONL indirme ve çevrimdışı CSV/PDF/OCR işleme çalışıyor.",
   );
 } finally {
   await browser.close();

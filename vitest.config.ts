@@ -13,6 +13,7 @@ export default defineConfig({
       "@tabulith/adapter-csv": fromRoot("./packages/adapter-csv/src/index.ts"),
       "@tabulith/adapter-xlsx": fromRoot("./packages/adapter-xlsx/src/index.ts"),
       "@tabulith/adapter-pdf": fromRoot("./packages/adapter-pdf/src/index.ts"),
+      "@tabulith/adapter-ocr": fromRoot("./packages/adapter-ocr/src/index.ts"),
       "@tabulith/adapter-zip": fromRoot("./packages/adapter-zip/src/index.ts"),
       "@tabulith/validation": fromRoot("./packages/validation/src/index.ts"),
       "@tabulith/export-jsonl": fromRoot("./packages/export-jsonl/src/index.ts"),

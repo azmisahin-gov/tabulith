@@ -2,6 +2,35 @@
 
 Bütün önemli değişiklikler bu dosyada tutulur. Sürüm numaraları SemVer 2.0.0 izler.
 
+## 1.0.0 — 2026-12-13
+
+### Eklendi
+
+- `@tabulith/adapter-ocr`: Tesseract.js yerel OCR motoru, LSTM WASM çekirdeği ve
+  indirilebilir `tur`/`eng` dil paketleri. Dil paketleri SHA-256 ve boyutla doğrulanır.
+- PDF adaptöründe metin katmanı yetersiz sayfalar için OCR yedeği; OCR kayıtları
+  `inceleme` durumunda, motor/sürüm/dil bilgisi manifest `calisma_ortami` alanında.
+- ZIP adaptörüne `createZipAdapter({ innerAdapters })` fabrikası; arşiv içindeki PDF'ler
+  OCR ile işlenebilir.
+- Uygulamada OCR dil paketi indirme, ilerleme, çevrimdışı Cache Storage ve model boyutu
+  gösterimi.
+- `docs/api.md`, `examples/sdk-kullanim`, harici SDK tüketici testi ve CycloneDX SBOM.
+- Chromium uçtan uca testinde taranmış PDF OCR ve çevrimdışı OCR akışı.
+
+### Değişti
+
+- Tüm yayımlanabilir paketler `1.0.0` sürümüne taşındı; `publishConfig.provenance` etkin.
+- `AdapterEvent` birliğine `environment` olayı, `UnitDescriptor` ve kaynak birimine
+  `ocr_kullanildi` alanı eklendi.
+- Precache listesi OCR dil/WASM varlıklarını dışarıda bırakır; manifest küçük olduğu için
+  precache edilir.
+
+### Bilinen sınırlar
+
+- OCR deneyseldir; düşük tarama kalitesi ve karışan karakterler otomatik kesinleştirilmez.
+- Şifreli XLSX/XLS desteklenmez.
+- Chrome dışındaki gerçek tarayıcı/cihaz matrisi çalıştırılmadı.
+
 ## 0.2.0 — 2026-12-13
 
 ### Eklendi

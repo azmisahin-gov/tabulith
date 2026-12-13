@@ -1,5 +1,6 @@
 import { GlobalWorkerOptions, getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
-import type { PDFDocumentProxy } from "pdfjs-dist";
+import type { PDFDocumentProxy, PDFPageProxy } from "pdfjs-dist";
+import type { OcrEngine, OcrImage, OcrPageResult } from "@tabulith/adapter-ocr";
 import {
   ParserError,
   buildTableRecordDraft,
@@ -19,7 +20,7 @@ import type { BoundingBox } from "@tabulith/record-schema";
 const ADAPTER_ID = "pdf";
 const ADAPTER_VERSION = "0.1.0";
 
-const CAPABILITIES: AdapterCapabilities = {
+const BASE_CAPABILITIES: AdapterCapabilities = {
   password: true,
   ocr: false,
   streaming: true,
@@ -29,10 +30,24 @@ const CAPABILITIES: AdapterCapabilities = {
 
 const PDF_SIGNATURE = [0x25, 0x50, 0x44, 0x46] as const;
 
+export interface PdfOcrOptions {
+  engine: OcrEngine;
+  /** OCR için kullanılacak dil kodları; motorun dilleriyle uyumlu olmalı. */
+  languages?: readonly string[];
+  /** Bu karakter sayısının altındaki metin katmanı yetersiz sayılır. */
+  minTextCharacters?: number;
+  /** Bu güven değerinin altındaki OCR sonuçları OCR_LOW_CONFIDENCE uyarısı alır. */
+  lowConfidenceThreshold?: number;
+  /** PDF sayfasını OCR görüntüsüne dönüştürür. Varsayılan OffscreenCanvas kullanır. */
+  renderPage?: (page: PDFPageProxy, scale: number) => Promise<OcrImage>;
+  renderScale?: number;
+}
+
 export interface PdfAdapterOptions {
   workerSrc?: string;
   standardFontDataUrl?: string;
   cMapUrl?: string;
+  ocr?: PdfOcrOptions;
 }
 
 interface PdfTextItem {
@@ -373,6 +388,7 @@ function buildDraft(
   columns: Map<ProfileField, number>,
   profile: NonNullable<AdapterParseContext["profile"]>,
   baseWarnings: readonly string[],
+  forceReview: boolean,
 ): RecordDraft {
   return buildTableRecordDraft({
     cells: values,
@@ -387,7 +403,50 @@ function buildDraft(
     rawCells: null,
     baseWarnings,
     headerFieldCount: values.length,
+    forceReview,
   });
+}
+
+async function renderPageWithOffscreenCanvas(page: PDFPageProxy, scale: number): Promise<OcrImage> {
+  if (typeof OffscreenCanvas === "undefined") {
+    throw new ParserError("OCR_RENDER_FAILED", {
+      detail: "OffscreenCanvas bu tarayıcıda yok",
+    });
+  }
+  const viewport = page.getViewport({ scale });
+  const canvas = new OffscreenCanvas(Math.ceil(viewport.width), Math.ceil(viewport.height));
+  const context = canvas.getContext("2d");
+  if (!context) {
+    throw new ParserError("OCR_RENDER_FAILED", { detail: "2B bağlam oluşturulamadı" });
+  }
+  await page.render({
+    canvasContext: context as unknown as CanvasRenderingContext2D,
+    canvas: canvas as unknown as HTMLCanvasElement,
+    viewport,
+  }).promise;
+  return canvas;
+}
+
+function ocrResultToLines(result: OcrPageResult, scale: number, pageHeightPt: number): PdfLine[] {
+  let itemIndex = 0;
+  const words: PdfWord[] = result.lines.flatMap((line) =>
+    line.words.map((word) => {
+      const height = Math.max(1, (word.bbox.y1 - word.bbox.y0) / scale);
+      const centerPt = (word.bbox.y0 + word.bbox.y1) / 2 / scale;
+      const y0 = pageHeightPt - centerPt;
+      return {
+        text: word.text,
+        x0: word.bbox.x0 / scale,
+        x1: word.bbox.x1 / scale,
+        y0,
+        y1: y0 + height,
+        height,
+        itemIndex: itemIndex++,
+      } satisfies PdfWord;
+    }),
+  );
+  if (words.length === 0) return [];
+  return groupLines(words);
 }
 
 async function probe(context: ProbeContext): Promise<ProbeResult> {
@@ -417,7 +476,10 @@ export function createPdfAdapter(options: PdfAdapterOptions = {}): ParserAdapter
     id: ADAPTER_ID,
     version: ADAPTER_VERSION,
     supportedFormats: ["pdf"],
-    capabilities: CAPABILITIES,
+    capabilities: {
+      ...BASE_CAPABILITIES,
+      ocr: options.ocr !== undefined,
+    },
     probe,
     async *parse(context: AdapterParseContext): AsyncGenerator<AdapterEvent, void, unknown> {
       const loadingTask = getDocument({
@@ -431,7 +493,7 @@ export function createPdfAdapter(options: PdfAdapterOptions = {}): ParserAdapter
         ...(options.cMapUrl !== undefined ? { cMapUrl: options.cMapUrl, cMapPacked: true } : {}),
         ...(context.password !== undefined ? { password: context.password } : {}),
       });
-      yield* parseWithTask(context, loadingTask);
+      yield* parseWithTask(context, loadingTask, options.ocr);
     },
   };
 }
@@ -441,6 +503,7 @@ export const pdfAdapter: ParserAdapter = createPdfAdapter();
 async function* parseWithTask(
   context: AdapterParseContext,
   loadingTask: ReturnType<typeof getDocument>,
+  ocr: PdfOcrOptions | undefined,
 ): AsyncGenerator<AdapterEvent, void, unknown> {
   if (!context.profile) {
     throw new ParserError("COLUMN_MAPPING_MISSING", {
@@ -468,7 +531,7 @@ async function* parseWithTask(
   }
 
   try {
-    yield* parseDocument(context, pdf);
+    yield* parseDocument(context, pdf, ocr);
   } finally {
     await loadingTask.destroy();
   }
@@ -477,6 +540,7 @@ async function* parseWithTask(
 async function* parseDocument(
   context: AdapterParseContext,
   pdf: PDFDocumentProxy,
+  ocr: PdfOcrOptions | undefined,
 ): AsyncGenerator<AdapterEvent, void, unknown> {
   if (!context.profile) {
     throw new ParserError("COLUMN_MAPPING_MISSING", {
@@ -499,6 +563,9 @@ async function* parseDocument(
     });
   }
 
+  let ocrPagesUsed = 0;
+  let ocrEnvironmentSent = false;
+
   for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
     if (context.signal.aborted) {
       throw new ParserError("CANCELLED");
@@ -509,8 +576,84 @@ async function* parseDocument(
       (item) => typeof item.str === "string",
     );
     const words = items.flatMap((item, itemIndex) => splitItem(item, itemIndex));
-    const lines = groupLines(words);
+    let lines = groupLines(words);
+    const pageTextCharacters = items.reduce((sum, item) => sum + item.str.length, 0);
     const unitName = `sayfa ${pageNumber}`;
+
+    const pageWarnings: string[] = [];
+    let ocrUsed = false;
+    let ocrAttempted = false;
+    const minTextCharacters = ocr?.minTextCharacters ?? 20;
+
+    if (ocr && (lines.length === 0 || pageTextCharacters < minTextCharacters)) {
+      ocrAttempted = true;
+      if (ocrPagesUsed >= context.limits.maxOcrPages) {
+        yield {
+          type: "warning",
+          warning: { unitName, location: null, code: "OCR_PAGE_LIMIT" },
+        };
+      } else {
+        const scale = ocr.renderScale ?? 2;
+        const baseViewport = page.getViewport({ scale: 1 });
+        const pixels = baseViewport.width * baseViewport.height * scale * scale;
+        if (pixels > context.limits.maxOcrPixels) {
+          yield {
+            type: "warning",
+            warning: { unitName, location: null, code: "OCR_PAGE_LIMIT" },
+          };
+        } else {
+          const render = ocr.renderPage ?? renderPageWithOffscreenCanvas;
+          let image: OcrImage | null = null;
+          try {
+            image = await render(page, scale);
+          } catch {
+            if (context.signal.aborted) throw new ParserError("CANCELLED");
+            yield {
+              type: "warning",
+              warning: { unitName, location: null, code: "OCR_RENDER_FAILED" },
+            };
+          }
+          if (image) {
+            try {
+              const result = await ocr.engine.recognize(image, { signal: context.signal });
+              if (context.signal.aborted) throw new ParserError("CANCELLED");
+              const ocrLines = ocrResultToLines(result, scale, baseViewport.height);
+              if (ocrLines.length === 0) {
+                yield {
+                  type: "warning",
+                  warning: { unitName, location: null, code: "OCR_EMPTY_RESULT" },
+                };
+              } else {
+                lines = ocrLines;
+                ocrUsed = true;
+                ocrPagesUsed += 1;
+                if (!ocrEnvironmentSent) {
+                  ocrEnvironmentSent = true;
+                  yield {
+                    type: "environment",
+                    environment: {
+                      ocr_motoru: result.engineId,
+                      ocr_motor_surumu: result.engineVersion,
+                      ocr_dilleri: result.language.split("+"),
+                    },
+                  };
+                }
+                if (result.confidence < (ocr.lowConfidenceThreshold ?? 60)) {
+                  pageWarnings.push("OCR_LOW_CONFIDENCE");
+                }
+                pageWarnings.push("OCR_RECORD_REVIEW");
+              }
+            } catch {
+              if (context.signal.aborted) throw new ParserError("CANCELLED");
+              yield {
+                type: "warning",
+                warning: { unitName, location: null, code: "OCR_ENGINE_UNAVAILABLE" },
+              };
+            }
+          }
+        }
+      }
+    }
 
     yield {
       type: "unit-start",
@@ -520,10 +663,10 @@ async function* parseDocument(
         pageNumber,
         sheetIndex: null,
         rawLineCount: lines.length,
+        ...(ocrUsed ? { ocrUsed: true } : {}),
       },
     };
 
-    const pageWarnings: string[] = [];
     if (page.rotate !== 0) {
       pageWarnings.push("PDF_ROTATED_PAGE");
       yield {
@@ -533,10 +676,12 @@ async function* parseDocument(
     }
 
     if (lines.length === 0) {
-      yield {
-        type: "warning",
-        warning: { unitName, location: null, code: "PDF_NO_TEXT_LAYER" },
-      };
+      if (!ocrAttempted) {
+        yield {
+          type: "warning",
+          warning: { unitName, location: null, code: "PDF_NO_TEXT_LAYER" },
+        };
+      }
       yield progressEvent(context, pageNumber, pdf.numPages);
       continue;
     }
@@ -638,6 +783,7 @@ async function* parseDocument(
           header.columnMap,
           context.profile,
           warnings,
+          ocrUsed,
         ),
       };
     }

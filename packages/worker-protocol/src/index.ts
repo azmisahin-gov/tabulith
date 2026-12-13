@@ -8,6 +8,11 @@ export interface WorkerProgress {
   totalBytes: number;
 }
 
+export interface WorkerOcrOptions {
+  enabled: boolean;
+  languages: string[];
+}
+
 export interface WorkerStartRequest {
   type: "start";
   jobId: string;
@@ -17,6 +22,7 @@ export interface WorkerStartRequest {
   appVersion: string;
   /** Yalnız işlem anında kullanılır; loglanmaz ve saklanmaz. */
   password?: string;
+  ocr?: WorkerOcrOptions;
 }
 
 export interface WorkerCancelRequest {

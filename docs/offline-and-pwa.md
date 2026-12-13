@@ -8,7 +8,7 @@ Uygulama şu durumlarda çevrimdışı açılabilir:
 2. Service worker uygulama kabuğunu önbelleğe almışsa.
 3. Kullanılacak adaptör ve bağımlılıklar uygulama paketinde varsa (CSV, XLSX/XLS, PDF ve
    ZIP adaptörleri precache edilir).
-4. OCR kullanılacaksa WASM ve dil modeli önceden indirilmişse. Bu sürümde OCR yoktur.
+4. OCR kullanılacaksa WASM, worker ve seçili dil modelleri önceden indirilmişse.
 5. Tarayıcı önbelleği kullanıcı veya tarayıcı tarafından silinmemişse.
 
 İlk ziyaretin internetsiz yapılabileceği veya önbelleğin sonsuza kadar kalacağı iddia
@@ -20,11 +20,17 @@ edilmez.
   tipleri ve zorunlu statik varlıklar precache edilir.
 - Kullanıcı dosyaları, ham kayıtlar, parolalar ve çıktılar cache'e konmaz.
 - Cache adları build sürümüyle ilişkilendirilir; eski cache kontrollü temizlenir.
-- `vite-plugin-pwa` + Workbox kullanılır. Precaching için 8 MB dosya sınırı tanımlıdır.
+- `vite-plugin-pwa` + Workbox kullanılır. Precaching için 8 MB dosya sınırı tanımlıdır;
+  OCR varlıkları bu sınıra ve precache listesine dahil edilmez.
 - PDF.js worker'ı ayrı bir aynı-origin asset olarak yüklenir; çevrimdışı PDF işleme için
   bu asset de precache kapsamındadır.
 - PDF standart yazı tipleri `pnpm build` sırasında `apps/web/public/pdfjs/` altına
   kopyalanır ve aynı-origin sunulur.
+- OCR worker'ı, LSTM WASM çekirdeği ve dil modelleri `pnpm build` sırasında
+  `apps/web/public/ocr/` altına hazırlanır. Dil modelleri ve WASM ana precache listesine
+  alınmaz; kullanıcı ilk OCR kullanımında indirir. İndirilen varlıklar
+  `tabulith-ocr-varliklari-v1` Cache Storage alanında tutulur ve service worker
+  `CacheFirst` yoluyla çevrimdışı sunar.
 
 ## Doğrulanan çevrimdışı akış
 
@@ -35,6 +41,7 @@ Chromium uçtan uca testi şunları doğrular:
 3. Ağ bağlantısı kapatılır.
 4. Uygulama kabuğu çevrimdışı açılır.
 5. CSV ve PDF dosyaları çevrimdışı ayrıştırılır; JSONL indirilir.
+6. OCR paketleri indirildikten sonra taranmış PDF çevrimdışı OCR ile ayrıştırılır.
 
 ## Güncelleme
 

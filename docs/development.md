@@ -9,19 +9,25 @@ pnpm install
 
 ## Komutlar
 
-| Komut                    | Açıklama                                            |
-| ------------------------ | --------------------------------------------------- |
-| `pnpm dev`               | Vite geliştirme sunucusu                            |
-| `pnpm build`             | Bütün paketler ve PWA üretim derlemesi              |
-| `pnpm typecheck`         | TypeScript strict denetimi                          |
-| `pnpm test`              | Vitest birim ve altın testler                       |
-| `pnpm coverage`          | Kapsam raporu                                       |
-| `pnpm lint`              | ESLint                                              |
-| `pnpm format:check`      | Prettier denetimi                                   |
-| `pnpm verify:boundaries` | Paket sınırı ve yasak import kontrolü               |
-| `pnpm verify:fixtures`   | Fixture hassas veri kontrolü                        |
-| `pnpm e2e:smoke`         | Yerel Chromium ile CSV/XLSX/XLS/PDF/ZIP duman testi |
-| `pnpm verify`            | Biçim, tip, test, derleme ve yayın kontrolleri      |
+| Komut                    | Açıklama                                           |
+| ------------------------ | -------------------------------------------------- |
+| `pnpm dev`               | Vite geliştirme sunucusu                           |
+| `pnpm build`             | Bütün paketler ve PWA üretim derlemesi             |
+| `pnpm typecheck`         | TypeScript strict denetimi                         |
+| `pnpm test`              | Vitest birim ve altın testler                      |
+| `pnpm coverage`          | Kapsam raporu                                      |
+| `pnpm lint`              | ESLint                                             |
+| `pnpm format:check`      | Prettier denetimi                                  |
+| `pnpm verify:boundaries` | Paket sınırı ve yasak import kontrolü              |
+| `pnpm verify:fixtures`   | Fixture hassas veri kontrolü                       |
+| `pnpm verify:sdk`        | Harici SDK tüketici testi (tarball + npm kurulumu) |
+| `pnpm sbom`              | CycloneDX SBOM üretimi                             |
+| `pnpm e2e:smoke`         | Chromium ile CSV/XLSX/XLS/PDF/ZIP/OCR duman testi  |
+| `pnpm verify`            | Biçim, tip, test, derleme ve yayın kontrolleri     |
+
+`pnpm dev` ve `pnpm build` sırasında PDF.js ve OCR varlıkları `apps/web/public/` altına
+kopyalanır. OCR dil paketleri depoda tutulmaz; `@tesseract.js-data` paketlerinden build
+sırasında hazırlanır ve SHA-256 manifesti üretilir.
 
 Uçtan uca test için önce üretim derlemesini önizleyin:
 
@@ -38,6 +44,8 @@ E2E_BASE_URL=http://localhost:12000/ pnpm e2e:smoke
 - Çekirdek paketlere React veya DOM bağımlılığı eklenmez.
 - Testler `src/**/*.test.ts` altında tutulur.
 - Yeni dışa açık API testsiz eklenmez.
+- Tarayıcıya özgü adaptörler `capabilities` alanında `worker`, `password` ve `ocr`
+  yeteneklerini açıkça bildirir.
 
 ## Fixture kuralları
 

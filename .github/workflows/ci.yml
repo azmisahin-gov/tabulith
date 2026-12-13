@@ -46,3 +46,5 @@ jobs:
         run: pnpm verify:fixtures
       - name: Paket içerik kontrolü
         run: pnpm verify:pack
+      - name: Harici SDK tüketici testi
+        run: pnpm verify:sdk

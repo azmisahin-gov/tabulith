@@ -1,0 +1,60 @@
+{
+  "name": "@tabulith/adapter-ocr",
+  "version": "1.0.0",
+  "description": "Tabulith yerel OCR motoru: Tesseract.js, aynı-origin dil paketi ve SHA-256 doğrulaması",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/azmisahin-gov/tabulith.git",
+    "directory": "packages/adapter-ocr"
+  },
+  "dependencies": {
+    "tesseract.js": "^7.0.0"
+  },
+  "devDependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "@tesseract.js-data/eng": "^1.0.0",
+    "@tesseract.js-data/tur": "^1.0.0",
+    "pdf-lib": "^1.17.1"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "homepage": "https://azmisahin-gov.github.io/tabulith/",
+  "keywords": [
+    "tabulith",
+    "telekom",
+    "operator",
+    "cdr",
+    "typescript",
+    "ocr",
+    "tesseract",
+    "wasm"
+  ],
+  "engines": {
+    "node": ">=20.19"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "bugs": {
+    "url": "https://github.com/azmisahin-gov/tabulith/issues"
+  }
+}

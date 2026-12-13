@@ -9,5 +9,7 @@ Metin katmanı bulunan PDF dosyalarını sayfa bazında okur.
 - Sınır kutusu PDF sayfa koordinatlarında `sinir_kutusu_pt` alanına yazılır.
 - Parola korumalı PDF'lerde parola işlem anında istenir; parola loglanmaz ve saklanmaz.
 
-Taranmış PDF/OCR bu sürümde desteklenmez; metin katmanı olmayan sayfa `PDF_NO_TEXT_LAYER`
-uyarısıyla incelemeye ayrılır.
+Metin katmanı yetersiz sayfalar için isteğe bağlı OCR yedeği vardır. OCR motoru
+`@tabulith/adapter-ocr` paketinden verilir; OCR kayıtları inceleme durumundadır ve motor,
+sürüm, dil bilgisi manifeste yazılır. OCR verilmezse metin katmanı olmayan sayfa
+`PDF_NO_TEXT_LAYER` uyarısıyla atlanır.

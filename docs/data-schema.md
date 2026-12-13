@@ -70,6 +70,8 @@ açılmış üye özeti `arsiv_uyesi_sha256` alanında tutulur.
 
 - Excel kayıtları `sayfa_adi`, `sayfa_sirasi` ve `satir_no` alanlarını kullanır.
 - PDF kayıtları `sayfa_no`, `sayfa_satir_no` ve `sinir_kutusu_pt` alanlarını kullanır.
+  OCR ile üretilen PDF kayıtları aynı alanları kullanır; `kalite.durum` her zaman
+  `inceleme` olur.
 - CSV kayıtları `mantiksal_kayit_no`, `fiziksel_satir_baslangici` ve
   `fiziksel_satir_bitisi` alanlarını kullanır.
 - ZIP kayıtları `kapsayici_bicim: "zip"` ve arşiv üyesi alanlarını kullanır.
@@ -94,3 +96,8 @@ açılmış üye özeti `arsiv_uyesi_sha256` alanında tutulur.
 Manifest Türkçe alan adları kullanır: `bildirim_surumu`, `is_kimligi`, `ozet`,
 `kaynak_birimleri`, `atlanan_ogeler`, `hatalar`, `uyari_kodlari`. `atlanan_ogeler` varsayılan
 olarak yalnız konum, sınıf ve neden kodu taşır; ham metin taşımaz.
+
+OCR kullanıldığında manifest `calisma_ortami` alanı `ocr_motoru`, `ocr_motor_surumu` ve
+`ocr_dilleri` değerlerini taşır. Her kaynak biriminde `ocr_kullanildi` boolean alanı
+bulunur. OCR ile üretilen kayıtlarda `kalite.uyari_kodlari` en az `OCR_RECORD_REVIEW`
+içerir; düşük güven ayrıca `OCR_LOW_CONFIDENCE` üretir.

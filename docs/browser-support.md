@@ -1,7 +1,7 @@
 # Tarayıcı Desteği
 
-Otomatik uçtan uca test, Chromium 156 (Linux) üzerinde CSV, XLSX, XLS, PDF, ZIP ve şifreli
-ZIP dosyalarıyla çalıştırılmıştır. Diğer tarayıcı ve cihazlar hedef matristir; “test edildi”
+Otomatik uçtan uca test, Chromium 156 (Linux) üzerinde CSV, XLSX, XLS, PDF, ZIP, şifreli
+ZIP ve taranmış PDF/OCR dosyalarıyla çalıştırılmıştır. Diğer tarayıcı ve cihazlar hedef matristir; “test edildi”
 sütunu gerçek test sonucu olmadan doldurulmaz.
 
 | Tarayıcı                  | Hedef          | Test edildi                |
@@ -18,14 +18,19 @@ sütunu gerçek test sonucu olmadan doldurulmaz.
 
 - CSV, XLSX, XLS, PDF ve ZIP dosyaları için ikişer kayıt üretimi.
 - Şifreli ZIP için parola alanının kullanılması.
+- OCR dil paketlerinin indirilmesi, SHA-256 doğrulaması ve taranmış PDF'in iki kayda
+  dönüştürülmesi; tüm OCR kayıtlarının inceleme durumunda olması.
 - Özet ekranı, sayım mutabakatı ve JSONL indirme.
 - Service worker etkinleştikten sonra çevrimdışı yeniden açılış.
-- Çevrimdışı CSV ve PDF işleme (PDF worker'ı ve standart yazı tipleri precache'ten).
+- Çevrimdışı CSV, PDF ve OCR işleme (PDF worker'ı, yazı tipleri ve OCR varlıkları
+  önbellekten).
 - Sayfa hatası oluşmaması.
 
 ## Bilinen tarayıcı sınırları
 
 - PDF işleme PDF.js worker'ı ve `OffscreenCanvas`/Web Worker desteğine bağlıdır.
+- OCR, iç içe Web Worker, WASM ve Cache Storage desteğine bağlıdır. Gerekli OCR varlıkları
+  indirilmeden çevrimdışı OCR yapılamaz.
 - Çok büyük dosyalar mobil cihaz belleğini tüketebilir; test edilmemiş boyutlar
   destekleniyor diye duyurulmaz.
 - PWA kurulumu ve dosya sistemi API'leri tarayıcıya göre değişir; temel dosya seçimi her

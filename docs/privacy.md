@@ -7,8 +7,10 @@
 - Analitik, telemetri, reklam, heatmap, oturum kaydı ve bulut OCR kullanılmaz.
 - Çalışma zamanında harici CDN'den JS, WASM veya font indirilmez. PDF.js worker'ı ve
   standart yazı tipleri uygulama paketiyle aynı origin'den sunulur.
-- OCR dil modelleri ileride yalnız kullanıcı onayıyla aynı origin'den indirilecek şekilde
-  tasarlanacaktır; bu sürümde OCR yoktur.
+- OCR dil modelleri yalnız kullanıcı onayıyla aynı origin'den indirilir; SHA-256 ile
+  doğrulanır. OCR görüntüsü, OCR metni ve dil paketleri hiçbir uzak servise gönderilmez.
+- OCR motoru ve WASM dosyaları aynı origin'den sunulur; çalışma zamanı CDN bağımlılığı
+  yoktur.
 
 ## Parolalar
 
@@ -22,7 +24,9 @@ içine yazılmaz. Parola kırma, sözlük saldırısı veya koruma atlatma yapı
 ## Depolama
 
 - Ham kayıtlar varsayılan olarak kalıcı depoya yazılmaz.
-- `IndexedDB` yalnız tercih, dil ve doğrulanmış statik dil paketleri için kullanılabilir.
+- `IndexedDB` yalnız tercih ve doğrulanmış statik dil paketleri için kullanılabilir.
+- OCR dil paketleri ve motor dosyaları `tabulith-ocr-varliklari-v1` Cache Storage alanında
+  tutulur; ham kayıt veya kullanıcı dosyası bu alana yazılmaz.
 - Service worker cache'ine kullanıcı dosyası, parola, kayıt veya dışa aktarma dosyası konmaz.
 - Tarayıcı depolaması kullanıcı veya tarayıcı tarafından silinebilir; tek kopya olarak
   kullanılmamalıdır.

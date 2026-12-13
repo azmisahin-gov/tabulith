@@ -8,6 +8,7 @@ export default tseslint.config(
       "**/node_modules/**",
       "apps/web/dist/**",
       "apps/web/dev-dist/**",
+      "apps/web/public/ocr/**",
       "fixtures/**",
       "scripts/**",
     ],

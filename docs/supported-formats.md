@@ -1,17 +1,17 @@
 # Desteklenen Biçimler
 
-| Girdi                 | Durum          | Test durumu                                               |
-| --------------------- | -------------- | --------------------------------------------------------- |
-| `.csv`                | Destekleniyor  | Altın test, birim testi ve Chromium uçtan uca testi geçti |
-| `.xlsx`               | Destekleniyor  | Altın test, birim testi ve Chromium uçtan uca testi geçti |
-| `.xls` / BIFF8        | Destekleniyor  | BIFF8 altın testi ve Chromium uçtan uca testi geçti       |
-| Metin tabanlı `.pdf`  | Destekleniyor  | Koordinat/satır testi ve Chromium uçtan uca testi geçti   |
-| Taranmış `.pdf` / OCR | Planlandı      | OCR motoru ve model indirme akışı uygulanmadı             |
-| `.zip`                | Destekleniyor  | Üye, kota, yol kaçışı ve iç içe arşiv testleri geçti      |
-| Şifreli `.zip`        | Destekleniyor  | ZipCrypto ve AES doğru/yanlış parola testleri geçti       |
-| Şifreli `.pdf`        | Destekleniyor  | PDF.js parola testi; doğru, yanlış ve eksik parola        |
-| Şifreli `.xlsx`       | Desteklenmiyor | Bu sürümde güvenilir OOXML şifre çözme kitaplığı yok      |
-| Şifreli `.xls`        | Desteklenmiyor | XOR/RC4/CryptoAPI kombinasyonları doğrulanmadı            |
+| Girdi                 | Durum          | Test durumu                                                     |
+| --------------------- | -------------- | --------------------------------------------------------------- |
+| `.csv`                | Destekleniyor  | Altın test, birim testi ve Chromium uçtan uca testi geçti       |
+| `.xlsx`               | Destekleniyor  | Altın test, birim testi ve Chromium uçtan uca testi geçti       |
+| `.xls` / BIFF8        | Destekleniyor  | BIFF8 altın testi ve Chromium uçtan uca testi geçti             |
+| Metin tabanlı `.pdf`  | Destekleniyor  | Koordinat/satır testi ve Chromium uçtan uca testi geçti         |
+| Taranmış `.pdf` / OCR | Destekleniyor  | Gerçek Tesseract.js testi, Chromium uçtan uca ve çevrimdışı OCR |
+| `.zip`                | Destekleniyor  | Üye, kota, yol kaçışı ve iç içe arşiv testleri geçti            |
+| Şifreli `.zip`        | Destekleniyor  | ZipCrypto ve AES doğru/yanlış parola testleri geçti             |
+| Şifreli `.pdf`        | Destekleniyor  | PDF.js parola testi; doğru, yanlış ve eksik parola              |
+| Şifreli `.xlsx`       | Desteklenmiyor | Bu sürümde güvenilir OOXML şifre çözme kitaplığı yok            |
+| Şifreli `.xls`        | Desteklenmiyor | XOR/RC4/CryptoAPI kombinasyonları doğrulanmadı                  |
 
 Bir biçim ancak gerçek örnek dosya, beklenen kayıt ve tarayıcı testi varsa “destekleniyor”
 olarak işaretlenir. Uygulama içi destek matrisi bu dosyayla aynı olmalıdır.
@@ -44,6 +44,18 @@ olarak işaretlenir. Uygulama içi destek matrisi bu dosyayla aynı olmalıdır.
 - Sayfa numarası/altbilgi atlama; sayfa sonunda birleştirme yapılmaz.
 - Metin katmanı olmayan sayfa `PDF_NO_TEXT_LAYER` uyarısıyla atlanır.
 - Döndürülmüş sayfa `PDF_ROTATED_PAGE` uyarısıyla ham sayfa uzayında yorumlanır.
+
+## OCR kapsamı
+
+- OCR yalnız metin katmanı yetersiz PDF sayfalarında çalışır; metin varsa OCR denenmez.
+- Tesseract.js motoru, worker'ı ve WASM dosyaları aynı origin'den yüklenir.
+- `tur` ve `eng` dil paketleri kullanıcı onayıyla indirilir; SHA-256 ve boyut doğrulanır.
+- Dil paketleri ve WASM dosyaları ana uygulama precache listesine alınmaz.
+- OCR kayıtları `inceleme` durumundadır; düşük güven `OCR_LOW_CONFIDENCE` uyarısı üretir.
+- Manifest `calisma_ortami.ocr_motoru`, `ocr_motor_surumu`, `ocr_dilleri` alanlarını ve
+  `kaynak_birimleri[].ocr_kullanildi` işaretini taşır.
+- OCR görüntüsü, metni veya dil paketi hiçbir bulut OCR servisine gönderilmez.
+- Şifreli PDF içindeki taranmış sayfalar parola çözüldükten sonra OCR'a verilebilir.
 
 ## ZIP kapsamı
 

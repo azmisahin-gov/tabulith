@@ -1,4 +1,4 @@
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 
 const root = process.cwd();
@@ -19,11 +19,18 @@ const requiredFiles = [
   "docs/development.md",
   "docs/release-process.md",
   "docs/browser-support.md",
+  "docs/api.md",
+  "examples/sdk-kullanim/index.mjs",
+  "examples/sdk-kullanim/README.md",
 ];
 
 const problems: string[] = [];
 for (const file of requiredFiles) {
   if (!existsSync(join(root, file))) problems.push(`Eksik dosya: ${file}`);
+}
+
+if (!readdirSync(join(root, "docs")).some((file) => /^release-notes-.+\.md$/.test(file))) {
+  problems.push("Eksik sürüm notu: docs/release-notes-<sürüm>.md");
 }
 
 const packageDirectories = [
@@ -32,6 +39,7 @@ const packageDirectories = [
   "adapter-csv",
   "adapter-xlsx",
   "adapter-pdf",
+  "adapter-ocr",
   "adapter-zip",
   "profile-telecom-tr",
   "validation",
@@ -52,6 +60,7 @@ for (const directory of packageDirectories) {
     license?: string;
     files?: string[];
     exports?: unknown;
+    publishConfig?: { provenance?: boolean };
   };
   if (!manifest.name?.startsWith("@tabulith/"))
     problems.push(`${directory}: npm adı @tabulith kapsamında değil`);
@@ -60,6 +69,8 @@ for (const directory of packageDirectories) {
   if (!manifest.exports) problems.push(`${directory}: exports haritası yok`);
   if (!manifest.files?.includes("dist"))
     problems.push(`${directory}: files allowlist içinde dist yok`);
+  if (manifest.publishConfig?.provenance !== true)
+    problems.push(`${directory}: publishConfig.provenance etkin değil`);
   if (!existsSync(join(root, "packages", directory, "dist", "index.js")))
     problems.push(`${directory}: dist/index.js üretilmemiş`);
   if (!existsSync(join(root, "packages", directory, "dist", "index.d.ts")))

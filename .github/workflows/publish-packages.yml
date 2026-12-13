@@ -30,9 +30,7 @@ jobs:
           registry-url: "https://registry.npmjs.org"
       - name: Bağımlılıkları kur
         run: pnpm install --frozen-lockfile
-      - name: Testleri çalıştır
-        run: pnpm test
-      - name: Paketleri derle
-        run: pnpm build
+      - name: Kalite kapısı
+        run: pnpm verify
       - name: Paketleri yayınla
         run: pnpm -r publish --access public --provenance --no-git-checks

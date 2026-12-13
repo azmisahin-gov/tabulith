@@ -13,3 +13,11 @@ birlikte kullanılır.
 
 Şifreli PDF ve ZIP örneklerinin parolası testlerde açıkça tanımlıdır; parola dosya
 içeriğinde veya manifestte saklanmaz.
+
+
+## OCR fixture
+
+`golden/pdf/taranmis.pdf` sentetik bir taranmış PDF'dir: sayfa yalnız PNG görüntü katmanı
+içerir, metin katmanı yoktur. İçindeki tüm telefon numaraları `0555` sentetik aralığındadır.
+Chromium uçtan uca testi bu dosyayı yerel Tesseract.js OCR ile işler ve iki kaydın
+`inceleme` durumunda üretildiğini doğrular.

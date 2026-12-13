@@ -1,6 +1,6 @@
 {
   "name": "@tabulith/adapter-pdf",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "description": "Tabulith PDF metin adaptörü: kelime koordinatları, satır gruplama ve sayfa muhasebesi",
   "license": "Apache-2.0",
   "type": "module",
@@ -24,11 +24,14 @@
     "directory": "packages/adapter-pdf"
   },
   "dependencies": {
+    "@tabulith/adapter-ocr": "workspace:*",
     "@tabulith/parser-core": "workspace:*",
     "@tabulith/record-schema": "workspace:*",
     "pdfjs-dist": "^6.5.438"
   },
   "devDependencies": {
+    "@napi-rs/canvas": "^1.2.1",
+    "@tesseract.js-data/eng": "^1.0.0",
     "pdf-lib": "^1.17.1"
   },
   "scripts": {
@@ -37,6 +40,22 @@
   },
   "homepage": "https://azmisahin-gov.github.io/tabulith/",
   "publishConfig": {
-    "access": "public"
-  }
+    "access": "public",
+    "provenance": true
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "bugs": {
+    "url": "https://github.com/azmisahin-gov/tabulith/issues"
+  },
+  "keywords": [
+    "tabulith",
+    "telekom",
+    "operator",
+    "cdr",
+    "typescript",
+    "pdf",
+    "pdfjs"
+  ]
 }
