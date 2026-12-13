@@ -1,5 +1,12 @@
 # @tabulith/adapter-xlsx
 
+## 1.1.3
+
+### Patch Changes
+
+- Updated dependencies
+  - @tabulith/parser-core@1.2.1
+
 ## 1.1.2
 
 ### Patch Changes

@@ -1,6 +1,6 @@
 {
   "name": "@tabulith/adapter-zip",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Tabulith ZIP adaptörü: güvenli üye açma, kota, ZipCrypto ve AES desteği",
   "license": "Apache-2.0",
   "type": "module",

@@ -58,8 +58,11 @@ olarak işaretlenir. Uygulama içi destek matrisi bu dosyayla aynı olmalıdır.
 - Profil sözcükleriyle başlık doğrulama; başlık yoksa `NOT_A_TABLE`.
 - Sayfa bazlı kaynak birimi ve `sinir_kutusu_pt`.
 - Sayfa numarası/altbilgi atlama; sayfa sonunda birleştirme yapılmaz.
-- Sayfa başlığı yalnız ilk sayfada yer alıyorsa sonraki sayfalar `NOT_A_TABLE` uyarısıyla
-  atlanır; başlık otomatik taşınmaz.
+- Sayfa başlığı yalnız ilk sayfada yer alıyorsa sonraki sayfalara taşınır; başlık hiç
+  bulunamazsa sayfa `NOT_A_TABLE` uyarısıyla atlanır.
+- `YÖNLENDİRME` gibi boş bırakılan sütunlarda eksik hücre, tarih/numara/süre içeriğine göre
+  hizalanır.
+- Bilgi, lejant ve sayfa altbilgisi satırları veri sayılmaz.
 - Metin katmanı olmayan sayfa `PDF_NO_TEXT_LAYER` uyarısıyla atlanır.
 - Döndürülmüş sayfa `PDF_ROTATED_PAGE` uyarısıyla ham sayfa uzayında yorumlanır.
 

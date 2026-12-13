@@ -4,7 +4,7 @@ import { createCanvas } from "@napi-rs/canvas";
 import { PDFDocument, StandardFonts, type PDFPage } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 import { bytesInputSource, createParser, type ParserEvent } from "@tabulith/parser-core";
-import { telecomTrProfile } from "@tabulith/profile-telecom-tr";
+import { telecomTrProfile, turkcellTrPdfProfile } from "@tabulith/profile-telecom-tr";
 import { toExportRecord, type ExportRecord, type Manifest } from "@tabulith/record-schema";
 import { createTesseractOcrEngine, type OcrEngine } from "@tabulith/adapter-ocr";
 import { createPdfAdapter } from "./adapter.js";
@@ -271,6 +271,89 @@ async function makeScannedPdf(): Promise<Uint8Array> {
   page.drawImage(image, { x: 0, y: 0, width: 1500, height: 380 });
   return document.save();
 }
+
+const TURKCELL_HEADER_X = [84, 211, 348, 416, 466, 520];
+const TURKCELL_VALUE_X = [84, 211, 348, 416, 433, 520];
+
+async function makeTurkcellPdf(pages: readonly (readonly string[])[]): Promise<Uint8Array> {
+  const document = await PDFDocument.create();
+  const font = await document.embedFont(StandardFonts.Helvetica);
+  pages.forEach((rows, pageIndex) => {
+    const page = document.addPage([595, 842]);
+    if (pageIndex === 0) {
+      page.drawText("ARAMA DEGERI:", { x: 60, y: 800, size: 8, font });
+      page.drawText("MSISDN", { x: 140, y: 800, size: 8, font });
+      page.drawText("ARAMA KRITERI:", { x: 60, y: 790, size: 8, font });
+      page.drawText("05550000000", { x: 140, y: 790, size: 8, font });
+      page.drawText("TESPIT EDILEN KAYIT SAYISI", { x: 60, y: 780, size: 8, font });
+      page.drawText(String(pages.reduce((sum, pageRows) => sum + pageRows.length, 0)), {
+        x: 200,
+        y: 780,
+        size: 8,
+        font,
+      });
+      ["TIP", "ARAYAN", "ARANAN", "YONLENDIRME", "TARIH/SAAT", "SURE"].forEach((label, index) => {
+        page.drawText(label, { x: TURKCELL_HEADER_X[index] ?? 84, y: 700, size: 8, font });
+      });
+    }
+    rows.forEach((line, rowIndex) => {
+      const y = 686 - rowIndex * 13;
+      line.split("\t").forEach((value, index) => {
+        if (value === "") return;
+        page.drawText(value, { x: TURKCELL_VALUE_X[index] ?? 84, y, size: 7, font });
+      });
+    });
+    page.drawText(`Sayfa ${pageIndex + 1}`, { x: 280, y: 40, size: 7, font });
+  });
+  return document.save();
+}
+
+describe("PDF operatör metin tablosu", () => {
+  it("başlık yalnız ilk sayfada olsa da sonraki sayfaları okur", async () => {
+    const bytes = await makeTurkcellPdf([
+      [
+        "14\t05550000001\t05550000002\t\t15/01/2024 10:00:00\t120",
+        "16\t05550000001\t05550000002\t\t15/01/2024 10:05:00\t60",
+      ],
+      [
+        "18\t05550000002\t05550000001\t\t15/01/2024 10:10:00\t30",
+        "90\t05550000001\t05550000002\t\t15/01/2024 10:15:00\t0",
+      ],
+    ]);
+    const adapter = createPdfAdapter({ standardFontDataUrl: STANDARD_FONT_DATA_URL });
+    const parser = createParser({ adapters: [adapter] });
+    const run = await parser.createRun({
+      input: bytesInputSource("turkcell-tr-pdf.pdf", bytes),
+      profile: turkcellTrPdfProfile,
+      now: () => new Date("2026-02-01T00:00:00.000Z"),
+    });
+    const records: ExportRecord[] = [];
+    const events: ParserEvent[] = [];
+    for await (const event of run.events()) {
+      events.push(event);
+      if (event.type === "record") records.push(toExportRecord(event.record));
+    }
+
+    expect(records).toHaveLength(4);
+    expect(records[0]?.kaynak.sayfa_no).toBe(1);
+    expect(records[0]?.siniflandirma.ham_tip_kodu).toBe("14");
+    expect(records[0]?.siniflandirma.kayit_turu).toBe("sesli");
+    expect(records[0]?.siniflandirma.yon).toBe("giden");
+    expect(records[0]?.zaman.baslangic_yerel).toBe("2024-01-15T10:00:00+03:00");
+    expect(records[0]?.sure.saniye).toBe(120);
+    expect(records[0]?.taraflar.arayan_e164).toBe("+905550000001");
+    expect(records[1]?.siniflandirma.yon).toBe("giden");
+    expect(records[2]?.kaynak.sayfa_no).toBe(2);
+    expect(records[2]?.siniflandirma.ham_tip_kodu).toBe("18");
+    expect(records[2]?.siniflandirma.yon).toBe("gelen");
+    expect(records[3]?.siniflandirma.ham_tip_kodu).toBe("90");
+    expect(records[3]?.siniflandirma.kayit_turu).toBe("sms");
+    expect(records[3]?.siniflandirma.yon).toBe("bilinmiyor");
+    expect(events.some((event) => event.type === "error" && event.code === "NOT_A_TABLE")).toBe(
+      false,
+    );
+  });
+});
 
 describe("PDF OCR yedeği", () => {
   it("metin katmanı olmayan taranmış sayfayı yerel OCR ile incelemeye alır", async () => {

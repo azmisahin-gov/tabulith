@@ -245,6 +245,9 @@ describe("XLSX altın davranışı", () => {
       ["Sıra", "Tip", "Arayan", "Aranan", "Tarih-zaman", "Süre"],
       [1, "01", "05550000001", "05550000002", "15/01/2024 10:00:00", 120],
       [2, "31", "05550000001", "05550000002", "15/01/2024 10:05:00", 0],
+      [3, "14", "05550000001", "05550000002", "15/01/2024 10:10:00", 30],
+      [4, "18", "05550000002", "05550000001", "15/01/2024 10:15:00", 20],
+      [5, "90", "05550000001", "05550000002", "15/01/2024 10:20:00", 0],
       ["01:VODAFONE ÇIKIŞLI ARAMA"],
       ["31:VODAFONE ÇIKIŞLI SMS"],
     ]);
@@ -262,7 +265,7 @@ describe("XLSX altın davranışı", () => {
       if (event.type === "complete") manifest = event.manifest;
     }
 
-    expect(records).toHaveLength(2);
+    expect(records).toHaveLength(5);
     expect(records[0]?.kaynak.sayfa_adi).toBe("Standart_Provisioning");
     expect(records[0]?.kaynak.satir_no).toBe(4);
     expect(records[0]?.siniflandirma.kayit_turu).toBe("sesli");
@@ -273,10 +276,16 @@ describe("XLSX altın davranışı", () => {
     expect(records[0]?.taraflar.aranan_e164).toBe("+905550000002");
     expect(records[1]?.siniflandirma.kayit_turu).toBe("sms");
     expect(records[1]?.siniflandirma.yon).toBe("giden");
-    expect(manifest?.kaynak_birimleri[0]?.ham_satir_sayisi).toBe(7);
+    expect(records[2]?.siniflandirma.kayit_turu).toBe("sesli");
+    expect(records[2]?.siniflandirma.yon).toBe("giden");
+    expect(records[3]?.siniflandirma.kayit_turu).toBe("sesli");
+    expect(records[3]?.siniflandirma.yon).toBe("gelen");
+    expect(records[4]?.siniflandirma.kayit_turu).toBe("sms");
+    expect(records[4]?.siniflandirma.yon).toBe("bilinmiyor");
+    expect(manifest?.kaynak_birimleri[0]?.ham_satir_sayisi).toBe(10);
     expect(manifest?.kaynak_birimleri[0]?.baslik_satiri_sayisi).toBe(3);
     expect(manifest?.kaynak_birimleri[0]?.altbilgi_ve_aciklama_satiri_sayisi).toBe(2);
-    expect(manifest?.kaynak_birimleri[0]?.aday_satir_sayisi).toBe(2);
+    expect(manifest?.kaynak_birimleri[0]?.aday_satir_sayisi).toBe(5);
     expect(manifest?.ozet.sayim_mutabakati).not.toBe("farkli");
   });
 

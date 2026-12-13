@@ -368,6 +368,60 @@ function lineToCells(
   return { values, uncertain };
 }
 
+const DATE_VALUE = /^\d{1,4}[./-]\d{1,2}[./-]\d{1,4}/;
+const TIME_VALUE = /^\d{1,2}:\d{2}/;
+const PHONE_VALUE = /^\+?\d{7,15}$/;
+const INFO_OR_LEGEND =
+  /ARAMA DE[ĞG]ER[İI]|MSISDN|ARAMA KR[İI]TER[İI]|SORGULANAN|TESP[İI]T ED[İI]LEN|ARAMA T[İI]P[İI]|TESP[İI]T [ŞS]EKL[İI]|KOLONUNDA|G[ÖO]STERMEKTED[İI]R|BEL[İI]RTMEKTED[İI]R|LEJANT|A[ÇC]IKLAMA/i;
+
+function scoreAlignment(values: readonly string[], columnMap: Map<ProfileField, number>): number {
+  const get = (field: ProfileField): string => {
+    const index = columnMap.get(field);
+    return index === undefined ? "" : (values[index] ?? "");
+  };
+  let score = 0;
+  const dateTime = get("startDateTime") || `${get("startDate")} ${get("startTime")}`.trim();
+  if (DATE_VALUE.test(dateTime) || TIME_VALUE.test(dateTime)) score += 5;
+  if (PHONE_VALUE.test(get("caller").replace(/[\s().-]/g, ""))) score += 3;
+  if (PHONE_VALUE.test(get("callee").replace(/[\s().-]/g, ""))) score += 3;
+  const duration = get("duration");
+  if (/^\d{1,5}$/.test(duration) && Number(duration) <= 86400) score += 2;
+  const code = get("rawTypeCode") || get("rawDirectionCode");
+  if (/^\d{1,3}$/.test(code) || /^[A-Za-zÇĞİÖŞÜçğıöşü]{2,}$/.test(code)) score += 2;
+  return score;
+}
+
+/**
+ * PDF'lerde boş bırakılan sütun (ör. YÖNLENDİRME) satırı bir hücre kaydırır.
+ * Eksik hücreyi her konuma ekleyip tarih/numara/süre sütunlarına en iyi oturan
+ * yerleşimi seçer.
+ */
+function alignValues(values: readonly string[], columnMap: Map<ProfileField, number>): string[] {
+  const nonEmpty = values.filter((value) => value.trim() !== "");
+  if (nonEmpty.length >= values.length) return [...values];
+  let best = [...values];
+  let bestScore = scoreAlignment(best, columnMap);
+  for (let index = 0; index <= nonEmpty.length; index += 1) {
+    const candidate = [...nonEmpty.slice(0, index), "", ...nonEmpty.slice(index)];
+    while (candidate.length < values.length) candidate.push("");
+    const score = scoreAlignment(candidate, columnMap);
+    if (score > bestScore) {
+      best = candidate;
+      bestScore = score;
+    }
+  }
+  return best;
+}
+
+function isInfoOrLegendLine(text: string): boolean {
+  const normalized = text.replace(/\s+/g, " ").trim();
+  if (normalized === "") return true;
+  if (INFO_OR_LEGEND.test(normalized)) return true;
+  const hasDate = DATE_VALUE.test(normalized) || TIME_VALUE.test(normalized);
+  const hasLongNumber = /\d{7,}/.test(normalized);
+  return !hasDate && !hasLongNumber;
+}
+
 function isPageFooter(text: string): boolean {
   const normalized = normalizeHeaderText(text);
   if (normalized === "") return false;
@@ -570,6 +624,7 @@ async function* parseDocument(
 
   let ocrPagesUsed = 0;
   let ocrEnvironmentSent = false;
+  const carriedHeaders: PdfHeader[] = [];
 
   for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
     if (context.signal.aborted) {
@@ -691,7 +746,19 @@ async function* parseDocument(
       continue;
     }
 
-    const header = findHeader(lines, context.profile);
+    let header = findHeader(lines, context.profile);
+    const previousHeader = carriedHeaders[0];
+    if (!header && previousHeader !== undefined) {
+      header = {
+        lineIndex: -1,
+        columns: previousHeader.columns,
+        columnMap: previousHeader.columnMap,
+        ambiguous: previousHeader.ambiguous,
+      };
+    }
+    if (header && header.lineIndex >= 0) {
+      carriedHeaders[0] = header;
+    }
     if (!header) {
       yield {
         type: "warning",
@@ -752,10 +819,19 @@ async function* parseDocument(
         continue;
       }
 
+      if (isInfoOrLegendLine(line.text)) {
+        yield {
+          type: "skip",
+          skip: { unitName, location, category: "footer", reasonCode: "INFO_OR_LEGEND" },
+        };
+        continue;
+      }
+
       const mapped = lineToCells(line, header.columns, boundaries);
+      const values = alignValues(mapped.values, header.columnMap);
       if (
         isFooterCells(
-          mapped.values,
+          values,
           header.columnMap,
           context.profile.footerPatterns,
           header.columns.length,
@@ -781,7 +857,7 @@ async function* parseDocument(
       yield {
         type: "record",
         record: buildDraft(
-          mapped.values,
+          values,
           line,
           pageNumber,
           index + 1,

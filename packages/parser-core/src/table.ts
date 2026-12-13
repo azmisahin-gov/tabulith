@@ -229,7 +229,8 @@ export function buildTableRecordDraft(input: TableRecordInput): RecordDraft {
     profile,
   );
   const duration = parseDuration(durationRaw, profile.durationFormat);
-  const classification = classifyCodes(typeRaw, directionRaw, profile.dictionary);
+  // Yön sütunu boşsa tip kodu yön bilgisini de taşıyor olabilir (ör. 01/14/18).
+  const classification = classifyCodes(typeRaw, directionRaw ?? typeRaw, profile.dictionary);
 
   const warnings = [
     ...(input.baseWarnings ?? []),

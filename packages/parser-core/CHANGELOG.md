@@ -1,5 +1,13 @@
 # @tabulith/parser-core
 
+## 1.2.1
+
+### Patch Changes
+
+- PDF adaptörü başlığı sonraki sayfalara taşıyor, eksik hücreleri içeriğe göre hizalıyor ve
+  bilgi/lejant satırlarını veri saymıyor. Yön sütunu boşsa tip kodundan yön çıkarılıyor.
+  Bilirkişi operatör kod sözlüğü ve `turkcell-tr-pdf` profili eklendi.
+
 ## 1.2.0
 
 ### Minor Changes
