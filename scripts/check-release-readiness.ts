@@ -29,6 +29,7 @@ const packageDirectories = [
   "record-schema",
   "parser-core",
   "adapter-csv",
+  "adapter-zip",
   "profile-telecom-tr",
   "validation",
   "export-jsonl",

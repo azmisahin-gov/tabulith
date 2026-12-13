@@ -457,6 +457,11 @@ th {
   color: var(--ok);
 }
 
+.badge--deneysel {
+  background: #e0f2fe;
+  color: #075985;
+}
+
 .badge--planlandi {
   background: var(--review-soft);
   color: var(--review);
@@ -521,6 +526,27 @@ th {
 
 .checkbox input {
   margin-top: 0.25rem;
+}
+
+.password-row {
+  display: flex;
+  gap: 0.5rem;
+}
+
+.password-row input {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  flex: 1;
+  font: inherit;
+  min-width: 0;
+  padding: 0.65rem 0.75rem;
+}
+
+.password-row input:focus-visible {
+  border-color: var(--accent);
+  outline: 2px solid var(--accent-soft);
 }
 
 .plain-list {

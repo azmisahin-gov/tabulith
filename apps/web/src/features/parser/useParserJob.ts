@@ -32,7 +32,7 @@ const INITIAL_STATE: ParserJobState = {
 };
 
 export interface ParserJobApi extends ParserJobState {
-  start(file: File, profileId: string): Promise<void>;
+  start(file: File, profileId: string, password?: string): Promise<void>;
   cancel(): void;
   reset(): void;
 }
@@ -120,7 +120,7 @@ export function useParserJob(): ParserJobApi {
     };
   }, []);
 
-  const start = useCallback(async (file: File, profileId: string) => {
+  const start = useCallback(async (file: File, profileId: string, password?: string) => {
     const worker = workerRef.current;
     if (!worker) {
       setState((current) => ({
@@ -158,6 +158,7 @@ export function useParserJob(): ParserJobApi {
         bytes: buffer,
         profileId,
         appVersion: __APP_VERSION__,
+        ...(password !== undefined && password !== "" ? { password } : {}),
       };
       worker.postMessage(message, [buffer]);
     } catch {

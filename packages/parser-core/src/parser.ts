@@ -326,6 +326,7 @@ function createRun(
         limits,
         profile,
         signal,
+        ...(options.password !== undefined ? { password: options.password } : {}),
       };
 
       let currentUnit: UnitAccounting | null = null;
@@ -333,6 +334,8 @@ function createRun(
       const units: SourceUnitAccount[] = [];
       const occurrenceCounts = new Map<string, number>();
       let recordCount = 0;
+      let sourceEncrypted = false;
+      let sourceEncryptionMethod: string | null = null;
 
       const finalizeUnit = (): ParserErrorEvent[] => {
         if (!currentUnit) return [];
@@ -393,6 +396,12 @@ function createRun(
             return;
           }
 
+          if (event.type === "source-info") {
+            sourceEncrypted = event.encrypted;
+            sourceEncryptionMethod = event.encryptionMethod;
+            continue;
+          }
+
           const produced = await handleAdapterEvent(event, handleContext);
           for (const producedEvent of produced) {
             yield producedEvent;
@@ -439,8 +448,8 @@ function createRun(
           size: bytes.byteLength,
           sha256: fileSha256,
           format: fileFormat,
-          encrypted: false,
-          encryptionMethod: null,
+          encrypted: sourceEncrypted,
+          encryptionMethod: sourceEncryptionMethod,
         },
         profile,
         units,
@@ -476,6 +485,8 @@ async function handleAdapterEvent(
   context: HandleContext,
 ): Promise<ParserEvent[]> {
   switch (event.type) {
+    case "source-info":
+      return [];
     case "unit-start": {
       const events: ParserEvent[] = [...context.finalizeUnit()];
       context.setCurrentUnit(new UnitAccounting(event.unit));

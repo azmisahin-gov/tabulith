@@ -11,6 +11,7 @@ export default defineConfig({
       "@tabulith/record-schema": fromRoot("./packages/record-schema/src/index.ts"),
       "@tabulith/parser-core": fromRoot("./packages/parser-core/src/index.ts"),
       "@tabulith/adapter-csv": fromRoot("./packages/adapter-csv/src/index.ts"),
+      "@tabulith/adapter-zip": fromRoot("./packages/adapter-zip/src/index.ts"),
       "@tabulith/validation": fromRoot("./packages/validation/src/index.ts"),
       "@tabulith/export-jsonl": fromRoot("./packages/export-jsonl/src/index.ts"),
       "@tabulith/export-csv": fromRoot("./packages/export-csv/src/index.ts"),

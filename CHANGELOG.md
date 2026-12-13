@@ -19,11 +19,17 @@ Bütün önemli değişiklikler bu dosyada tutulur. Sürüm numaraları SemVer 2
 - React + Vite PWA kabuğu: dosya seçimi, profil seçimi, ilerleme, iptal, özet, uyarılar,
   JSONL/CSV/manifest indirme ve service worker güncelleme akışı.
 - CSV altın testi ve sentetik fixture seti.
+- `@tabulith/adapter-zip`: güvenli ZIP inceleme, şifreli CSV üyeleri (ZipCrypto/AES), yol kaçışı
+  ve kota kontrolleri.
+- Genel profile ek olarak Turkcell, Türk Telekom, Vodafone, Telsim, Bimcell ve PTT Cell
+  profilleri; operatöre özgü profiller deneysel olarak işaretlendi.
 - GitHub Pages üzerinde canlı PWA: https://azmisahin-gov.github.io/tabulith/
 - Chromium tabanlı uçtan uca duman testi ve CI/Pages iş akışları.
 
 ### Bilinen sınırlar
 
-- XLSX, XLS, PDF, ZIP, şifreli dosyalar ve OCR henüz uygulanmadı.
+- XLSX, XLS, PDF, şifreli XLSX/PDF ve OCR henüz uygulanmadı.
+- ZIP desteği yalnız CSV üyelerini kapsar ve deneyseldir.
+- Operatöre özgü profiller gerçek dosya örneğiyle doğrulanmadı.
 - Gerçek tarayıcı/cihaz matrisi (Chrome, Edge, Firefox, Safari, Android, iOS) çalıştırılmadı.
 - npm yayını, `@tabulith` kapsam sahipliği ve Trusted Publisher yapılandırması tamamlanana kadar yapılmadı.

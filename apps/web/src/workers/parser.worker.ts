@@ -1,13 +1,14 @@
 /// <reference lib="webworker" />
 
 import { csvAdapter } from "@tabulith/adapter-csv";
+import { zipAdapter } from "@tabulith/adapter-zip";
 import { ParserError, bytesInputSource, createParser } from "@tabulith/parser-core";
 import { telecomTrProfile } from "@tabulith/profile-telecom-tr";
 import { describeError, toExportRecord } from "@tabulith/record-schema";
 import type { WorkerRequest, WorkerResponse } from "@tabulith/worker-protocol";
 
 const scope = self as unknown as DedicatedWorkerGlobalScope;
-const parser = createParser({ adapters: [csvAdapter] });
+const parser = createParser({ adapters: [csvAdapter, zipAdapter] });
 const controllers = new Map<string, AbortController>();
 
 function post(message: WorkerResponse): void {

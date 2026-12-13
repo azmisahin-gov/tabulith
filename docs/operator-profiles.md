@@ -25,6 +25,21 @@ yön `bilinmiyor` olur ve kayıt `inceleme` durumuna ayrılır.
 `MO`/`MT` tek başına abone hattını kanıtlamaz. Bu eşleme yalnız profil sözleşmesinde açıkça
 tanımlandığı için kullanılır.
 
+## Tanımlı profiller
+
+| Profil             | Durum       | Kapsam                                    |
+| ------------------ | ----------- | ----------------------------------------- |
+| `telecom-tr-genel` | Doğrulanmış | Sentetik CSV altın testi                  |
+| `turkcell-tr`      | Deneysel    | Turkcell başlıkları; gerçek örnek yok     |
+| `turk-telekom-tr`  | Deneysel    | Türk Telekom başlıkları; gerçek örnek yok |
+| `vodafone-tr`      | Deneysel    | Vodafone başlıkları; gerçek örnek yok     |
+| `telsim-tr`        | Deneysel    | Tarihsel Telsim profili; gerçek örnek yok |
+| `bimcell-tr`       | Deneysel    | Bimcell başlıkları; gerçek örnek yok      |
+| `pttcell-tr`       | Deneysel    | PTT Cell başlıkları; gerçek örnek yok     |
+
+Deneysel profiller `PROFILE_UNVERIFIED` uyarısı üretir ve kayıtları `inceleme` durumuna ayırır.
+Gerçek operatör dosyası olmadan “doğrulanmış” olarak işaretlenemez.
+
 ## `telecom-tr-genel`
 
 Genel Türk telekom profili şunları tanımlar:

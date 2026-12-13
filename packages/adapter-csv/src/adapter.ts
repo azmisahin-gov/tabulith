@@ -140,6 +140,14 @@ function buildDraft(
 
   return {
     source: {
+      ...(context.container
+        ? {
+            containerFormat: "zip" as const,
+            archiveMemberName: context.container.memberName,
+            archiveMemberFormat: context.container.memberFormat,
+            archiveMemberSha256: context.container.memberSha256,
+          }
+        : {}),
       logicalRecordNumber,
       physicalLineStart: record.startLine,
       physicalLineEnd: record.endLine,
@@ -259,6 +267,9 @@ async function* parse(context: AdapterParseContext): AsyncGenerator<AdapterEvent
     ...delimiter.warningCodes,
     ...tokenized.warningCodes,
   ];
+  if (context.profile.verification === "experimental") {
+    baseWarnings.push("PROFILE_UNVERIFIED");
+  }
   if (header.ambiguousFields.length > 0) {
     baseWarnings.push("COLUMN_MAPPING_AMBIGUOUS");
   }

@@ -13,6 +13,7 @@ const profile: OperatorProfile = {
   id: "test-tr",
   version: "1.0.0",
   organizationLabel: "Test",
+  verification: "verified",
   countryCode: "TR",
   timezone: "Europe/Istanbul",
   timezoneSource: "profile",

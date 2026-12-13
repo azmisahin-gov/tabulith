@@ -1,11 +1,10 @@
-import type { CodeDictionary, OperatorProfile } from "@tabulith/parser-core";
+import type { CodeDictionary, OperatorProfile, ProfileColumn } from "@tabulith/parser-core";
 
 /**
- * Genel Türk telekom dökümü profili.
+ * Genel Türk telekom dökümü sözlüğü.
  *
- * Bu profil belirli bir operatörün resmî şartnamesi değildir. Sütun adları,
- * tarih biçimi ve MO/MT yön eşlemesi yalnızca bu profilde açıkça tanımlandığı
- * için kullanılır; kaynak dokümanıyla doğrulanmayan eşleme yapılmaz.
+ * MO/MT eşlemesi bu sözleşmede açıkça tanımlıdır; başka bir kaynak için
+ * doğrulanmadan kullanılmamalıdır.
  */
 export const telecomTrDictionary: CodeDictionary = {
   id: "telecom-tr-genel",
@@ -46,95 +45,238 @@ export const telecomTrDictionary: CodeDictionary = {
   ],
 };
 
-export const telecomTrProfile: OperatorProfile = {
-  id: "telecom-tr-genel",
-  version: "1.0.0",
-  organizationLabel: "Türkiye telekom genel",
-  countryCode: "TR",
-  timezone: "Europe/Istanbul",
-  timezoneSource: "profile",
-  dateFormat: "dd.MM.yyyy",
-  timeFormat: "HH:mm:ss",
-  dateTimeFormat: "dd.MM.yyyy HH:mm:ss",
-  durationFormat: "hh:mm:ss",
-  delimiter: null,
-  encodings: ["utf-8", "windows-1254"],
-  headerRow: null,
-  columns: [
-    {
-      field: "startDateTime",
-      aliases: [
-        "tarih saat",
-        "tarih_saat",
-        "tarihsaat",
-        "işlem tarihi saat",
-        "islem tarihi saat",
-        "başlangıç",
-        "baslangic",
-        "başlangıç zamanı",
-        "baslangic zamani",
-      ],
-    },
-    {
-      field: "startDate",
-      aliases: ["tarih", "işlem tarihi", "islem tarihi", "kayıt tarihi", "kayit tarihi"],
-    },
-    {
-      field: "startTime",
-      aliases: ["saat", "işlem saati", "islem saati", "zaman", "kayıt saati", "kayit saati"],
-    },
-    {
-      field: "caller",
-      aliases: [
-        "arayan",
-        "arayan no",
-        "arayan numara",
-        "a numara",
-        "a_no",
-        "kaynak no",
-        "çağrı numarası",
-        "cagri numarasi",
-      ],
-    },
-    {
-      field: "callee",
-      aliases: [
-        "aranan",
-        "aranan no",
-        "aranan numara",
-        "b numara",
-        "b_no",
-        "hedef no",
-        "hedef numara",
-      ],
-    },
-    {
-      field: "rawTypeCode",
-      aliases: ["tür", "tur", "tip", "tip kodu", "kayıt türü", "kayit turu", "hizmet"],
-    },
-    {
-      field: "rawDirectionCode",
-      aliases: ["yön", "yon", "yön kodu", "yon kodu", "mo/mt", "mo_mt", "yon bilgisi"],
-    },
-    { field: "duration", aliases: ["süre", "sure", "süre sn", "sure sn", "süre (sn)", "duration"] },
-    { field: "partyName", aliases: ["abone", "abone adı", "abone adi", "isim"] },
-    { field: "imei", aliases: ["imei"] },
-    { field: "imsi", aliases: ["imsi"] },
-    { field: "cellId", aliases: ["cell id", "cellid", "hücre", "hucre"] },
-    { field: "location", aliases: ["konum", "lokasyon", "adres"] },
-  ],
-  footerPatterns: [
-    "toplam",
-    "total",
-    "kayıt sayısı",
-    "kayit sayisi",
-    "sayfa",
-    "rapor",
-    "lejant",
-    "açıklama",
-    "aciklama",
-  ],
-  dictionary: telecomTrDictionary,
-  notes:
-    "MO/MT eşlemesi bu profilin açık sözleşmesidir; başka bir kaynak için doğrulanmadan kullanılmamalıdır.",
-};
+const baseColumns: readonly ProfileColumn[] = [
+  {
+    field: "startDateTime",
+    aliases: [
+      "tarih saat",
+      "tarih_saat",
+      "tarihsaat",
+      "işlem tarihi saat",
+      "islem tarihi saat",
+      "işlem zamanı",
+      "islem zamani",
+      "çağrı zamanı",
+      "cagri zamani",
+      "kayıt zamanı",
+      "kayit zamani",
+      "başlangıç",
+      "baslangic",
+      "başlangıç zamanı",
+      "baslangic zamani",
+    ],
+  },
+  {
+    field: "startDate",
+    aliases: [
+      "tarih",
+      "işlem tarihi",
+      "islem tarihi",
+      "kayıt tarihi",
+      "kayit tarihi",
+      "çağrı tarihi",
+      "cagri tarihi",
+    ],
+  },
+  {
+    field: "startTime",
+    aliases: [
+      "saat",
+      "işlem saati",
+      "islem saati",
+      "zaman",
+      "kayıt saati",
+      "kayit saati",
+      "çağrı saati",
+      "cagri saati",
+    ],
+  },
+  {
+    field: "caller",
+    aliases: [
+      "arayan",
+      "arayan no",
+      "arayan numara",
+      "a numara",
+      "a_no",
+      "kaynak no",
+      "kaynak numara",
+      "çağrı numarası",
+      "cagri numarasi",
+      "arayan_msisdn",
+      "a_msisdn",
+      "msisdn_a",
+    ],
+  },
+  {
+    field: "callee",
+    aliases: [
+      "aranan",
+      "aranan no",
+      "aranan numara",
+      "b numara",
+      "b_no",
+      "hedef no",
+      "hedef numara",
+      "aranan_msisdn",
+      "b_msisdn",
+      "msisdn_b",
+    ],
+  },
+  {
+    field: "rawTypeCode",
+    aliases: [
+      "tür",
+      "tur",
+      "tip",
+      "tip kodu",
+      "kayıt türü",
+      "kayit turu",
+      "işlem türü",
+      "islem turu",
+      "çağrı türü",
+      "cagri turu",
+      "servis türü",
+      "servis turu",
+      "hizmet",
+    ],
+  },
+  {
+    field: "rawDirectionCode",
+    aliases: [
+      "yön",
+      "yon",
+      "yön kodu",
+      "yon kodu",
+      "mo/mt",
+      "mo_mt",
+      "yon bilgisi",
+      "çağrı yönü",
+      "cagri yonu",
+      "gelen giden",
+    ],
+  },
+  {
+    field: "duration",
+    aliases: [
+      "süre",
+      "sure",
+      "süre sn",
+      "sure sn",
+      "süre (sn)",
+      "duration",
+      "konuşma süresi",
+      "konusma suresi",
+      "call duration",
+    ],
+  },
+  { field: "partyName", aliases: ["abone", "abone adı", "abone adi", "isim"] },
+  { field: "imei", aliases: ["imei"] },
+  { field: "imsi", aliases: ["imsi"] },
+  { field: "cellId", aliases: ["cell id", "cellid", "hücre", "hucre"] },
+  { field: "location", aliases: ["konum", "lokasyon", "adres"] },
+];
+
+const footerPatterns = [
+  "toplam",
+  "total",
+  "kayıt sayısı",
+  "kayit sayisi",
+  "sayfa",
+  "rapor",
+  "lejant",
+  "açıklama",
+  "aciklama",
+];
+
+function createProfile(
+  id: string,
+  organizationLabel: string,
+  verification: OperatorProfile["verification"],
+  notes: string,
+): OperatorProfile {
+  return {
+    id,
+    version: "1.0.0",
+    organizationLabel,
+    verification,
+    countryCode: "TR",
+    timezone: "Europe/Istanbul",
+    timezoneSource: "profile",
+    dateFormat: "dd.MM.yyyy",
+    timeFormat: "HH:mm:ss",
+    dateTimeFormat: "dd.MM.yyyy HH:mm:ss",
+    durationFormat: "hh:mm:ss",
+    delimiter: null,
+    encodings: ["utf-8", "windows-1254"],
+    headerRow: null,
+    columns: baseColumns,
+    footerPatterns,
+    dictionary: telecomTrDictionary,
+    notes,
+  };
+}
+
+export const telecomTrProfile: OperatorProfile = createProfile(
+  "telecom-tr-genel",
+  "Türkiye telekom genel",
+  "verified",
+  "Genel Türk telekom sütunlarıyla sentetik CSV altın testinde doğrulandı.",
+);
+
+export const turkcellTrProfile: OperatorProfile = createProfile(
+  "turkcell-tr",
+  "Turkcell",
+  "experimental",
+  "Turkcell'e özgü gerçek dosya örneğiyle doğrulanmadı; sütun eşlemesi genel Türk telekom başlıklarına dayanır.",
+);
+
+export const turkTelekomTrProfile: OperatorProfile = createProfile(
+  "turk-telekom-tr",
+  "Türk Telekom",
+  "experimental",
+  "Türk Telekom'a özgü gerçek dosya örneğiyle doğrulanmadı; kayıtlar incelemeye ayrılır.",
+);
+
+export const vodafoneTrProfile: OperatorProfile = createProfile(
+  "vodafone-tr",
+  "Vodafone Türkiye",
+  "experimental",
+  "Vodafone'a özgü gerçek dosya örneğiyle doğrulanmadı; kayıtlar incelemeye ayrılır.",
+);
+
+export const telsimTrProfile: OperatorProfile = createProfile(
+  "telsim-tr",
+  "Telsim (eski operatör)",
+  "experimental",
+  "Tarihsel Telsim dökümleri için ayrılmış profildir; doğrulanmış gerçek örnek yoktur.",
+);
+
+export const bimcellTrProfile: OperatorProfile = createProfile(
+  "bimcell-tr",
+  "Bimcell",
+  "experimental",
+  "Bimcell'e özgü gerçek dosya örneğiyle doğrulanmadı; kayıtlar incelemeye ayrılır.",
+);
+
+export const pttcellTrProfile: OperatorProfile = createProfile(
+  "pttcell-tr",
+  "PTT Cell",
+  "experimental",
+  "PTT Cell'e özgü gerçek dosya örneğiyle doğrulanmadı; kayıtlar incelemeye ayrılır.",
+);
+
+export const telecomTrProfiles: readonly OperatorProfile[] = [
+  telecomTrProfile,
+  turkcellTrProfile,
+  turkTelekomTrProfile,
+  vodafoneTrProfile,
+  telsimTrProfile,
+  bimcellTrProfile,
+  pttcellTrProfile,
+];
+
+export function findTelecomTrProfile(id: string | null): OperatorProfile | null {
+  if (id === null) return null;
+  return telecomTrProfiles.find((profile) => profile.id === id) ?? null;
+}
