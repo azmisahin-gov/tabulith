@@ -265,6 +265,50 @@ describe("createParser hata yolları", () => {
     expect(events.some((event) => event.type === "complete")).toBe(false);
   });
 
+  it("fatal hatada kaynak muhasebesi taşıyan kısmi manifest üretir", async () => {
+    const adapter: ParserAdapter = {
+      ...fakeAdapter([]),
+      async *parse() {
+        yield { type: "unit-start", unit: unit(3) };
+        throw new ParserError("FILE_CORRUPT");
+      },
+    };
+    const events = await collect(adapter);
+    const manifestEvent = events.find((event) => event.type === "manifest");
+    expect(manifestEvent?.type).toBe("manifest");
+    if (manifestEvent?.type !== "manifest") throw new Error("manifest olayı yok");
+    expect(manifestEvent.manifest.hatalar.some((error) => error.kod === "FILE_CORRUPT")).toBe(true);
+    expect(manifestEvent.manifest.kaynak_birimleri).toHaveLength(1);
+    expect(manifestEvent.manifest.kaynak_birimleri[0]?.ham_satir_sayisi).toBe(3);
+    expect(events.some((event) => event.type === "complete")).toBe(false);
+  });
+
+  it("iptal edilen işte kısmi manifest üretir", async () => {
+    const controller = new AbortController();
+    const parser = createParser({
+      adapters: [
+        fakeAdapter([
+          { type: "unit-start", unit: unit(2) },
+          { type: "record", record: draft() },
+        ]),
+      ],
+    });
+    const run = await parser.createRun({
+      input: bytesInputSource("test.csv", new TextEncoder().encode("veri")),
+      profile: null,
+      signal: controller.signal,
+    });
+    const events: ParserEvent[] = [];
+    for await (const event of run.events()) {
+      events.push(event);
+      if (event.type === "record") controller.abort();
+    }
+    const manifestEvent = events.find((event) => event.type === "manifest");
+    expect(manifestEvent?.type).toBe("manifest");
+    expect(events.some((event) => event.type === "error" && event.code === "CANCELLED")).toBe(true);
+    expect(events.some((event) => event.type === "complete")).toBe(false);
+  });
+
   it("geçersiz kayıt üretimini reddeder", async () => {
     const invalid = draft({
       rawData: {

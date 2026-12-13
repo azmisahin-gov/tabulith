@@ -1,5 +1,12 @@
 # @tabulith/validation
 
+## 1.0.2
+
+### Patch Changes
+
+- Updated dependencies
+  - @tabulith/record-schema@1.0.2
+
 ## 1.0.1
 
 ### Patch Changes

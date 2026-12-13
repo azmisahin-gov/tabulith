@@ -95,6 +95,9 @@ export function useParserJob(): ParserJobApi {
             records: recordsRef.current,
           }));
           break;
+        case "manifest":
+          setState((current) => ({ ...current, manifest: message.manifest }));
+          break;
       }
     });
 

@@ -452,7 +452,8 @@ export function App() {
             </section>
           ) : null}
 
-          {job.status === "completed" && job.manifest ? (
+          {(job.status === "completed" || job.status === "failed" || job.status === "cancelled") &&
+          job.manifest ? (
             <section className="card">
               <h2>5. İndir</h2>
               <p className="notice notice--warn">

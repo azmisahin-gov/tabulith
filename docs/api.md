@@ -72,11 +72,16 @@ for await (const event of run.events()) {
 - `progress`: Aşama, işlenen kaynak birimi ve bayt bilgisi.
 - `warning`: Türkçe açıklamalı uyarı kodu; kayıt `inceleme` durumuna ayrılabilir.
 - `error`: Açık hata. `fatal: true` ise iş tamamlanmış sayılmaz.
-- `complete`: Türkçe manifest ve özet.
+- `complete`: Başarılı işin Türkçe manifesti ve özeti.
+- `manifest`: İş fatal hatayla veya iptalle bittiğinde kısmi kaynak muhasebesini ve
+  hataları taşıyan manifest. Başarılı işlerde üretilmez; `complete` yerine geçmez.
 
 `createRun` seçenekleri: `input`, `profile`, `limits`, `signal`, `adapters`, `password`,
 `mimeType`, `appVersion`, `jobId`, `now`. `mimeType` yalnız `MIME_MISMATCH` uyarısı için
-ipucu olarak kullanılır; güvenlik doğrulamasının tek dayanağı değildir.
+ipucu olarak kullanılır; güvenlik doğrulamasının tek dayanağı değildir. `appVersion`
+verilmezse `DEFAULT_APP_VERSION` kullanılır. Şema sürümü, manifest sürümü, parser sürümü,
+paket sürümü ve uygulama sürümü ayrı kavramlardır; manifestte `sema_surumu`,
+`bildirim_surumu`, `ayristirici_surumu` ve `uygulama_surumu` ayrı alanlardır.
 
 ### İptal ve limitler
 

@@ -7,10 +7,14 @@ import { bytesInputSource, createParser, type ParserEvent } from "@tabulith/pars
 import { telecomTrProfile } from "@tabulith/profile-telecom-tr";
 import { toExportRecord, type ExportRecord, type Manifest } from "@tabulith/record-schema";
 import { createTesseractOcrEngine, type OcrEngine } from "@tabulith/adapter-ocr";
-import { createPdfAdapter, pdfAdapter } from "./adapter.js";
+import { createPdfAdapter } from "./adapter.js";
 
 const COLUMN_X = [40, 150, 260, 360, 420, 490];
 const HEADER = ["Tarih Saat", "Arayan", "Aranan", "Tur", "Yon", "Sure"];
+const STANDARD_FONT_DATA_URL = fileURLToPath(
+  new URL("../node_modules/pdfjs-dist/standard_fonts/", import.meta.url),
+);
+const testPdfAdapter = createPdfAdapter({ standardFontDataUrl: STANDARD_FONT_DATA_URL });
 
 function drawRow(
   page: PDFPage,
@@ -77,7 +81,7 @@ async function runPdf(
   fileName = "kayitlar.pdf",
   password?: string,
 ): Promise<RunResult> {
-  const parser = createParser({ adapters: [pdfAdapter] });
+  const parser = createParser({ adapters: [testPdfAdapter] });
   const run = await parser.createRun({
     input: bytesInputSource(fileName, bytes),
     profile: telecomTrProfile,
@@ -192,7 +196,7 @@ describe("PDF metin adaptörü", () => {
     const bytes = new Uint8Array(
       readFileSync(new URL("../../../fixtures/golden/pdf/sifreli.pdf", import.meta.url)),
     );
-    const parser = createParser({ adapters: [pdfAdapter] });
+    const parser = createParser({ adapters: [testPdfAdapter] });
     const run = await parser.createRun({
       input: bytesInputSource("sifreli.pdf", bytes),
       profile: telecomTrProfile,
@@ -209,7 +213,7 @@ describe("PDF metin adaptörü", () => {
     const bytes = new Uint8Array(
       readFileSync(new URL("../../../fixtures/golden/pdf/sifreli.pdf", import.meta.url)),
     );
-    const parser = createParser({ adapters: [pdfAdapter] });
+    const parser = createParser({ adapters: [testPdfAdapter] });
     const run = await parser.createRun({
       input: bytesInputSource("sifreli.pdf", bytes),
       profile: telecomTrProfile,

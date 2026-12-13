@@ -2,6 +2,34 @@
 
 Bütün önemli değişiklikler bu dosyada tutulur. Sürüm numaraları SemVer 2.0.0 izler.
 
+## 1.1.3 — 2026-12-13
+
+### Eklendi
+
+- `@tabulith/parser-core`: Fatal hata veya iptal durumunda kısmi kaynak muhasebesini ve
+  hataları taşıyan `manifest` olayı eklendi. Başarılı işlerde `complete` olayı değişmeden
+  kalır.
+- `@tabulith/worker-protocol`: `manifest` yanıt iletisi eklendi.
+- Arayüzde başarısız veya iptal edilen işlerin kısmi manifesti indirilebiliyor.
+
+### Düzeltildi
+
+- Bilinmeyen operatör profili artık sessizce yok sayılmıyor; `PROFILE_UNKNOWN` hatasıyla
+  açıkça raporlanıyor.
+- Fatal hata ve iptal yollarında mevcut kaynak birimi finalize ediliyor; kaynak satırı
+  muhasebesi kaybolmuyor.
+- `@tabulith/adapter-xlsx` test kapsamı genişletildi (eksik/yinelenen başlık, belirsiz
+  başlık satırı, baştaki sıfır kaybı, satır/sütun sınırları, profil yokluğu).
+- PDF testleri standart yazı tipi yolunu sağlayarak PDF.js uyarı gürültüsünü kaldırdı.
+- `PARSER_VERSION` 1.2.0'a yükseltildi; altın manifestler güncellendi.
+
+### Değişti
+
+- SDK paket sürümleri Changesets ile yükseltildi: `@tabulith/parser-core` 1.2.0,
+  `@tabulith/worker-protocol` 1.1.0, `@tabulith/record-schema` 1.0.2 ve bağımlı
+  paketler.
+- Uygulama sürümü 1.1.3'e yükseltildi.
+
 ## 1.1.2 — 2026-12-13
 
 ### Düzeltildi

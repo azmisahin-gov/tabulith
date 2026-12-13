@@ -1,5 +1,18 @@
 # @tabulith/worker-protocol
 
+## 1.1.0
+
+### Minor Changes
+
+- Fatal hata ve iptal durumlarında kısmi kaynak muhasebesi taşıyan `manifest` olayı
+  eklendi. Bilinmeyen operatör profili artık `PROFILE_UNKNOWN` hatasıyla açıkça
+  raporlanıyor. Başarısız veya iptal edilen işlerde kısmi manifest indirilebiliyor.
+
+### Patch Changes
+
+- Updated dependencies
+  - @tabulith/record-schema@1.0.2
+
 ## 1.0.1
 
 ### Patch Changes

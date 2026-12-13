@@ -76,6 +76,9 @@ async function runJob(request: Extract<WorkerRequest, { type: "start" }>): Promi
     const bytes = new Uint8Array(request.bytes);
     const input = bytesInputSource(request.fileName, bytes);
     const profile = request.profileId === telecomTrProfile.id ? telecomTrProfile : null;
+    if (!profile) {
+      throw new ParserError("PROFILE_UNKNOWN");
+    }
     const parser = createParser({ adapters });
 
     const run = await parser.createRun({
@@ -126,6 +129,9 @@ async function runJob(request: Extract<WorkerRequest, { type: "start" }>): Promi
             manifest: event.manifest,
             recordCount,
           });
+          break;
+        case "manifest":
+          post({ type: "manifest", jobId: request.jobId, manifest: event.manifest });
           break;
       }
     }

@@ -164,6 +164,80 @@ describe("XLSX altın davranışı", () => {
     expect(manifest.kaynak_birimleri[0]?.altbilgi_ve_aciklama_satiri_sayisi).toBe(1);
   });
 
+  it("eksik taraf sütununu COLUMN_MISSING ile bildirir", async () => {
+    const sheet = utils.aoa_to_sheet([
+      ["Tarih Saat", "Süre"],
+      ["01.02.2026 10:00:00", "00:00:10"],
+    ]);
+    const { records, events } = await runXlsx(toBytes(workbookWithSheet(sheet), "xlsx"));
+    expect(records).toHaveLength(1);
+    expect(records[0]?.taraflar.arayan_ham).toBeNull();
+    expect(
+      events.some((event) => event.type === "warning" && event.code === "COLUMN_MISSING"),
+    ).toBe(true);
+  });
+
+  it("yinelenen sütun başlığını COLUMN_MAPPING_AMBIGUOUS ile bildirir", async () => {
+    const sheet = utils.aoa_to_sheet([
+      ["Tarih Saat", "Arayan", "Arayan", "Tür", "Yön", "Süre"],
+      ["01.02.2026 10:00:00", "05551112233", "05554445566", "SES", "MO", "00:00:10"],
+    ]);
+    const { records, events } = await runXlsx(toBytes(workbookWithSheet(sheet), "xlsx"));
+    expect(records).toHaveLength(1);
+    expect(
+      events.some((event) => event.type === "warning" && event.code === "COLUMN_MAPPING_AMBIGUOUS"),
+    ).toBe(true);
+  });
+
+  it("eşit puanlı iki başlık satırını HEADER_AMBIGUOUS ile bildirir", async () => {
+    const sheet = utils.aoa_to_sheet([
+      ["Tarih Saat", "Arayan", "Tür", "Yön", "Süre"],
+      ["Tarih Saat", "Arayan", "Tür", "Yön", "Süre"],
+      ["01.02.2026 10:00:00", "05551112233", "SES", "MO", "00:00:10"],
+    ]);
+    const { events } = await runXlsx(toBytes(workbookWithSheet(sheet), "xlsx"));
+    expect(
+      events.some((event) => event.type === "warning" && event.code === "HEADER_AMBIGUOUS"),
+    ).toBe(true);
+  });
+
+  it("sayı biçimindeki olası baştaki sıfır kaybını işaretler", async () => {
+    const sheet = basicSheet();
+    sheet["F2"] = { t: "n", v: 123, z: "00000", w: "00123" };
+    const { records } = await runXlsx(toBytes(workbookWithSheet(sheet), "xlsx"));
+    expect(records[0]?.kalite.uyari_kodlari).toContain("POSSIBLE_LEADING_ZERO_LOSS");
+  });
+
+  it("profil yoksa COLUMN_MAPPING_MISSING hatası üretir", async () => {
+    const parser = createParser({ adapters: [xlsxAdapter] });
+    const run = await parser.createRun({
+      input: bytesInputSource("kayitlar.xlsx", toBytes(workbookWithSheet(basicSheet()), "xlsx")),
+      profile: null,
+    });
+    const events: ParserEvent[] = [];
+    for await (const event of run.events()) events.push(event);
+    expect(
+      events.some((event) => event.type === "error" && event.code === "COLUMN_MAPPING_MISSING"),
+    ).toBe(true);
+  });
+
+  it("çalışma sayfası satır ve sütun sınırlarını uygular", async () => {
+    const bytes = toBytes(workbookWithSheet(basicSheet()), "xlsx");
+    for (const limits of [{ maxExcelRowsPerSheet: 1 }, { maxExcelColumns: 1 }]) {
+      const parser = createParser({ adapters: [xlsxAdapter] });
+      const run = await parser.createRun({
+        input: bytesInputSource("kayitlar.xlsx", bytes),
+        profile: telecomTrProfile,
+        limits,
+      });
+      const events: ParserEvent[] = [];
+      for await (const event of run.events()) events.push(event);
+      expect(
+        events.some((event) => event.type === "error" && event.code === "RESOURCE_LIMIT_EXCEEDED"),
+      ).toBe(true);
+    }
+  });
+
   it("tablo olmayan sayfayı sessizce kaybetmez", async () => {
     const notes = utils.aoa_to_sheet([["Bu sayfa yalnız açıklama içerir."]]);
     const workbook = utils.book_new();

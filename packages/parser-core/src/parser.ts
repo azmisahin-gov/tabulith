@@ -6,6 +6,7 @@ import {
   validateExportRecord,
   type FileFormat,
   type InternalRecord,
+  type Manifest,
   type ManifestEnvironment,
   type ManifestError,
   type QualityStatus,
@@ -35,7 +36,7 @@ import type {
   SkipCategory,
 } from "./types.js";
 
-export const PARSER_VERSION = "1.0.0";
+export const PARSER_VERSION = "1.2.0";
 export const DEFAULT_APP_VERSION = "1.0.0";
 
 const KNOWN_EXTENSIONS: Record<string, FileFormat> = {
@@ -370,6 +371,36 @@ function createRun(
         return events;
       };
 
+      const buildManifestSnapshot = (): Manifest =>
+        buildManifest({
+          jobId,
+          appVersion,
+          parserVersion: PARSER_VERSION,
+          createdAt: now(),
+          source: {
+            fileName: input.fileName,
+            size: bytes.byteLength,
+            sha256: fileSha256,
+            format: fileFormat,
+            encrypted: sourceInfo.encrypted,
+            encryptionMethod: sourceInfo.encryptionMethod,
+          },
+          profile,
+          units,
+          skippedItems,
+          errors,
+          warningCodes: [...warningCodes],
+          warningCount,
+          accountingIssues,
+          environment,
+        });
+
+      const failureEvents = (): ParserEvent[] => {
+        const events: ParserEvent[] = [...finalizeUnit()];
+        events.push({ type: "manifest", manifest: buildManifestSnapshot() });
+        return events;
+      };
+
       const handleContext: HandleContext = {
         fileFormat,
         fileSha256,
@@ -403,6 +434,7 @@ function createRun(
             const cancelled = createErrorEvent("CANCELLED");
             addError(cancelled);
             yield cancelled;
+            for (const failureEvent of failureEvents()) yield failureEvent;
             return;
           }
 
@@ -413,6 +445,7 @@ function createRun(
             });
             addError(limitEvent);
             yield limitEvent;
+            for (const failureEvent of failureEvents()) yield failureEvent;
             return;
           }
 
@@ -426,6 +459,7 @@ function createRun(
           const cancelled = createErrorEvent("CANCELLED");
           addError(cancelled);
           yield cancelled;
+          for (const failureEvent of failureEvents()) yield failureEvent;
           return;
         }
         const code = error instanceof ParserError ? error.code : "PARSE_ERROR";
@@ -437,13 +471,17 @@ function createRun(
         });
         addError(event);
         yield event;
-        if (fatal) return;
+        if (fatal) {
+          for (const failureEvent of failureEvents()) yield failureEvent;
+          return;
+        }
       }
 
       if (signal.aborted) {
         const cancelled = createErrorEvent("CANCELLED");
         addError(cancelled);
         yield cancelled;
+        for (const failureEvent of failureEvents()) yield failureEvent;
         return;
       }
 
@@ -451,31 +489,7 @@ function createRun(
         yield event;
       }
 
-      const finishedAt = now();
-      const manifest = buildManifest({
-        jobId,
-        appVersion,
-        parserVersion: PARSER_VERSION,
-        createdAt: finishedAt,
-        source: {
-          fileName: input.fileName,
-          size: bytes.byteLength,
-          sha256: fileSha256,
-          format: fileFormat,
-          encrypted: sourceInfo.encrypted,
-          encryptionMethod: sourceInfo.encryptionMethod,
-        },
-        profile,
-        units,
-        skippedItems,
-        errors,
-        warningCodes: [...warningCodes],
-        warningCount,
-        accountingIssues,
-        environment,
-      });
-
-      yield { type: "complete", manifest };
+      yield { type: "complete", manifest: buildManifestSnapshot() };
     },
   };
 }

@@ -1,5 +1,16 @@
 # @tabulith/adapter-zip
 
+## 1.0.3
+
+### Patch Changes
+
+- Updated dependencies
+  - @tabulith/parser-core@1.2.0
+  - @tabulith/record-schema@1.0.2
+  - @tabulith/adapter-csv@1.0.2
+  - @tabulith/adapter-pdf@1.0.2
+  - @tabulith/adapter-xlsx@1.1.2
+
 ## 1.0.2
 
 ### Patch Changes

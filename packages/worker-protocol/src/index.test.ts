@@ -14,7 +14,7 @@ describe("worker protokolü", () => {
   });
 
   it("geçerli yanıtları tanır", () => {
-    for (const type of ["progress", "record", "warning", "error", "complete"]) {
+    for (const type of ["progress", "record", "warning", "error", "complete", "manifest"]) {
       expect(isWorkerResponse({ type })).toBe(true);
     }
   });
