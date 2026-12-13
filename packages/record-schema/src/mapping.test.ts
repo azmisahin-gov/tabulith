@@ -1,6 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { toExportRecord } from "./mapping.js";
-import { SCHEMA_VERSION, type InternalRecord } from "./types.js";
+import { mapDirectionToExport, mapRecordTypeToExport, toExportRecord } from "./mapping.js";
+import {
+  SCHEMA_VERSION,
+  type Cell,
+  type Direction,
+  type InternalRecord,
+  type RecordType,
+  type TimezoneSource,
+} from "./types.js";
 import { validateExportRecord } from "./validation.js";
 
 function sampleRecord(): InternalRecord {
@@ -77,5 +84,71 @@ describe("toExportRecord", () => {
     expect(toExportRecord(record).sure.saniye).toBe(0);
     record.duration = { raw: null, seconds: null };
     expect(toExportRecord(record).sure.saniye).toBeNull();
+  });
+
+  it("tüm kayıt türlerini ve yönleri Türkçe değerlere çevirir", () => {
+    const types: [RecordType, string][] = [
+      ["voice", "sesli"],
+      ["sms", "sms"],
+      ["mms", "mms"],
+      ["data", "veri"],
+      ["other", "diger"],
+      ["unknown", "bilinmiyor"],
+    ];
+    const directions: [Direction, string][] = [
+      ["incoming", "gelen"],
+      ["outgoing", "giden"],
+      ["redirected", "yonlendirilen"],
+      ["unknown", "bilinmiyor"],
+      ["not_applicable", "uygulanamaz"],
+    ];
+    for (const [value, expected] of types) expect(mapRecordTypeToExport(value)).toBe(expected);
+    for (const [value, expected] of directions) expect(mapDirectionToExport(value)).toBe(expected);
+  });
+
+  it("tüm saat dilimi kaynaklarını Türkçe değerlere çevirir", () => {
+    const sources: [TimezoneSource, string][] = [
+      ["source", "kaynak"],
+      ["profile", "profil"],
+      ["user", "kullanici"],
+      ["unknown", "bilinmiyor"],
+    ];
+    for (const [value, expected] of sources) {
+      const record = sampleRecord();
+      record.time.timezoneSource = value;
+      expect(toExportRecord(record).zaman.saat_dilimi_kaynagi).toBe(expected);
+    }
+  });
+
+  it("tüm hücre değer türlerini Türkçe değerlere çevirir", () => {
+    const valueTypes: Cell["valueType"][] = [
+      "text",
+      "number",
+      "date",
+      "boolean",
+      "empty",
+      "error",
+      "unknown",
+    ];
+    const cells: Cell[] = valueTypes.map((valueType, index) => ({
+      index,
+      address: `A${index + 1}`,
+      rawValue: "x",
+      valueType,
+      formula: null,
+      cachedValue: null,
+      numberFormat: null,
+    }));
+    const record = sampleRecord();
+    record.rawData = { extractedLine: null, cells };
+    expect(toExportRecord(record).ham_veri.hucreler?.map((cell) => cell.deger_turu)).toEqual([
+      "metin",
+      "sayi",
+      "tarih",
+      "mantiksal",
+      "bos",
+      "hata",
+      "bilinmiyor",
+    ]);
   });
 });

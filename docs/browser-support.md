@@ -18,8 +18,10 @@ doldurulmaz.
 `pnpm e2e:smoke`, üretim derlemesini Chromium'da açar ve şunları doğrular:
 
 - CSV, XLSX, XLS, PDF ve ZIP dosyaları için ikişer kayıt üretimi.
-- Şifreli XLSX (Agile ve Standard) için parola alanının kullanılması ve ikişer kayıt üretimi.
+- Şifreli XLSX (Agile ve Standard) ve şifreli PDF için parola alanının kullanılması ve
+  ikişer kayıt üretimi.
 - Şifreli ZIP için parola alanının kullanılması.
+- XLSX ve PDF üyelerini birlikte içeren ZIP arşivinden dört kayıt üretimi.
 - OCR dil paketlerinin indirilmesi, SHA-256 doğrulaması ve taranmış PDF'in iki kayda
   dönüştürülmesi; tüm OCR kayıtlarının inceleme durumunda olması.
 - Özet ekranı, sayım mutabakatı ve JSONL indirme.

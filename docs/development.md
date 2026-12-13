@@ -9,23 +9,23 @@ pnpm install
 
 ## Komutlar
 
-| Komut                    | Açıklama                                                       |
-| ------------------------ | -------------------------------------------------------------- |
-| `pnpm dev`               | Vite geliştirme sunucusu                                       |
-| `pnpm build`             | Bütün paketler ve PWA üretim derlemesi                         |
-| `pnpm typecheck`         | TypeScript strict denetimi                                     |
-| `pnpm test`              | Vitest birim ve altın testler                                  |
-| `pnpm coverage`          | Kapsam raporu                                                  |
-| `pnpm lint`              | ESLint                                                         |
-| `pnpm format:check`      | Prettier denetimi                                              |
-| `pnpm verify:boundaries` | Paket sınırı ve yasak import kontrolü                          |
-| `pnpm verify:fixtures`   | Fixture hassas veri kontrolü                                   |
-| `pnpm verify:sdk`        | Harici SDK tüketici testi (tarball + npm kurulumu)             |
-| `pnpm verify:sdk-pilot`  | SDK tarball iç entegrasyon pilotu                              |
-| `pnpm release:sdk`       | SDK tarball artefaktlarını ve SHA-256 özetini üret             |
-| `pnpm sbom`              | CycloneDX SBOM üretimi                                         |
-| `pnpm e2e:smoke`         | Chromium ile CSV/XLSX/şifreli XLSX/XLS/PDF/ZIP/OCR duman testi |
-| `pnpm verify`            | Biçim, tip, test, derleme ve yayın kontrolleri                 |
+| Komut                    | Açıklama                                                                               |
+| ------------------------ | -------------------------------------------------------------------------------------- |
+| `pnpm dev`               | Vite geliştirme sunucusu                                                               |
+| `pnpm build`             | Bütün paketler ve PWA üretim derlemesi                                                 |
+| `pnpm typecheck`         | TypeScript strict denetimi                                                             |
+| `pnpm test`              | Vitest birim ve altın testler                                                          |
+| `pnpm coverage`          | Kapsam raporu ve zorunlu kapsam eşiği kontrolü                                         |
+| `pnpm lint`              | ESLint                                                                                 |
+| `pnpm format:check`      | Prettier denetimi                                                                      |
+| `pnpm verify:boundaries` | Paket sınırı ve yasak import kontrolü                                                  |
+| `pnpm verify:fixtures`   | Fixture hassas veri kontrolü                                                           |
+| `pnpm verify:sdk`        | Harici SDK tüketici testi (tarball + npm kurulumu)                                     |
+| `pnpm verify:sdk-pilot`  | SDK tarball iç entegrasyon pilotu                                                      |
+| `pnpm release:sdk`       | SDK tarball artefaktlarını ve SHA-256 özetini üret                                     |
+| `pnpm sbom`              | CycloneDX SBOM üretimi                                                                 |
+| `pnpm e2e:smoke`         | Chromium ile CSV/XLSX/şifreli XLSX/XLS/PDF/şifreli PDF/ZIP/karışık ZIP/OCR duman testi |
+| `pnpm verify`            | Biçim, lint, tip, kapsam, test, derleme ve yayın kontrolleri                           |
 
 `pnpm dev` ve `pnpm build` sırasında PDF.js ve OCR varlıkları `apps/web/public/` altına
 kopyalanır. OCR dil paketleri depoda tutulmaz; `@tesseract.js-data` paketlerinden build

@@ -40,6 +40,23 @@ async function prepareOcr() {
   });
 }
 
+async function runZipMixed() {
+  await page.setInputFiles('input[type="file"]', "fixtures/golden/zip/karma.zip");
+  await page.selectOption("select", "telecom-tr-genel");
+  await page.getByRole("button", { name: "İşlemi başlat" }).click();
+  await page.waitForSelector(".status--completed", { timeout: 120_000 });
+  await page.waitForSelector("text=4. Özet", { timeout: 120_000 });
+
+  const records = await downloadJsonl();
+  if (records.length !== 4) {
+    throw new Error(`ZIP karışık: dört kayıt bekleniyordu, ${records.length} bulundu.`);
+  }
+  const formats = new Set(records.map((record) => record.kaynak?.arsiv_uyesi_bicimi));
+  if (!formats.has("xlsx") || !formats.has("pdf")) {
+    throw new Error("ZIP karışık: XLSX ve PDF üyeleri birlikte işlenmedi.");
+  }
+}
+
 async function runOcrFormat() {
   await page.setInputFiles('input[type="file"]', "fixtures/golden/pdf/taranmis.pdf");
   await page.selectOption("select", "telecom-tr-genel");
@@ -123,12 +140,18 @@ try {
   });
   await runFormat({ file: "fixtures/golden/xls/temel.xls", format: "xls" });
   await runFormat({ file: "fixtures/golden/pdf/temel.pdf", format: "pdf" });
+  await runFormat({
+    file: "fixtures/golden/pdf/sifreli.pdf",
+    format: "pdf",
+    password: "gizli-parola",
+  });
   await runFormat({ file: "fixtures/golden/zip/temel.zip", format: "zip" });
   await runFormat({
     file: "fixtures/golden/zip/sifreli-aes.zip",
     format: "zip",
     password: "gizli-parola",
   });
+  await runZipMixed();
   await runOcrFormat();
 
   const context = page.context();
@@ -168,7 +191,7 @@ try {
   }
 
   console.log(
-    "E2E smoke testi geçti: CSV, XLSX, şifreli XLSX (Agile/Standard), XLS, PDF, ZIP ve şifreli ZIP ayrıştırma, OCR, özet, JSONL indirme ve çevrimdışı CSV/PDF/OCR işleme çalışıyor.",
+    "E2E smoke testi geçti: CSV, XLSX, şifreli XLSX (Agile/Standard), XLS, PDF, şifreli PDF, ZIP, şifreli ZIP ve XLSX/PDF karışık ZIP ayrıştırma, OCR, özet, JSONL indirme ve çevrimdışı CSV/PDF/OCR işleme çalışıyor.",
   );
 } finally {
   await browser.close();

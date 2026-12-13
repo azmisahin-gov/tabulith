@@ -2,6 +2,33 @@
 
 Bütün önemli değişiklikler bu dosyada tutulur. Sürüm numaraları SemVer 2.0.0 izler.
 
+## 1.1.1 — 2026-12-13
+
+### Düzeltildi
+
+- ZIP içindeki sıkıştırılmamış (store) XLSX ve PDF üyeleri artık ZIP olarak doğru tanınır.
+  OOXML algılama, üye içeriğinde metin aramak yerine ZIP merkezi dizinindeki girdi
+  adlarını kullanır.
+- PDF `sifreli` bayrağı, parola verilmiş olmasına veya ham `/Encrypt` metnine göre değil,
+  PDF.js metaverisindeki gerçek `EncryptFilterName` değerine göre üretilir.
+- OCR sayfa sınırı, başarılı OCR sayısı yerine OCR denemesi sayısına göre uygulanır.
+- OCR varlık URL'leri yalnız aynı origin altındaki göreli yolları kabul eder.
+- MIME uyuşmazlığı ve şüpheli dosya adı için `MIME_MISMATCH` ve `SUSPICIOUS_FILE_NAME`
+  uyarıları üretilir; indirme dosyası adı sanitize edilir.
+- Parola, iş tamamlandığında, başarısız olduğunda veya iptal edildiğinde arayüz
+  durumundan temizlenir.
+- Şifreli XLSX destek metni düzeltildi; yalnız şifreli XLS desteğinin olmadığı açıkça
+  belirtilir.
+
+### Değişti
+
+- Kapsam raporu `index.ts` dosyalarını da ölçer; core/schema/validation için %90, diğer
+  paketler için %80 satır eşiği zorunlu hale getirildi.
+- CI, Pages ve release iş akışlarına Chromium E2E ve çevrimdışı test adımı eklendi.
+- GitHub Actions tam commit SHA'ya sabitlendi.
+- npm yayını `changeset publish` ile yalnız yeni sürümleri yayımlayacak biçimde değiştirildi.
+- Chromium E2E kapsamı şifreli PDF ve XLSX/PDF üyeleri içeren ZIP arşiviyle genişletildi.
+
 ## 1.1.0 — 2026-12-13
 
 ### Eklendi

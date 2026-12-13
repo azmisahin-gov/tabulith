@@ -10,7 +10,8 @@ birlikte kullanılır.
 - `golden/xlsx/`: XLSX altın test girdisi ve Agile/Standard şifreli XLSX örnekleri.
 - `golden/xls/`: BIFF8 XLS altın test girdisi.
 - `golden/pdf/`: Metin katmanlı PDF ve parola korumalı sentetik PDF.
-- `golden/zip/`: CSV üyesi içeren ZIP ve AES şifreli ZIP.
+- `golden/zip/`: CSV üyesi içeren ZIP, XLSX/PDF üyeleri içeren `karma.zip` ve AES
+  şifreli ZIP.
 - `synthetic/`: Ek sentetik senaryolar.
 
 Şifreli PDF, ZIP ve XLSX örneklerinin parolası testlerde açıkça tanımlıdır; parola dosya

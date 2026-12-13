@@ -71,6 +71,6 @@ export default defineConfig({
     format: "es",
   },
   server: {
-    allowedHosts: true,
+    allowedHosts: [".all-hands.dev", "localhost", "127.0.0.1"],
   },
 });

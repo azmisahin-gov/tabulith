@@ -2,7 +2,7 @@
 
 ## Desteklenen sürümler
 
-Erken geliştirme aşamasında yalnız en son `0.1.x` sürümü güvenlik düzeltmesi alır.
+En son kararlı `1.1.x` sürümü güvenlik düzeltmesi alır. Daha eski sürümler için destek taahhüdü verilmez.
 
 ## Bildirim
 

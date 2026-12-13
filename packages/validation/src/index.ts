@@ -81,8 +81,8 @@ export function validateRun(
     issues.push(...checkUnitAccounting(unit));
   }
 
-  const accepted = records.filter((record) => record.kalite.durum === "kabul").length;
-  const review = records.filter((record) => record.kalite.durum === "inceleme").length;
+  const accepted = records.filter((record) => record.kalite?.durum === "kabul").length;
+  const review = records.filter((record) => record.kalite?.durum === "inceleme").length;
   if (accepted !== manifest.ozet.kabul_edilen_kayit_sayisi) {
     issues.push({
       code: "SUMMARY_MISMATCH",

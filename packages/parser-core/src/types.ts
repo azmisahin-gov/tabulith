@@ -264,6 +264,7 @@ export interface ParserRunOptions {
   signal?: AbortSignal;
   adapters?: readonly ParserAdapter[];
   password?: string;
+  mimeType?: string | null;
   appVersion?: string;
   jobId?: string;
   now?: () => Date;

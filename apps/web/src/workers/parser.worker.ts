@@ -84,6 +84,7 @@ async function runJob(request: Extract<WorkerRequest, { type: "start" }>): Promi
       signal: controller.signal,
       appVersion: request.appVersion,
       ...(request.password !== undefined ? { password: request.password } : {}),
+      ...(request.mimeType !== undefined ? { mimeType: request.mimeType } : {}),
     });
 
     let recordCount = 0;

@@ -28,7 +28,12 @@ function contentTypeFor(asset: OcrAsset): string {
 }
 
 function absoluteAssetUrl(asset: OcrAsset): string {
-  return new URL(asset.url, new URL(ocrBaseUrl(), globalThis.location.href)).toString();
+  const base = new URL(ocrBaseUrl(), globalThis.location.href);
+  const url = new URL(asset.url, base);
+  if (url.origin !== globalThis.location.origin || !url.pathname.startsWith(base.pathname)) {
+    throw new Error(`${asset.id} OCR varlığı aynı origin altında değil.`);
+  }
+  return url.toString();
 }
 
 export async function loadOcrManifest(): Promise<OcrAssetManifest> {

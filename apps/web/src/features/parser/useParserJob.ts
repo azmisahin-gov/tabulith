@@ -167,6 +167,7 @@ export function useParserJob(): ParserJobApi {
           ...(options.password !== undefined && options.password !== ""
             ? { password: options.password }
             : {}),
+          ...(file.type !== "" ? { mimeType: file.type } : {}),
           ...(options.ocr !== undefined ? { ocr: options.ocr } : {}),
         };
         worker.postMessage(message, [buffer]);

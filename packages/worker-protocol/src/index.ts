@@ -22,6 +22,8 @@ export interface WorkerStartRequest {
   appVersion: string;
   /** Yalnız işlem anında kullanılır; loglanmaz ve saklanmaz. */
   password?: string;
+  /** Tarayıcının bildirdiği MIME türü; güvenlik doğrulamasının tek dayanağı değildir. */
+  mimeType?: string | null;
   ocr?: WorkerOcrOptions;
 }
 
