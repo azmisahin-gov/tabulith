@@ -77,6 +77,7 @@ jobs:
       - name: Chromium E2E duman testi
         env:
           E2E_BASE_URL: http://127.0.0.1:12000/${{ github.event.repository.name }}/
+          VITE_BASE: /${{ github.event.repository.name }}/
         run: |
           pnpm --filter @tabulith/web preview --port 12000 --host 127.0.0.1 > /tmp/tabulith-preview.log 2>&1 &
           PREVIEW_PID=$!
@@ -85,7 +86,10 @@ jobs:
             if curl -fsS "http://127.0.0.1:12000/${{ github.event.repository.name }}/" > /dev/null; then break; fi
             sleep 1
           done
-          curl -fsS "http://127.0.0.1:12000/${{ github.event.repository.name }}/" > /dev/null
+          if ! curl -fsS "http://127.0.0.1:12000/${{ github.event.repository.name }}/" > /dev/null; then
+            cat /tmp/tabulith-preview.log
+            exit 1
+          fi
           pnpm e2e:smoke
       - name: Paket içerik kontrolü
         run: pnpm verify:pack
