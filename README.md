@@ -3,6 +3,8 @@
 Tabulith, operatör dökümü dosyalarını **cihazda** yapılandırılmış ve doğrulanabilir kayıtlara
 dönüştüren yerel-öncelikli bir PWA ve TypeScript SDK ailesidir.
 
+> **Canlı uygulama:** https://azmisahin-gov.github.io/tabulith/
+>
 > **Durum:** Erken geliştirme. Bu sürümde CSV uçtan uca çalışır; XLSX, PDF, XLS, ZIP,
 > şifreli dosyalar ve OCR henüz desteklenmiyor olarak işaretlidir.
 

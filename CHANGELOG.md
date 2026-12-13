@@ -19,9 +19,11 @@ Bütün önemli değişiklikler bu dosyada tutulur. Sürüm numaraları SemVer 2
 - React + Vite PWA kabuğu: dosya seçimi, profil seçimi, ilerleme, iptal, özet, uyarılar,
   JSONL/CSV/manifest indirme ve service worker güncelleme akışı.
 - CSV altın testi ve sentetik fixture seti.
+- GitHub Pages üzerinde canlı PWA: https://azmisahin-gov.github.io/tabulith/
+- Chromium tabanlı uçtan uca duman testi ve CI/Pages iş akışları.
 
 ### Bilinen sınırlar
 
 - XLSX, XLS, PDF, ZIP, şifreli dosyalar ve OCR henüz uygulanmadı.
-- Gerçek tarayıcı/cihaz uçtan uca testleri yok.
-- npm yayını ve GitHub Pages dağıtımı yapılandırıldı ancak bu ortamda çalıştırılmadı.
+- Gerçek tarayıcı/cihaz matrisi (Chrome, Edge, Firefox, Safari, Android, iOS) çalıştırılmadı.
+- npm yayını, `@tabulith` kapsam sahipliği ve Trusted Publisher yapılandırması tamamlanana kadar yapılmadı.
