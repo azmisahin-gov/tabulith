@@ -1,0 +1,205 @@
+import { describe, expect, it } from "vitest";
+import { buildRecordId } from "./hashing.js";
+import {
+  classifyCodes,
+  normalizePhone,
+  parseDateTimeFields,
+  parseDuration,
+  zonedPartsToUtc,
+} from "./normalize.js";
+import type { OperatorProfile } from "./types.js";
+
+const profile: OperatorProfile = {
+  id: "test-tr",
+  version: "1.0.0",
+  organizationLabel: "Test",
+  countryCode: "TR",
+  timezone: "Europe/Istanbul",
+  timezoneSource: "profile",
+  dateFormat: "dd.MM.yyyy",
+  timeFormat: "HH:mm:ss",
+  dateTimeFormat: "dd.MM.yyyy HH:mm:ss",
+  durationFormat: "hh:mm:ss",
+  delimiter: null,
+  encodings: ["utf-8"],
+  headerRow: null,
+  columns: [],
+  footerPatterns: [],
+  dictionary: {
+    id: "test-dictionary",
+    version: "1.0.0",
+    entries: [
+      { rawCode: "SES", recordType: "voice", description: "Ses" },
+      { rawCode: "MO", direction: "outgoing", description: "Giden" },
+    ],
+  },
+  notes: null,
+};
+
+describe("normalizePhone", () => {
+  it("Türkiye numaralarını E.164 biçimine dönüştürür", () => {
+    expect(normalizePhone("0555 111 22 33", "TR")).toEqual({
+      e164: "+905551112233",
+      warningCodes: [],
+    });
+    expect(normalizePhone("+90 (555) 111-22-33", "TR").e164).toBe("+905551112233");
+    expect(normalizePhone("0090 555 111 22 33", "TR").e164).toBe("+905551112233");
+  });
+
+  it("kısa numarayı normal numara yapmaz", () => {
+    expect(normalizePhone("12345", "TR")).toEqual({
+      e164: null,
+      warningCodes: ["PHONE_SHORT_CODE"],
+    });
+  });
+
+  it("hizmet numarasını abone numarası saymaz", () => {
+    expect(normalizePhone("444 1 234", "TR").warningCodes).toContain("PHONE_INVALID");
+  });
+
+  it("ülke bağlamı yoksa E.164 üretmez", () => {
+    expect(normalizePhone("0555 111 22 33", null)).toEqual({
+      e164: null,
+      warningCodes: ["PHONE_REGION_UNKNOWN"],
+    });
+  });
+
+  it("yabancı numarayı Türkiye profiliyle doğrulamaz", () => {
+    expect(normalizePhone("+49 30 123456", "TR").warningCodes).toContain("PHONE_REGION_UNKNOWN");
+  });
+
+  it("maskelenmiş numarayı reddeder", () => {
+    expect(normalizePhone("0555 *** ** **", "TR").warningCodes).toContain("PHONE_INVALID");
+  });
+});
+
+describe("parseDuration", () => {
+  it("açık sıfırı null değerinden ayırır", () => {
+    expect(parseDuration("00:00:00", "hh:mm:ss")).toEqual({ seconds: 0, warningCodes: [] });
+    expect(parseDuration("00:00", "mm:ss")).toEqual({ seconds: 0, warningCodes: [] });
+    expect(parseDuration("", "hh:mm:ss")).toEqual({ seconds: null, warningCodes: [] });
+    expect(parseDuration(null, "hh:mm:ss")).toEqual({ seconds: null, warningCodes: [] });
+  });
+
+  it("HH:MM:SS ve MM:SS biçimlerini doğru çözer", () => {
+    expect(parseDuration("00:01:05", "hh:mm:ss").seconds).toBe(65);
+    expect(parseDuration("02:05", "mm:ss").seconds).toBe(125);
+    expect(parseDuration("125", "seconds").seconds).toBe(125);
+  });
+
+  it("belirsiz veya bozuk biçimi tahmin etmez", () => {
+    expect(parseDuration("01:05", null).warningCodes).toContain("DURATION_AMBIGUOUS");
+    expect(parseDuration("00:00", "hh:mm:ss").warningCodes).toContain("DURATION_INVALID");
+    expect(parseDuration("abc", "hh:mm:ss").warningCodes).toContain("DURATION_INVALID");
+    expect(parseDuration("-00:01:00", "hh:mm:ss").warningCodes).toContain("DURATION_INVALID");
+  });
+});
+
+describe("parseDateTimeFields", () => {
+  it("profil saat dilimini kullanır ve UTC üretir", () => {
+    const result = parseDateTimeFields(
+      { dateTime: "01.02.2026 10:00:00", date: null, time: null },
+      profile,
+    );
+    expect(result.localStart).toBe("2026-02-01T10:00:00+03:00");
+    expect(result.utcStart).toBe("2026-02-01T07:00:00.000Z");
+    expect(result.timezone).toBe("Europe/Istanbul");
+    expect(result.timezoneSource).toBe("profile");
+    expect(result.warningCodes).toContain("TIMEZONE_ASSUMED");
+  });
+
+  it("ayrı tarih ve saat sütunlarını birleştirir", () => {
+    const result = parseDateTimeFields(
+      { dateTime: null, date: "01.02.2026", time: "10:00:00" },
+      profile,
+    );
+    expect(result.utcStart).toBe("2026-02-01T07:00:00.000Z");
+  });
+
+  it("geçersiz tarihi kesinleştirmez", () => {
+    const result = parseDateTimeFields(
+      { dateTime: "31.02.2026 10:00:00", date: null, time: null },
+      profile,
+    );
+    expect(result.utcStart).toBeNull();
+    expect(result.localStart).toBeNull();
+    expect(result.warningCodes).toContain("DATE_INVALID");
+  });
+
+  it("eksik tarih/saat parçasını tamamlamaz", () => {
+    const result = parseDateTimeFields({ dateTime: null, date: "01.02.2026", time: null }, profile);
+    expect(result.localStart).toBeNull();
+    expect(result.warningCodes).toContain("INCOMPLETE_DATETIME");
+  });
+
+  it("tarih biçimi profilde yoksa yorum yapmaz", () => {
+    const result = parseDateTimeFields(
+      { dateTime: "03/04/2026 10:00:00", date: null, time: null },
+      { ...profile, dateTimeFormat: null },
+    );
+    expect(result.utcStart).toBeNull();
+    expect(result.warningCodes).toContain("DATE_AMBIGUOUS");
+  });
+
+  it("saat dilimi bilinmiyorsa UTC üretmez", () => {
+    const result = parseDateTimeFields(
+      { dateTime: "01.02.2026 10:00:00", date: null, time: null },
+      { ...profile, timezone: null, timezoneSource: "unknown" },
+    );
+    expect(result.utcStart).toBeNull();
+    expect(result.timezone).toBeNull();
+    expect(result.warningCodes).toContain("TIMEZONE_UNKNOWN");
+  });
+
+  it("yaz saati geçişini Intl saat dilimi verisiyle çözer", () => {
+    const parts = { year: 2026, month: 7, day: 1, hour: 12, minute: 0, second: 0 };
+    const result = zonedPartsToUtc(parts, "Europe/Istanbul");
+    expect(result?.utc).toBe("2026-07-01T09:00:00.000Z");
+    expect(result?.local).toBe("2026-07-01T12:00:00+03:00");
+  });
+});
+
+describe("classifyCodes", () => {
+  it("sözlükteki kodu ve yönü eşler", () => {
+    const result = classifyCodes("SES", "MO", profile.dictionary);
+    expect(result.recordType).toBe("voice");
+    expect(result.direction).toBe("outgoing");
+    expect(result.dictionaryId).toBe("test-dictionary");
+    expect(result.warningCodes).toEqual([]);
+  });
+
+  it("bilinmeyen kodu tahmin etmez", () => {
+    const result = classifyCodes("XYZ", "??", profile.dictionary);
+    expect(result.recordType).toBe("unknown");
+    expect(result.direction).toBe("unknown");
+    expect(result.warningCodes).toEqual(["TYPE_CODE_UNKNOWN", "DIRECTION_CODE_UNKNOWN"]);
+  });
+});
+
+describe("buildRecordId", () => {
+  it("aynı kaynak konumu için kararlı kimlik üretir", async () => {
+    const input = {
+      fileSha256: "a".repeat(64),
+      logicalRecordNumber: 2,
+      physicalLineStart: 2,
+      physicalLineEnd: 2,
+      occurrence: 0,
+    };
+    const first = await buildRecordId(input);
+    const second = await buildRecordId(input);
+    expect(first).toBe(second);
+    expect(first).toMatch(/^[a-f0-9]{64}$/);
+  });
+
+  it("tekrar örnek sırasını kimliğe katar", async () => {
+    const base = {
+      fileSha256: "a".repeat(64),
+      logicalRecordNumber: 2,
+      physicalLineStart: 2,
+      physicalLineEnd: 2,
+    };
+    expect(await buildRecordId({ ...base, occurrence: 0 })).not.toBe(
+      await buildRecordId({ ...base, occurrence: 1 }),
+    );
+  });
+});

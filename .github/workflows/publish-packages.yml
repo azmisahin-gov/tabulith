@@ -1,0 +1,38 @@
+name: Paketleri yayınla
+
+on:
+  push:
+    tags:
+      - "v*"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  yayinla:
+    name: npm yayını
+    runs-on: ubuntu-latest
+    environment: npm-publish
+    steps:
+      - name: Depoyu al
+        uses: actions/checkout@v4
+      - name: pnpm kur
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.18.3
+      - name: Node.js kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          registry-url: "https://registry.npmjs.org"
+      - name: Bağımlılıkları kur
+        run: pnpm install --frozen-lockfile
+      - name: Testleri çalıştır
+        run: pnpm test
+      - name: Paketleri derle
+        run: pnpm build
+      - name: Paketleri yayınla
+        run: pnpm -r publish --access public --provenance --no-git-checks

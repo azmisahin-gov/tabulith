@@ -1,0 +1,32 @@
+{
+  "name": "@tabulith/parser-core",
+  "version": "0.1.0",
+  "description": "Tabulith adaptör orkestrasyonu, olay akışı, kaynak muhasebesi ve manifest üretimi",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/azmisahin-gov/tabulith.git",
+    "directory": "packages/parser-core"
+  },
+  "dependencies": {
+    "@tabulith/record-schema": "workspace:*"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

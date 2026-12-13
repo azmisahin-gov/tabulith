@@ -1,0 +1,45 @@
+name: Güvenlik
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 3 * * 1"
+
+permissions:
+  contents: read
+
+jobs:
+  bagimlilik:
+    name: Bağımlılık taraması
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu al
+        uses: actions/checkout@v4
+      - name: pnpm kur
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.18.3
+      - name: Node.js kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Bağımlılıkları kur
+        run: pnpm install --frozen-lockfile
+      - name: Yüksek ve kritik güvenlik açıklarını denetle
+        run: pnpm audit --audit-level high
+
+  fixture:
+    name: Fixture gizlilik kontrolü
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu al
+        uses: actions/checkout@v4
+      - name: Node.js kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Hassas veri işaretlerini denetle
+        run: node --experimental-strip-types scripts/verify-no-sensitive-fixtures.ts

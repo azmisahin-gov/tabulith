@@ -1,0 +1,33 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "lib": ["ES2022"],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "noFallthroughCasesInSwitch": true,
+    "exactOptionalPropertyTypes": true,
+    "verbatimModuleSyntax": true,
+    "isolatedModules": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "forceConsistentCasingInFileNames": true,
+    "resolveJsonModule": true,
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "types": ["node"],
+    "paths": {
+      "@tabulith/record-schema": ["./packages/record-schema/src/index.ts"],
+      "@tabulith/parser-core": ["./packages/parser-core/src/index.ts"],
+      "@tabulith/adapter-csv": ["./packages/adapter-csv/src/index.ts"],
+      "@tabulith/validation": ["./packages/validation/src/index.ts"],
+      "@tabulith/export-jsonl": ["./packages/export-jsonl/src/index.ts"],
+      "@tabulith/export-csv": ["./packages/export-csv/src/index.ts"],
+      "@tabulith/worker-protocol": ["./packages/worker-protocol/src/index.ts"],
+      "@tabulith/profile-telecom-tr": ["./packages/profile-telecom-tr/src/index.ts"]
+    }
+  }
+}

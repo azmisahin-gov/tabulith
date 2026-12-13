@@ -1,0 +1,46 @@
+{
+  "name": "tabulith",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Tabulith — yerel-öncelikli operatör dökümü okuyucu ve TypeScript SDK",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/azmisahin-gov/tabulith.git"
+  },
+  "packageManager": "pnpm@10.18.3",
+  "engines": {
+    "node": ">=20.19"
+  },
+  "scripts": {
+    "build": "pnpm -r build",
+    "typecheck": "pnpm -r typecheck",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "coverage": "vitest run --coverage",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "verify": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm verify:boundaries && pnpm verify:fixtures && pnpm check:release",
+    "verify:boundaries": "node --experimental-strip-types scripts/verify-package-boundaries.ts",
+    "verify:fixtures": "node --experimental-strip-types scripts/verify-no-sensitive-fixtures.ts",
+    "dev": "pnpm --filter @tabulith/web dev",
+    "build:web": "pnpm --filter @tabulith/web build",
+    "check:release": "node --experimental-strip-types scripts/check-release-readiness.ts",
+    "changeset": "changeset",
+    "e2e:smoke": "node scripts/e2e-smoke.mjs"
+  },
+  "devDependencies": {
+    "@changesets/cli": "^3.2.0",
+    "@eslint/js": "^9.36.0",
+    "@types/node": "^22.18.0",
+    "@vitest/coverage-v8": "^5.1.2",
+    "eslint": "^9.36.0",
+    "playwright-core": "^1.66.0",
+    "prettier": "^3.6.2",
+    "typescript": "^5.9.2",
+    "typescript-eslint": "^8.44.0",
+    "vitest": "^5.1.2"
+  }
+}

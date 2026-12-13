@@ -1,0 +1,47 @@
+# Geliştirme
+
+## Kurulum
+
+```bash
+corepack enable
+pnpm install
+```
+
+## Komutlar
+
+| Komut                    | Açıklama                                                       |
+| ------------------------ | -------------------------------------------------------------- |
+| `pnpm dev`               | Vite geliştirme sunucusu                                       |
+| `pnpm build`             | Bütün paketler ve PWA üretim derlemesi                         |
+| `pnpm typecheck`         | TypeScript strict denetimi                                     |
+| `pnpm test`              | Vitest birim ve altın testler                                  |
+| `pnpm coverage`          | Kapsam raporu                                                  |
+| `pnpm lint`              | ESLint                                                         |
+| `pnpm format:check`      | Prettier denetimi                                              |
+| `pnpm verify:boundaries` | Paket sınırı ve yasak import kontrolü                          |
+| `pnpm verify:fixtures`   | Fixture hassas veri kontrolü                                   |
+| `pnpm e2e:smoke`         | Yerel Chromium ile tarayıcı duman testi (dev sunucusu açıkken) |
+| `pnpm verify`            | Biçim, tip, test ve derleme                                    |
+
+## Paket geliştirme
+
+- Yeni paket `packages/<ad>/` altında açılır ve `@tabulith/<ad>` adını kullanır.
+- `exports`, `files`, `sideEffects`, `license` ve `repository` alanları zorunludur.
+- Çekirdek paketlere React veya DOM bağımlılığı eklenmez.
+- Testler `src/**/*.test.ts` altında tutulur.
+- Yeni dışa açık API testsiz eklenmez.
+
+## Fixture kuralları
+
+- Bütün test dosyaları sentetiktir.
+- Gerçek operatör dökümü, gerçek telefon numarası, e-posta veya özel anahtar konmaz.
+- Sentetik numaralar `0555` veya `+90555` aralığını kullanır.
+- Altın test beklenen kayıt, uyarı, kaynak konumu ve sayım bilgilerini içerir.
+
+## Yeni adaptör ekleme
+
+1. `ParserAdapter` sözleşmesini uygulayın (`probe`, `parse`, `capabilities`).
+2. `unit-start`, `record`, `skip`, `warning`, `progress` olaylarını üretin.
+3. Her kaynak satırını bir kategoriye atayın.
+4. Altın test ve destek matrisi satırı ekleyin.
+5. Test edilmeyen biçimi “destekleniyor” olarak işaretlemeyin.

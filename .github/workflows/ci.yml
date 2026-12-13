@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  kalite:
+    name: Kalite kontrolleri
+    runs-on: ubuntu-latest
+    steps:
+      - name: Depoyu al
+        uses: actions/checkout@v4
+      - name: pnpm kur
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.18.3
+      - name: Node.js kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Bağımlılıkları kur
+        run: pnpm install --frozen-lockfile
+      - name: Biçim denetimi
+        run: pnpm format:check
+      - name: Lint
+        run: pnpm lint
+      - name: Tip denetimi
+        run: pnpm typecheck
+      - name: Birim ve altın testler
+        run: pnpm test
+      - name: Üretim derlemesi
+        run: pnpm build
+      - name: Paket sınırı kontrolü
+        run: pnpm verify:boundaries
+      - name: Fixture gizlilik kontrolü
+        run: pnpm verify:fixtures

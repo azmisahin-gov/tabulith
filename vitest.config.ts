@@ -1,0 +1,31 @@
+import { fileURLToPath } from "node:url";
+import { defineConfig } from "vitest/config";
+
+function fromRoot(path: string): string {
+  return fileURLToPath(new URL(path, import.meta.url));
+}
+
+export default defineConfig({
+  resolve: {
+    alias: {
+      "@tabulith/record-schema": fromRoot("./packages/record-schema/src/index.ts"),
+      "@tabulith/parser-core": fromRoot("./packages/parser-core/src/index.ts"),
+      "@tabulith/adapter-csv": fromRoot("./packages/adapter-csv/src/index.ts"),
+      "@tabulith/validation": fromRoot("./packages/validation/src/index.ts"),
+      "@tabulith/export-jsonl": fromRoot("./packages/export-jsonl/src/index.ts"),
+      "@tabulith/export-csv": fromRoot("./packages/export-csv/src/index.ts"),
+      "@tabulith/worker-protocol": fromRoot("./packages/worker-protocol/src/index.ts"),
+      "@tabulith/profile-telecom-tr": fromRoot("./packages/profile-telecom-tr/src/index.ts"),
+    },
+  },
+  test: {
+    environment: "node",
+    include: ["packages/**/src/**/*.test.ts", "apps/web/src/**/*.test.ts"],
+    coverage: {
+      provider: "v8",
+      reporter: ["text", "lcov"],
+      include: ["packages/*/src/**/*.ts"],
+      exclude: ["**/*.test.ts", "**/index.ts"],
+    },
+  },
+});
