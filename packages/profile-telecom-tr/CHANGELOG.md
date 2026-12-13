@@ -1,5 +1,13 @@
 # @tabulith/profile-telecom-tr
 
+## 1.3.0
+
+### Minor Changes
+
+- `vodafone-tr-standart` profili eklendi: `Standart_Provisioning` XLSX düzeni,
+  `dd/MM/yyyy HH:mm:ss` tarih biçimi, saniye cinsinden süre ve dosyadaki `01`/`31` tip
+  kodları. Web uygulamasında beş profil seçilebiliyor.
+
 ## 1.2.0
 
 ### Minor Changes

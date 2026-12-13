@@ -137,6 +137,63 @@ export const vodafoneTrProfile: OperatorProfile = {
   goldenTestIds: ["vodafone-tr"],
 };
 
+export const vodafoneTrStandartDictionary: CodeDictionary = {
+  id: "vodafone-tr-standart",
+  version: "1.0.0",
+  entries: [
+    {
+      rawCode: "01",
+      recordType: "voice",
+      direction: "outgoing",
+      description: "Vodafone çıkışlı arama",
+    },
+    {
+      rawCode: "31",
+      recordType: "sms",
+      direction: "outgoing",
+      description: "Vodafone çıkışlı SMS",
+    },
+  ],
+};
+
+export const vodafoneTrStandartProfile: OperatorProfile = {
+  id: "vodafone-tr-standart",
+  version: "1.0.0",
+  organizationLabel: "Vodafone Türkiye Standart Provisioning XLSX (sentetik örnek)",
+  countryCode: "TR",
+  timezone: "Europe/Istanbul",
+  timezoneSource: "profile",
+  dateFormat: "dd/MM/yyyy",
+  timeFormat: "HH:mm:ss",
+  dateTimeFormat: "dd/MM/yyyy HH:mm:ss",
+  durationFormat: "seconds",
+  delimiter: null,
+  encodings: ["utf-8", "windows-1254"],
+  headerRow: 3,
+  columns: [
+    {
+      field: "startDateTime",
+      aliases: ["tarih-zaman", "tarih zaman", "tarih/saat", "tarih saat"],
+    },
+    { field: "caller", aliases: ["arayan", "arayan numara", "arayan no"] },
+    { field: "callee", aliases: ["aranan", "aranan numara", "aranan no"] },
+    { field: "rawTypeCode", aliases: ["tip", "tür", "tur"] },
+    { field: "rawDirectionCode", aliases: ["tip", "tür", "tur"] },
+    { field: "duration", aliases: ["süre", "sure"] },
+  ],
+  footerPatterns: [...COMMON_FOOTER_PATTERNS, "vodafone çıkışlı arama", "vodafone çıkışlı sms"],
+  dictionary: vodafoneTrStandartDictionary,
+  notes: SYNTHETIC_NOTE,
+  validFrom: null,
+  validTo: null,
+  testedFormats: ["xlsx"],
+  worksheetLayout:
+    "Standart_Provisioning sayfası; 1-2. satırlar rapor metadata'sı, 3. satır başlık, veri 4. satırdan başlar; son iki satır tip kodu lejantıdır.",
+  reportedCountScope:
+    "Kaynakta bildirilen toplam okunamadığı için sayım mutabakatı karşılaştırılamıyor.",
+  goldenTestIds: ["vodafone-tr-standart"],
+};
+
 export const turkcellTrProfile: OperatorProfile = {
   id: "turkcell-tr",
   version: "1.0.0",

@@ -56,6 +56,7 @@ describe("Operatör profilleri", () => {
     expect(telecomTrProfiles.map((profile) => profile.id)).toEqual([
       "telecom-tr-genel",
       "vodafone-tr",
+      "vodafone-tr-standart",
       "turkcell-tr",
       "turk-telekom-tr",
     ]);

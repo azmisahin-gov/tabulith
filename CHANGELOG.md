@@ -2,6 +2,30 @@
 
 Bütün önemli değişiklikler bu dosyada tutulur. Sürüm numaraları SemVer 2.0.0 izler.
 
+## 1.1.5 — 2026-12-13
+
+### Eklendi
+
+- `@tabulith/profile-telecom-tr`: `vodafone-tr-standart` profili eklendi.
+  - `Standart_Provisioning` XLSX düzeni: 1-2. satırlar metadata, 3. satır başlık.
+  - `dd/MM/yyyy HH:mm:ss` tarih biçimi ve saniye cinsinden süre.
+  - `01` (çıkışlı arama) ve `31` (çıkışlı SMS) tip kodları.
+  - Lejant satırları altbilgi olarak muhasebeleştirilir.
+- Web uygulamasında beş profil seçilebiliyor.
+- Sentetik `fixtures/golden/operators/vodafone-tr-standart.xlsx` fixture'ı ve Chromium
+  uçtan uca testi eklendi.
+
+### Değişti
+
+- `@tabulith/profile-telecom-tr` 1.3.0 sürümüne yükseltildi.
+- Uygulama sürümü 1.1.5'e yükseltildi.
+
+### Belgeler
+
+- PDF sayfa başlığının sonraki sayfalarda tekrarlanmaması durumunda sayfanın
+  `NOT_A_TABLE` ile atlandığı belgelendi; Turkcell PDF örnekleri için destek iddiası
+  eklenmedi.
+
 ## 1.1.4 — 2026-12-13
 
 ### Eklendi
