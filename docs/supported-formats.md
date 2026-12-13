@@ -1,14 +1,17 @@
 # Desteklenen Biçimler
 
-| Girdi                 | Durum          | Test durumu                        |
-| --------------------- | -------------- | ---------------------------------- |
-| `.csv`                | Destekleniyor  | Altın test ve birim testleri geçti |
-| `.xlsx`               | Planlandı      | Uygulanmadı                        |
-| `.xls` / BIFF         | Planlandı      | Uygulanmadı                        |
-| Metin tabanlı `.pdf`  | Planlandı      | Uygulanmadı                        |
-| Taranmış `.pdf` / OCR | Planlandı      | Uygulanmadı                        |
-| Şifreli dosyalar      | Desteklenmiyor | Doğrulanmış adaptör yok            |
-| `.zip`                | Planlandı      | Uygulanmadı                        |
+| Girdi                 | Durum          | Test durumu                                               |
+| --------------------- | -------------- | --------------------------------------------------------- |
+| `.csv`                | Destekleniyor  | Altın test, birim testi ve Chromium uçtan uca testi geçti |
+| `.xlsx`               | Destekleniyor  | Altın test, birim testi ve Chromium uçtan uca testi geçti |
+| `.xls` / BIFF8        | Destekleniyor  | BIFF8 altın testi ve Chromium uçtan uca testi geçti       |
+| Metin tabanlı `.pdf`  | Destekleniyor  | Koordinat/satır testi ve Chromium uçtan uca testi geçti   |
+| Taranmış `.pdf` / OCR | Planlandı      | OCR motoru ve model indirme akışı uygulanmadı             |
+| `.zip`                | Destekleniyor  | Üye, kota, yol kaçışı ve iç içe arşiv testleri geçti      |
+| Şifreli `.zip`        | Destekleniyor  | ZipCrypto ve AES doğru/yanlış parola testleri geçti       |
+| Şifreli `.pdf`        | Destekleniyor  | PDF.js parola testi; doğru, yanlış ve eksik parola        |
+| Şifreli `.xlsx`       | Desteklenmiyor | Bu sürümde güvenilir OOXML şifre çözme kitaplığı yok      |
+| Şifreli `.xls`        | Desteklenmiyor | XOR/RC4/CryptoAPI kombinasyonları doğrulanmadı            |
 
 Bir biçim ancak gerçek örnek dosya, beklenen kayıt ve tarayıcı testi varsa “destekleniyor”
 olarak işaretlenir. Uygulama içi destek matrisi bu dosyayla aynı olmalıdır.
@@ -22,7 +25,36 @@ olarak işaretlenir. Uygulama içi destek matrisi bu dosyayla aynı olmalıdır.
 - Baştaki sıfırlar korunur; sayısal dönüşüm yapılmaz.
 - Belirsiz ayırıcıda `DELIMITER_AMBIGUOUS` hatası; tahmin yok.
 
+## XLSX/XLS kapsamı
+
+- Tüm çalışma sayfaları; gizli sayfa `SHEET_HIDDEN` uyarısıyla işlenir.
+- Formül metni ve dosyada kayıtlı önbellek değeri ayrı tutulur; formül çalıştırılmaz.
+- Önbellek değeri yoksa `FORMULA_CACHE_MISSING`.
+- Birleşik hücrelerde yalnız sol üst hücre değeri kabul edilir.
+- Sayı biçiminin gösterdiği baştaki sıfır kaybı `POSSIBLE_LEADING_ZERO_LOSS` ile işaretlenir.
+- Makrolar, harici bağlantılar ve gömülü nesneler çalıştırılmaz.
+- BIFF8 okunur; desteklenmeyen BIFF/şifreleme kombinasyonu açık hata üretir.
+
+## PDF metin kapsamı
+
+- PDF.js metin katmanından kelime ve koordinat çıkarımı.
+- Font yüksekliği ve dikey yakınlığa göre satır gruplama.
+- Profil sözcükleriyle başlık doğrulama; başlık yoksa `NOT_A_TABLE`.
+- Sayfa bazlı kaynak birimi ve `sinir_kutusu_pt`.
+- Sayfa numarası/altbilgi atlama; sayfa sonunda birleştirme yapılmaz.
+- Metin katmanı olmayan sayfa `PDF_NO_TEXT_LAYER` uyarısıyla atlanır.
+- Döndürülmüş sayfa `PDF_ROTATED_PAGE` uyarısıyla ham sayfa uzayında yorumlanır.
+
+## ZIP kapsamı
+
+- CSV, XLSX, XLS ve PDF üyeleri ilgili adaptöre devredilir.
+- Üye yolu kaçışı (`..`, mutlak yol, sürücü harfi, ters bölü) reddedilir.
+- Üye sayısı, üye boyutu, toplam boyut, sıkıştırma oranı ve iç içe derinlik sınırlanır.
+- ZipCrypto ve AES parola doğrulaması yapılır; yanlış parola kırılmaz.
+- Desteklenmeyen üye `ARCHIVE_MEMBER_UNSUPPORTED` ile raporlanır; iş kısmi başarı olur.
+
 ## Tarayıcı uyumluluğu
 
-Henüz otomatik tarayıcı uçtan uca testi yok. Hedef: güncel Chrome, Edge, Firefox ve Safari
-ile Android Chrome ve iOS Safari. Ayrıntı: [browser-support.md](browser-support.md).
+Otomatik uçtan uca test Chromium üzerinde çalışır. Chrome, Edge, Firefox, Safari, Android
+Chrome ve iOS Safari gerçek cihaz matrisi henüz çalıştırılmamıştır. Ayrıntı:
+[browser-support.md](browser-support.md).

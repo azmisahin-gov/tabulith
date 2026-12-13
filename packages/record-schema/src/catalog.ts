@@ -109,6 +109,10 @@ export const WARNING_CATALOG = {
     message: "Gizli bir çalışma sayfasından kayıt okundu.",
     suggestion: "Gizli sayfanın işlenmesini isteyip istemediğinizi doğrulayın.",
   },
+  SHEET_EXCLUDED: {
+    message: "Bir çalışma sayfası kayıt tablosu olarak açılamadığı için atlandı.",
+    suggestion: "Sayfanın bozuk olmadığını ve desteklenen bir tablo içerdiğini doğrulayın.",
+  },
   FORMULA_CACHE_MISSING: {
     message: "Formül hücresinin dosyada kayıtlı hesaplanmış değeri yok.",
     suggestion: "Formülü çalıştırmayın; değeri kaynak uygulamada hesaplayıp yeniden dışa aktarın.",
@@ -121,6 +125,18 @@ export const WARNING_CATALOG = {
     message: "Sayfa sonunda bölünmüş kayıt için tek ve çelişkisiz birleştirme adayı yok.",
     suggestion: "İlgili satırları inceleyin; otomatik birleştirme yapılmadı.",
   },
+  PDF_NO_TEXT_LAYER: {
+    message: "PDF sayfasında metin katmanı bulunamadı; OCR olmadan kayıt üretilemez.",
+    suggestion: "Taranmış sayfayı inceleyin veya metin katmanlı PDF kullanın.",
+  },
+  PDF_COLUMN_UNCERTAIN: {
+    message: "PDF kelimesi güvenilir bir sütun aralığına atanamadı.",
+    suggestion: "Sayfa düzenini ve profil sütun eşlemesini kontrol edin.",
+  },
+  PDF_ROTATED_PAGE: {
+    message: "PDF sayfası döndürülmüş; koordinatlar ham sayfa uzayında yorumlandı.",
+    suggestion: "Döndürülmüş sayfayı dik biçimde yeniden dışa aktarın.",
+  },
   OCR_LOW_CONFIDENCE: {
     message: "OCR güven değeri düşük; sonuç doğruluk olasılığı olarak sunulamaz.",
     suggestion: "Kaydı inceleyin ve ham OCR metnini kontrol edin.",
@@ -132,6 +148,23 @@ export const WARNING_CATALOG = {
   ARCHIVE_UNSAFE_PATH: {
     message: "Arşiv üyesi güvenli olmayan bir yol içeriyor.",
     suggestion: "Arşiv üyesini işlemeyin; arşivi güvenilir bir kaynaktan yeniden oluşturun.",
+  },
+  ARCHIVE_MEMBER_UNSUPPORTED: {
+    message: "Arşiv üyesinin biçimi desteklenmiyor; üye işlenmedi.",
+    suggestion: "Üyeyi desteklenen bir biçime dönüştürün.",
+  },
+  ARCHIVE_MEMBER_SKIPPED: {
+    message: "Arşiv üyesi kota veya sıkıştırma oranı sınırı nedeniyle işlenmedi.",
+    suggestion:
+      "Arşivi daha küçük parçalara ayırın veya güvenilir bir kaynaktan yeniden oluşturun.",
+  },
+  ARCHIVE_MEMBER_PARSE_ERROR: {
+    message: "Arşiv üyesi ayrıştırılamadı; diğer üyeler işlenmeye devam etti.",
+    suggestion: "Üyenin bozuk olmadığını doğrulayın; iş kısmi başarı olarak raporlandı.",
+  },
+  ARCHIVE_NESTED_UNSUPPORTED: {
+    message: "İç içe arşiv derinlik sınırı aşıldığı için açılmadı.",
+    suggestion: "İç içe arşivi ayrı bir iş olarak açın.",
   },
   MIME_MISMATCH: {
     message: "Bildirilen MIME türü dosya içeriğiyle uyuşmuyor.",

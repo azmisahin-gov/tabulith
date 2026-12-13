@@ -5,8 +5,9 @@ dönüştüren yerel-öncelikli bir PWA ve TypeScript SDK ailesidir.
 
 > **Canlı uygulama:** https://azmisahin-gov.github.io/tabulith/
 >
-> **Durum:** Erken geliştirme. Bu sürümde CSV uçtan uca çalışır; XLSX, PDF, XLS, ZIP,
-> şifreli dosyalar ve OCR henüz desteklenmiyor olarak işaretlidir.
+> **Durum:** CSV, XLSX, XLS (BIFF8), metin tabanlı PDF, ZIP, şifreli PDF ve şifreli ZIP
+> (ZipCrypto/AES) uçtan uca test edilmiştir. Taranmış PDF/OCR ve şifreli XLSX/XLS bu
+> sürümde desteklenmez.
 
 ## İlkeler
 
@@ -36,16 +37,19 @@ oluşturulur ve yalnız sizin başlattığınız indirme ile kaydedilir.
 
 ## Paketler
 
-| Paket                          | Görev                                                               |
-| ------------------------------ | ------------------------------------------------------------------- |
-| `@tabulith/record-schema`      | Türkçe kayıt/manifest tipleri, uyarı kataloğu, dönüşüm ve doğrulama |
-| `@tabulith/parser-core`        | Adaptör orkestrasyonu, olay akışı, iptal, muhasebe, manifest        |
-| `@tabulith/adapter-csv`        | CSV kodlama, ayırıcı ve mantıksal satır ayrıştırma                  |
-| `@tabulith/profile-telecom-tr` | Genel Türk telekom profili ve sürümlü sözlük                        |
-| `@tabulith/validation`         | Kayıt, manifest ve sayım doğrulaması                                |
-| `@tabulith/export-jsonl`       | Türkçe alan adlarıyla JSONL                                         |
-| `@tabulith/export-csv`         | Türkçe sütun başlıklarıyla güvenli CSV                              |
-| `@tabulith/worker-protocol`    | UI ↔ Web Worker mesaj sözleşmesi                                    |
+| Paket                          | Görev                                                                |
+| ------------------------------ | -------------------------------------------------------------------- |
+| `@tabulith/record-schema`      | Türkçe kayıt/manifest tipleri, uyarı kataloğu, dönüşüm ve doğrulama  |
+| `@tabulith/parser-core`        | Adaptör orkestrasyonu, olay akışı, iptal, muhasebe, manifest         |
+| `@tabulith/adapter-csv`        | CSV kodlama, ayırıcı ve mantıksal satır ayrıştırma                   |
+| `@tabulith/adapter-xlsx`       | XLSX ve XLS (BIFF) çalışma sayfaları, formül önbelleği, hücre biçimi |
+| `@tabulith/adapter-pdf`        | PDF.js metin katmanı, kelime koordinatları ve sayfa muhasebesi       |
+| `@tabulith/adapter-zip`        | Güvenli ZIP açma, kota, ZipCrypto/AES ve iç içe arşiv                |
+| `@tabulith/profile-telecom-tr` | Genel Türk telekom profili ve sürümlü sözlük                         |
+| `@tabulith/validation`         | Kayıt, manifest ve sayım doğrulaması                                 |
+| `@tabulith/export-jsonl`       | Türkçe alan adlarıyla JSONL                                          |
+| `@tabulith/export-csv`         | Türkçe sütun başlıklarıyla güvenli CSV                               |
+| `@tabulith/worker-protocol`    | UI ↔ Web Worker mesaj sözleşmesi                                     |
 
 ## Belgeler
 
@@ -61,13 +65,18 @@ oluşturulur ve yalnız sizin başlattığınız indirme ile kaydedilir.
 
 ## Bilinen sınırlar
 
-- Yalnız CSV ve genel Türk telekom profili uçtan uca test edilmiştir.
+- Taranmış PDF/OCR henüz uygulanmadı; metin katmanı olmayan sayfa uyarıyla atlanır.
+- Şifreli XLSX/XLS dosyaları açılmaz; bu kombinasyon desteklenmiyor olarak işaretlidir.
 - Telefon doğrulaması yalnız Türkiye numara planı içindir; başka ülke numarası için E.164
   üretilmez.
 - Profilde tanımlı saat dilimi kullanıldığında kayıt `inceleme` durumuna ayrılır.
-- Kaynakta bildirilen toplam sayı okunamadığı için sayım mutabakatı çoğu CSV işinde
+- Kaynakta bildirilen toplam sayı okunamadığı için sayım mutabakatı çoğu işte
   `karşılaştırılamıyor` olur.
-- Gerçek tarayıcı/cihaz uçtan uca testleri henüz eklenmemiştir.
+- Otomatik tarayıcı testi Chromium üzerinde çalışır; Chrome, Edge, Firefox, Safari, Android
+  ve iOS gerçek cihaz matrisi henüz çalıştırılmamıştır.
+- PDF tablo çıkarımı metin katmanındaki koordinatlara dayanır; hücre sınırları çizgiyle
+  belirtilmeyen ve tüm satırı tek metin bloğu olarak yazan PDF'lerde sütun belirsizliği
+  `PDF_COLUMN_UNCERTAIN` uyarısıyla raporlanır.
 
 ## Lisans
 

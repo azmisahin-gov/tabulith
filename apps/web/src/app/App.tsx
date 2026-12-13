@@ -38,14 +38,18 @@ function downloadText(fileName: string, content: string, type: string): void {
 export function App() {
   const [file, setFile] = useState<File | null>(null);
   const [profileId, setProfileId] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [includeBom, setIncludeBom] = useState(false);
   const [acknowledged, setAcknowledged] = useState(false);
   const job = useParserJob();
   const pwa = usePwaUpdate(job.status !== "running");
 
-  const isCsv = file !== null && file.name.toLowerCase().endsWith(".csv");
-  const canStart = file !== null && isCsv && profileId !== "" && job.status !== "running";
-  const baseName = file ? file.name.replace(/\.csv$/i, "") : "tabulith";
+  const extension = file ? (file.name.toLowerCase().split(".").pop() ?? "") : "";
+  const isSupported = ["csv", "xlsx", "xls", "pdf", "zip"].includes(extension);
+  const needsPassword = extension === "pdf" || extension === "zip";
+  const canStart = file !== null && isSupported && profileId !== "" && job.status !== "running";
+  const baseName = file ? file.name.replace(/\.[^.]+$/, "") : "tabulith";
 
   const jsonl = useMemo(() => toJsonl(job.records), [job.records]);
   const csv = useMemo(() => toCsv(job.records, { includeBom }), [job.records, includeBom]);
@@ -77,6 +81,8 @@ export function App() {
   function handleFile(next: File): void {
     setFile(next);
     setProfileId("");
+    setPassword("");
+    setShowPassword(false);
     setAcknowledged(false);
     job.reset();
   }
@@ -84,7 +90,7 @@ export function App() {
   function handleStart(): void {
     if (!file || profileId === "") return;
     setAcknowledged(false);
-    void job.start(file, profileId);
+    void job.start(file, profileId, needsPassword ? password : undefined);
   }
 
   return (
@@ -156,10 +162,36 @@ export function App() {
                 </option>
               </select>
             </label>
-            {file && !isCsv ? (
+            {file && !isSupported ? (
               <p className="notice notice--warn">
-                Bu sürümde yalnız CSV destekleniyor. Seçilen dosya uzantısı işlenemez.
+                Bu dosya uzantısı desteklenmiyor. Desteklenen biçimler: CSV, XLSX, XLS, PDF ve ZIP.
               </p>
+            ) : null}
+            {file && needsPassword ? (
+              <label className="field">
+                <span>Parola (şifreli PDF/ZIP için, isteğe bağlı)</span>
+                <div className="password-row">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    value={password}
+                    autoComplete="off"
+                    spellCheck={false}
+                    disabled={job.status === "running"}
+                    onChange={(event) => setPassword(event.target.value)}
+                  />
+                  <button
+                    type="button"
+                    className="button button--small button--secondary"
+                    onClick={() => setShowPassword((current) => !current)}
+                    disabled={job.status === "running"}
+                  >
+                    {showPassword ? "Gizle" : "Göster"}
+                  </button>
+                </div>
+                <span className="muted">
+                  Parola yalnız bu işlem için kullanılır; loglanmaz, saklanmaz ve dışa aktarılmaz.
+                </span>
+              </label>
             ) : null}
             <div className="actions">
               <button type="button" className="button" disabled={!canStart} onClick={handleStart}>
@@ -381,7 +413,8 @@ export function App() {
           <section className="card">
             <h2>Sınırlar</h2>
             <ul className="plain-list">
-              <li>Bu sürüm CSV ve genel Türk telekom profilini destekler.</li>
+              <li>CSV, XLSX, XLS, metin tabanlı PDF ve ZIP desteklenir.</li>
+              <li>Taranmış PDF/OCR ve şifreli XLSX/XLS bu sürümde desteklenmez.</li>
               <li>Telefon doğrulaması yalnız Türkiye numara planı için yapılır.</li>
               <li>Saat dilimi profilden geliyorsa kayıt incelemeye ayrılır.</li>
               <li>

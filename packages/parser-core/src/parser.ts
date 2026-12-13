@@ -33,14 +33,15 @@ import type {
   SkipCategory,
 } from "./types.js";
 
-export const PARSER_VERSION = "0.1.0";
-export const DEFAULT_APP_VERSION = "0.1.0";
+export const PARSER_VERSION = "0.2.0";
+export const DEFAULT_APP_VERSION = "0.2.0";
 
 const KNOWN_EXTENSIONS: Record<string, FileFormat> = {
   csv: "csv",
   xlsx: "xlsx",
   xls: "xls",
   pdf: "pdf",
+  zip: "zip",
 };
 
 const SKIP_CLASS: Record<SkipCategory, string> = {
@@ -326,6 +327,12 @@ function createRun(
         limits,
         profile,
         signal,
+        ...(options.password !== undefined ? { password: options.password } : {}),
+      };
+
+      let sourceInfo: { encrypted: boolean; encryptionMethod: string | null } = {
+        encrypted: false,
+        encryptionMethod: null,
       };
 
       let currentUnit: UnitAccounting | null = null;
@@ -371,6 +378,9 @@ function createRun(
         },
         addWarning,
         skippedItems,
+        setSourceInfo: (info) => {
+          sourceInfo = info;
+        },
       };
 
       try {
@@ -439,8 +449,8 @@ function createRun(
           size: bytes.byteLength,
           sha256: fileSha256,
           format: fileFormat,
-          encrypted: false,
-          encryptionMethod: null,
+          encrypted: sourceInfo.encrypted,
+          encryptionMethod: sourceInfo.encryptionMethod,
         },
         profile,
         units,
@@ -469,6 +479,7 @@ interface HandleContext {
   incrementRecordCount: () => void;
   addWarning: (code: string, unitName: string | null, location: string | null) => ParserEvent;
   skippedItems: SkippedItem[];
+  setSourceInfo: (info: { encrypted: boolean; encryptionMethod: string | null }) => void;
 }
 
 async function handleAdapterEvent(
@@ -571,6 +582,13 @@ async function handleAdapterEvent(
     }
     case "progress": {
       return [{ type: "progress", progress: event.progress }];
+    }
+    case "source-info": {
+      context.setSourceInfo({
+        encrypted: event.encrypted,
+        encryptionMethod: event.encryptionMethod,
+      });
+      return [];
     }
   }
 }

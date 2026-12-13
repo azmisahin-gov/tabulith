@@ -10,3 +10,4 @@ apps/web/dev-dist/
 .vite/
 playwright-report/
 test-results/
+apps/web/public/pdfjs/

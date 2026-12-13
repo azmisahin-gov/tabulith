@@ -7,8 +7,13 @@ flowchart TB
   UI[apps/web<br/>React + Vite PWA] --> Worker[Web Worker]
   Worker --> Core[parser-core]
   Core --> Schema[record-schema]
-  Core --> Adapter[adapter-csv]
-  Adapter --> Core
+  Core --> CSV[adapter-csv]
+  Core --> XLSX[adapter-xlsx]
+  Core --> PDF[adapter-pdf]
+  Core --> ZIP[adapter-zip]
+  ZIP --> CSV
+  ZIP --> XLSX
+  ZIP --> PDF
   Core --> Profile[profile-telecom-tr]
   Core --> Validation[validation]
   UI --> ExportJSONL[export-jsonl]
@@ -27,9 +32,19 @@ kütüphanesine bağımlı olamaz.
   manifest ve kararlı kayıt kimliği.
 - **`packages/record-schema`**: iç model, Türkçe dışa aktarma modeli, uyarı kataloğu,
   doğrulama ve tek dönüşüm noktası.
-- **`packages/adapters/*`**: yalnız kendi girdi biçimini okur.
+- **`packages/adapters/*`**: yalnız kendi girdi biçimini okur. CSV, XLSX/XLS ve PDF
+  adaptörleri ortak `buildTableRecordDraft()` dönüşümünü kullanır. ZIP adaptörü üyeleri
+  ilgili adaptöre devreder ve kaynak konumuna arşiv bilgisini ekler.
 - **`packages/profiles/*`**: sütun eşlemeleri, sözlükler ve profil sürümü.
 - **`packages/export-*`**: kayıtları JSONL/CSV çıktısına dönüştürür; kaynağı değiştirmez.
+
+## Dış kütüphaneler
+
+- `@e965/xlsx`: XLSX/XLS (BIFF) salt okunur hücre erişimi. Formül çalıştırılmaz.
+- `pdfjs-dist`: PDF metin katmanı, kelime koordinatları ve parola doğrulaması. Worker ve
+  standart yazı tipleri aynı origin'den sunulur.
+- `@zip.js/zip.js`: ZIP okuma, ZipCrypto/AES parola doğrulaması ve akış. Web worker'lar
+  kapatılır; açma işi parser worker'ı içinde yürür.
 
 ## Olay akışı
 
@@ -61,3 +76,15 @@ Eşitlik tutmazsa `ACCOUNTING_MISMATCH` üretilir ve iş sessizce başarılı sa
 
 Girdi `InputSource` soyutlamasıyla verilir. Tarayıcı `File` nesnesi UI katmanında kalır.
 Çekirdek SHA-256 için `globalThis.crypto.subtle`, saat dilimi için `Intl` kullanır.
+
+## Arşiv kaynağı
+
+ZIP üyeleri için kayıt `kaynak` alanı şu ek bilgileri taşır:
+
+- `kapsayici_bicim: "zip"`
+- `arsiv_uyesi_adi`: üye yolu; iç içe arşivde `dış.zip!/iç.zip!/dosya.csv`
+- `arsiv_uyesi_bicimi`: üyenin gerçek biçimi
+- `arsiv_uyesi_sha256`: açılmış üye baytlarının özeti
+
+Her üye ayrı `arsiv_uyesi` kaynak birimi olarak muhasebeleştirilir. Desteklenmeyen,
+güvenli olmayan veya kota aşan üye sessizce atlanmaz; uyarı ve sıfır satırlı birim üretilir.

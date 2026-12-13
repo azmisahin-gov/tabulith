@@ -66,6 +66,8 @@ jobs:
         env:
           VITE_BASE: /${{ github.event.repository.name }}/
         run: pnpm build
+      - name: Paket içerik kontrolü
+        run: pnpm verify:pack
       - name: Pages artefact'ını yükle
         uses: actions/upload-pages-artifact@v3
         with:

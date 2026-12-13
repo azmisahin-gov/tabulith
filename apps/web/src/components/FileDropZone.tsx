@@ -19,7 +19,9 @@ export function FileDropZone({ file, disabled, onFileSelected }: FileDropZonePro
   return (
     <section className="card">
       <h2>1. Dosya seçin</h2>
-      <p className="muted">Bu sürümde yalnızca CSV dosyaları işlenir. Dosya cihazınızdan çıkmaz.</p>
+      <p className="muted">
+        CSV, XLSX, XLS, metin tabanlı PDF ve ZIP dosyaları işlenir. Dosya cihazınızdan çıkmaz.
+      </p>
       <div
         className={`drop-zone${dragging ? " drop-zone--active" : ""}${disabled ? " drop-zone--disabled" : ""}`}
         onDragOver={(event) => {
@@ -44,12 +46,12 @@ export function FileDropZone({ file, disabled, onFileSelected }: FileDropZonePro
         }}
         role="button"
         tabIndex={disabled ? -1 : 0}
-        aria-label="CSV dosyası seçin veya sürükleyip bırakın"
+        aria-label="Kayıt dosyası seçin veya sürükleyip bırakın"
       >
         <input
           ref={inputRef}
           type="file"
-          accept=".csv,text/csv"
+          accept=".csv,.xlsx,.xls,.pdf,.zip"
           hidden
           disabled={disabled}
           onClick={(event) => event.stopPropagation()}

@@ -62,6 +62,22 @@ Başka paketler alan adlarını kendi başına çevirmez.
 }
 ```
 
+## Kaynak biçimleri
+
+`dosya_bicimi` şu değerleri alır: `csv`, `xlsx`, `xls`, `pdf`, `zip`. ZIP bir kapsayıcıdır;
+üyenin gerçek biçimi `arsiv_uyesi_bicimi` alanında, üye yolu `arsiv_uyesi_adi` alanında,
+açılmış üye özeti `arsiv_uyesi_sha256` alanında tutulur.
+
+- Excel kayıtları `sayfa_adi`, `sayfa_sirasi` ve `satir_no` alanlarını kullanır.
+- PDF kayıtları `sayfa_no`, `sayfa_satir_no` ve `sinir_kutusu_pt` alanlarını kullanır.
+- CSV kayıtları `mantiksal_kayit_no`, `fiziksel_satir_baslangici` ve
+  `fiziksel_satir_bitisi` alanlarını kullanır.
+- ZIP kayıtları `kapsayici_bicim: "zip"` ve arşiv üyesi alanlarını kullanır.
+
+`ham_veri.hucreler` Excel/CSV hücrelerini sırayla taşır; PDF'de genellikle `null` olur ve
+çıkarılan satır `ham_veri.cikarilan_satir` alanında tutulur. Excel hücresinde `formul` ve
+`hesaplanmis_deger` ayrı alanlardır; formül hiçbir zaman çalıştırılmaz.
+
 ## Kurallar
 
 - `null` ile `0` ayrımı korunur. Bilinmeyen süre `null`, açık sıfır `0`.

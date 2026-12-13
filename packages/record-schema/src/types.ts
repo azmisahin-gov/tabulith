@@ -2,7 +2,7 @@ export const SCHEMA_VERSION = "1.1.0";
 export const MANIFEST_VERSION = "1.1.0";
 export const EXPORT_LANGUAGE = "tr-TR";
 
-export const FILE_FORMATS = ["csv", "xlsx", "xls", "pdf"] as const;
+export const FILE_FORMATS = ["csv", "xlsx", "xls", "pdf", "zip"] as const;
 export type FileFormat = (typeof FILE_FORMATS)[number];
 
 export const RECORD_TYPES = ["voice", "sms", "mms", "data", "other", "unknown"] as const;

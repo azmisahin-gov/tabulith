@@ -1,0 +1,39 @@
+{
+  "name": "@tabulith/adapter-xlsx",
+  "version": "0.2.0",
+  "description": "Tabulith XLSX ve XLS adaptörü: çalışma sayfaları, formül önbelleği ve hücre biçimi",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/azmisahin-gov/tabulith.git",
+    "directory": "packages/adapter-xlsx"
+  },
+  "dependencies": {
+    "@e965/xlsx": "^0.20.3",
+    "@tabulith/parser-core": "workspace:*",
+    "@tabulith/record-schema": "workspace:*"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "homepage": "https://azmisahin-gov.github.io/tabulith/",
+  "publishConfig": {
+    "access": "public"
+  }
+}

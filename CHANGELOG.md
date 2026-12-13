@@ -2,6 +2,33 @@
 
 Bütün önemli değişiklikler bu dosyada tutulur. Sürüm numaraları SemVer 2.0.0 izler.
 
+## 0.2.0 — 2026-12-13
+
+### Eklendi
+
+- `@tabulith/adapter-xlsx`: XLSX ve XLS (BIFF8) salt okunur adaptör. Çok sayfa, gizli sayfa,
+  formül metni/önbellek ayrımı, birleşik hücre ve baştaki sıfır kaybı uyarısı.
+- `@tabulith/adapter-pdf`: PDF.js metin katmanı, kelime koordinatları, satır gruplama,
+  başlık doğrulama, sayfa muhasebesi ve şifreli PDF parola akışı.
+- `@tabulith/adapter-zip`: Güvenli ZIP açma, yol kaçışı reddi, kota/sıkıştırma oranı,
+  iç içe arşiv sınırı, ZipCrypto/AES ve üye adaptör devri.
+- Parser-core'da ortak `buildTableRecordDraft()` dönüşümü ve `source-info` olayı.
+- PDF.js worker'ı ve standart yazı tipleri aynı origin'den precache edilir.
+- Chromium uçtan uca testi CSV, XLSX, XLS, PDF, ZIP ve şifreli ZIP kapsamına genişletildi.
+- Service worker sonrası çevrimdışı açılış ve çevrimdışı CSV/PDF işleme testi eklendi.
+- Sentetik XLSX, XLS, PDF, ZIP ve şifreli ZIP altın fixture'ları.
+
+### Değişti
+
+- `dosya_bicimi` enum'una `zip` eklendi; ZIP kapsayıcı ve üye alanları belgelendi.
+- Uygulama arayüzü parola alanı, genişletilmiş destek matrisi ve yeni biçim seçimi kazandı.
+
+### Bilinen sınırlar
+
+- Taranmış PDF/OCR henüz uygulanmadı.
+- Şifreli XLSX/XLS desteklenmiyor.
+- Chrome dışındaki gerçek tarayıcı/cihaz matrisi çalıştırılmadı.
+
 ## 0.1.0 — 2026-12-13
 
 ### Eklendi
