@@ -1,0 +1,45 @@
+{
+  "name": "@tabulith/adapter-zip",
+  "version": "0.2.0",
+  "description": "Tabulith ZIP adaptörü: güvenli üye açma, kota, ZipCrypto ve AES desteği",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/azmisahin-gov/tabulith.git",
+    "directory": "packages/adapter-zip"
+  },
+  "dependencies": {
+    "@tabulith/adapter-csv": "workspace:*",
+    "@tabulith/adapter-pdf": "workspace:*",
+    "@tabulith/adapter-xlsx": "workspace:*",
+    "@tabulith/parser-core": "workspace:*",
+    "@tabulith/record-schema": "workspace:*",
+    "@zip.js/zip.js": "^2.25.1"
+  },
+  "devDependencies": {
+    "@tabulith/profile-telecom-tr": "workspace:*"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "homepage": "https://azmisahin-gov.github.io/tabulith/",
+  "publishConfig": {
+    "access": "public"
+  }
+}

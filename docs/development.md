@@ -9,19 +9,27 @@ pnpm install
 
 ## Komutlar
 
-| Komut                    | Açıklama                                                       |
-| ------------------------ | -------------------------------------------------------------- |
-| `pnpm dev`               | Vite geliştirme sunucusu                                       |
-| `pnpm build`             | Bütün paketler ve PWA üretim derlemesi                         |
-| `pnpm typecheck`         | TypeScript strict denetimi                                     |
-| `pnpm test`              | Vitest birim ve altın testler                                  |
-| `pnpm coverage`          | Kapsam raporu                                                  |
-| `pnpm lint`              | ESLint                                                         |
-| `pnpm format:check`      | Prettier denetimi                                              |
-| `pnpm verify:boundaries` | Paket sınırı ve yasak import kontrolü                          |
-| `pnpm verify:fixtures`   | Fixture hassas veri kontrolü                                   |
-| `pnpm e2e:smoke`         | Yerel Chromium ile tarayıcı duman testi (dev sunucusu açıkken) |
-| `pnpm verify`            | Biçim, tip, test ve derleme                                    |
+| Komut                    | Açıklama                                            |
+| ------------------------ | --------------------------------------------------- |
+| `pnpm dev`               | Vite geliştirme sunucusu                            |
+| `pnpm build`             | Bütün paketler ve PWA üretim derlemesi              |
+| `pnpm typecheck`         | TypeScript strict denetimi                          |
+| `pnpm test`              | Vitest birim ve altın testler                       |
+| `pnpm coverage`          | Kapsam raporu                                       |
+| `pnpm lint`              | ESLint                                              |
+| `pnpm format:check`      | Prettier denetimi                                   |
+| `pnpm verify:boundaries` | Paket sınırı ve yasak import kontrolü               |
+| `pnpm verify:fixtures`   | Fixture hassas veri kontrolü                        |
+| `pnpm e2e:smoke`         | Yerel Chromium ile CSV/XLSX/XLS/PDF/ZIP duman testi |
+| `pnpm verify`            | Biçim, tip, test, derleme ve yayın kontrolleri      |
+
+Uçtan uca test için önce üretim derlemesini önizleyin:
+
+```bash
+pnpm build
+pnpm --filter @tabulith/web preview --port 12000 --host 0.0.0.0
+E2E_BASE_URL=http://localhost:12000/ pnpm e2e:smoke
+```
 
 ## Paket geliştirme
 

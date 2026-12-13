@@ -1,6 +1,6 @@
 {
   "name": "@tabulith/validation",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Tabulith kayıt, sayım ve manifest doğrulama yardımcıları",
   "license": "Apache-2.0",
   "type": "module",

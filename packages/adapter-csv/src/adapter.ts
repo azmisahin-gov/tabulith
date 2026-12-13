@@ -1,9 +1,6 @@
 import {
   ParserError,
-  classifyCodes,
-  normalizePhone,
-  parseDateTimeFields,
-  parseDuration,
+  buildTableRecordDraft,
   type AdapterCapabilities,
   type AdapterEvent,
   type AdapterParseContext,
@@ -13,7 +10,6 @@ import {
   type ProfileField,
   type RecordDraft,
 } from "@tabulith/parser-core";
-import type { Cell } from "@tabulith/record-schema";
 import { decodeCsvBytes } from "./decoding.js";
 import { detectDelimiter } from "./delimiter.js";
 import { findHeader, isBlankRow, isFooterRow } from "./header.js";
@@ -51,45 +47,6 @@ function extensionOf(fileName: string): string | null {
   return index < 0 ? null : fileName.slice(index + 1).toLowerCase();
 }
 
-function columnLetter(index: number): string {
-  let value = index + 1;
-  let result = "";
-  while (value > 0) {
-    const remainder = (value - 1) % 26;
-    result = String.fromCharCode(65 + remainder) + result;
-    value = Math.floor((value - 1) / 26);
-  }
-  return result;
-}
-
-function valueFor(
-  record: CsvLogicalRecord,
-  columns: ReadonlyMap<ProfileField, number>,
-  field: ProfileField,
-): string | null {
-  const index = columns.get(field);
-  if (index === undefined) return null;
-  const value = record.fields[index];
-  if (value === undefined || value.trim() === "") return null;
-  return value;
-}
-
-function cellsFor(record: CsvLogicalRecord): Cell[] {
-  return record.fields.map((value, index) => ({
-    index,
-    address: columnLetter(index),
-    rawValue: value === "" ? null : value,
-    valueType: value === "" ? "empty" : "text",
-    formula: null,
-    cachedValue: null,
-    numberFormat: null,
-  }));
-}
-
-function dedupe(values: readonly string[]): string[] {
-  return [...new Set(values)];
-}
-
 function buildDraft(
   record: CsvLogicalRecord,
   logicalRecordNumber: number,
@@ -98,86 +55,23 @@ function buildDraft(
   baseWarnings: readonly string[],
   headerFieldCount: number,
 ): RecordDraft {
-  const profile = context.profile;
-  if (!profile) {
+  if (!context.profile) {
     throw new ParserError("COLUMN_MAPPING_MISSING");
   }
 
-  const dateTimeRaw = valueFor(record, columns, "startDateTime");
-  const dateRaw = valueFor(record, columns, "startDate");
-  const timeRaw = valueFor(record, columns, "startTime");
-  const callerRaw = valueFor(record, columns, "caller");
-  const calleeRaw = valueFor(record, columns, "callee");
-  const typeRaw = valueFor(record, columns, "rawTypeCode");
-  const directionRaw = valueFor(record, columns, "rawDirectionCode");
-  const durationRaw = valueFor(record, columns, "duration");
-
-  const caller = normalizePhone(callerRaw, profile.countryCode);
-  const callee = normalizePhone(calleeRaw, profile.countryCode);
-  const time = parseDateTimeFields(
-    { dateTime: dateTimeRaw, date: dateRaw, time: timeRaw },
-    profile,
-  );
-  const duration = parseDuration(durationRaw, profile.durationFormat);
-  const classification = classifyCodes(typeRaw, directionRaw, profile.dictionary);
-
-  const warnings = [
-    ...baseWarnings,
-    ...caller.warningCodes,
-    ...callee.warningCodes,
-    ...time.warningCodes,
-    ...duration.warningCodes,
-    ...classification.warningCodes,
-  ];
-
-  if (record.fields.length > headerFieldCount) {
-    warnings.push("TRAILING_COLUMNS");
-  }
-
-  const rawStart =
-    dateTimeRaw ??
-    (dateRaw !== null && timeRaw !== null ? `${dateRaw} ${timeRaw}` : (dateRaw ?? timeRaw ?? null));
-
-  return {
+  return buildTableRecordDraft({
+    cells: record.fields,
+    columns,
+    profile: context.profile,
     source: {
       logicalRecordNumber,
       physicalLineStart: record.startLine,
       physicalLineEnd: record.endLine,
     },
-    classification: {
-      rawTypeCode: typeRaw,
-      recordType: classification.recordType,
-      rawDirectionCode: directionRaw,
-      direction: classification.direction,
-      dictionaryId: classification.dictionaryId,
-      dictionaryVersion: classification.dictionaryVersion,
-    },
-    parties: {
-      rawCaller: callerRaw,
-      rawCallee: calleeRaw,
-      callerE164: caller.e164,
-      calleeE164: callee.e164,
-    },
-    time: {
-      rawStart,
-      localStart: time.localStart,
-      utcStart: time.utcStart,
-      timezone: time.timezone,
-      timezoneSource: time.timezoneSource,
-    },
-    duration: {
-      raw: durationRaw,
-      seconds: duration.seconds,
-    },
-    rawData: {
-      extractedLine: record.rawText,
-      cells: cellsFor(record),
-    },
-    quality: {
-      status: warnings.length > 0 ? "review" : "accepted",
-      warningCodes: dedupe(warnings),
-    },
-  };
+    extractedLine: record.rawText,
+    baseWarnings,
+    headerFieldCount,
+  });
 }
 
 async function probe(context: ProbeContext): Promise<ProbeResult> {

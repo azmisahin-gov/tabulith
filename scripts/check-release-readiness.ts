@@ -18,6 +18,7 @@ const requiredFiles = [
   "docs/operator-profiles.md",
   "docs/development.md",
   "docs/release-process.md",
+  "docs/browser-support.md",
 ];
 
 const problems: string[] = [];
@@ -29,6 +30,9 @@ const packageDirectories = [
   "record-schema",
   "parser-core",
   "adapter-csv",
+  "adapter-xlsx",
+  "adapter-pdf",
+  "adapter-zip",
   "profile-telecom-tr",
   "validation",
   "export-jsonl",
@@ -56,6 +60,10 @@ for (const directory of packageDirectories) {
   if (!manifest.exports) problems.push(`${directory}: exports haritası yok`);
   if (!manifest.files?.includes("dist"))
     problems.push(`${directory}: files allowlist içinde dist yok`);
+  if (!existsSync(join(root, "packages", directory, "dist", "index.js")))
+    problems.push(`${directory}: dist/index.js üretilmemiş`);
+  if (!existsSync(join(root, "packages", directory, "dist", "index.d.ts")))
+    problems.push(`${directory}: dist/index.d.ts üretilmemiş`);
 }
 
 if (!existsSync(join(root, "apps/web/dist/index.html"))) {

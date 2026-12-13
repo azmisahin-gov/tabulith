@@ -177,7 +177,8 @@ export type AdapterEvent =
   | { type: "record"; record: RecordDraft }
   | { type: "skip"; skip: SkipNotice }
   | { type: "warning"; warning: AdapterWarning }
-  | { type: "progress"; progress: ProgressInfo };
+  | { type: "progress"; progress: ProgressInfo }
+  | { type: "source-info"; encrypted: boolean; encryptionMethod: string | null };
 
 export interface AdapterParseContext {
   fileName: string;
@@ -187,6 +188,8 @@ export interface AdapterParseContext {
   limits: ProcessingLimits;
   profile: OperatorProfile | null;
   signal: AbortSignal;
+  /** Yalnız işlem anında kullanılır; loglanmaz, saklanmaz ve manifest'e yazılmaz. */
+  password?: string;
 }
 
 export interface ParserAdapter {

@@ -1,0 +1,159 @@
+import { describe, expect, it } from "vitest";
+import { utils, write, type WorkBook, type WorkSheet } from "@e965/xlsx";
+import { bytesInputSource, createParser, type ParserEvent } from "@tabulith/parser-core";
+import { telecomTrProfile } from "@tabulith/profile-telecom-tr";
+import { toExportRecord, type ExportRecord, type Manifest } from "@tabulith/record-schema";
+import { xlsxAdapter } from "./adapter.js";
+
+const HEADER = ["Tarih Saat", "Arayan", "Aranan", "Tür", "Yön", "Süre"];
+
+function toBytes(workbook: WorkBook, bookType: "xlsx" | "biff8"): Uint8Array {
+  const output = write(workbook, { type: "array", bookType });
+  return new Uint8Array(output as ArrayBuffer);
+}
+
+function workbookWithSheet(sheet: WorkSheet, name = "Kayitlar"): WorkBook {
+  const workbook = utils.book_new();
+  utils.book_append_sheet(workbook, sheet, name);
+  return workbook;
+}
+
+function basicSheet(): WorkSheet {
+  return utils.aoa_to_sheet([
+    HEADER,
+    ["01.02.2026 10:00:00", "05551112233", "05554445566", "SES", "MO", "00:00:10"],
+    ["01.02.2026 10:05:00", "05554445566", "05551112233", "SMS", "MT", "00:00:00"],
+  ]);
+}
+
+interface RunResult {
+  records: ExportRecord[];
+  manifest: Manifest;
+  events: ParserEvent[];
+}
+
+async function runXlsx(
+  bytes: Uint8Array,
+  fileName = "kayitlar.xlsx",
+  password?: string,
+): Promise<RunResult> {
+  const parser = createParser({ adapters: [xlsxAdapter] });
+  const run = await parser.createRun({
+    input: bytesInputSource(fileName, bytes),
+    profile: telecomTrProfile,
+    now: () => new Date("2026-02-01T00:00:00.000Z"),
+    jobId: "00000000-0000-4000-8000-000000000000",
+    ...(password !== undefined ? { password } : {}),
+  });
+  const records: ExportRecord[] = [];
+  const events: ParserEvent[] = [];
+  let manifest: Manifest | null = null;
+  for await (const event of run.events()) {
+    events.push(event);
+    if (event.type === "record") records.push(toExportRecord(event.record));
+    if (event.type === "complete") manifest = event.manifest;
+  }
+  if (!manifest) throw new Error("complete olayı gelmedi");
+  return { records, manifest, events };
+}
+
+describe("XLSX altın davranışı", () => {
+  it("kayıtları, sayfa konumunu ve sayım mutabakatını üretir", async () => {
+    const { records, manifest } = await runXlsx(toBytes(workbookWithSheet(basicSheet()), "xlsx"));
+
+    expect(records).toHaveLength(2);
+    const first = records[0];
+    expect(first?.kaynak.dosya_bicimi).toBe("xlsx");
+    expect(first?.kaynak.sayfa_adi).toBe("Kayitlar");
+    expect(first?.kaynak.sayfa_sirasi).toBe(1);
+    expect(first?.kaynak.satir_no).toBe(2);
+    expect(first?.ham_veri.cikarilan_satir).toBeNull();
+    expect(first?.siniflandirma.kayit_turu).toBe("sesli");
+    expect(first?.siniflandirma.yon).toBe("giden");
+    expect(first?.sure.saniye).toBe(10);
+    expect(manifest.kaynak_birimleri[0]?.ham_satir_sayisi).toBe(3);
+    expect(manifest.ozet.sayim_mutabakati).not.toBe("farkli");
+  });
+
+  it("BIFF8 XLS dosyasını okur", async () => {
+    const { records, manifest } = await runXlsx(
+      toBytes(workbookWithSheet(basicSheet()), "biff8"),
+      "kayitlar.xls",
+    );
+    expect(records).toHaveLength(2);
+    expect(manifest.kaynak_dosya.dosya_bicimi).toBe("xls");
+    expect(records[0]?.kaynak.satir_no).toBe(2);
+  });
+
+  it("gizli sayfayı uyarıyla işler", async () => {
+    const sheet = basicSheet();
+    const workbook = workbookWithSheet(sheet);
+    workbook.Workbook = { Sheets: [{ name: "Kayitlar", Hidden: 1 }] };
+    const { records, events } = await runXlsx(toBytes(workbook, "xlsx"));
+    expect(records).toHaveLength(2);
+    expect(events.some((event) => event.type === "warning" && event.code === "SHEET_HIDDEN")).toBe(
+      true,
+    );
+  });
+
+  it("formülü çalıştırmaz, önbellek değerini ayrı tutar", async () => {
+    const sheet = basicSheet();
+    sheet["F2"] = { t: "n", f: "5+5", v: 10 };
+    const { records } = await runXlsx(toBytes(workbookWithSheet(sheet), "xlsx"));
+    const cells = records[0]?.ham_veri.hucreler;
+    const durationCell = cells?.find((cell) => cell.adres === "F2");
+    expect(durationCell?.formul).toBe("5+5");
+    expect(durationCell?.ham_deger).toBe(10);
+    expect(durationCell?.hesaplanmis_deger).toBe(10);
+    expect(records[0]?.kalite.uyari_kodlari).toContain("DURATION_INVALID");
+  });
+
+  it("önbellek değeri olmayan formülde uyarı üretir", async () => {
+    const sheet = basicSheet();
+    sheet["F2"] = { t: "n", f: "5+5" };
+    const { records, events } = await runXlsx(toBytes(workbookWithSheet(sheet), "xlsx"));
+    expect(records[0]?.kalite.uyari_kodlari).toContain("FORMULA_CACHE_MISSING");
+    expect(
+      events.some((event) => event.type === "warning" && event.code === "FORMULA_CACHE_MISSING"),
+    ).toBe(true);
+  });
+
+  it("birleşik hücrede yalnız sol üst değeri kullanır", async () => {
+    const sheet = utils.aoa_to_sheet([
+      ["Tarih Saat", "Arayan", "Aranan", "Tür", "Yön", "Süre"],
+      ["01.02.2026 10:00:00", "05551112233", "05554445566", "SES", "MO", "00:00:10"],
+    ]);
+    sheet["!merges"] = [{ s: { r: 0, c: 0 }, e: { r: 0, c: 1 } }];
+    const { records } = await runXlsx(toBytes(workbookWithSheet(sheet), "xlsx"));
+    expect(records).toHaveLength(1);
+    expect(records[0]?.kaynak.satir_no).toBe(2);
+  });
+
+  it("tablo olmayan sayfayı sessizce kaybetmez", async () => {
+    const notes = utils.aoa_to_sheet([["Bu sayfa yalnız açıklama içerir."]]);
+    const workbook = utils.book_new();
+    utils.book_append_sheet(workbook, basicSheet(), "Kayitlar");
+    utils.book_append_sheet(workbook, notes, "Notlar");
+    const { manifest, events } = await runXlsx(toBytes(workbook, "xlsx"));
+    expect(events.some((event) => event.type === "warning" && event.code === "NOT_A_TABLE")).toBe(
+      true,
+    );
+    expect(manifest.kaynak_birimleri).toHaveLength(2);
+    expect(manifest.kaynak_birimleri[1]?.atlanan_satir_sayisi).toBe(1);
+    expect(manifest.ozet.sayim_mutabakati).not.toBe("farkli");
+  });
+
+  it("bozuk OLE imzası için açık hata üretir", async () => {
+    const bytes = new Uint8Array([0xd0, 0xcf, 0x11, 0xe0, ...new TextEncoder().encode("Workbook")]);
+    const parser = createParser({ adapters: [xlsxAdapter] });
+    const run = await parser.createRun({
+      input: bytesInputSource("bozuk.xls", bytes),
+      profile: telecomTrProfile,
+    });
+    const events: ParserEvent[] = [];
+    for await (const event of run.events()) events.push(event);
+    expect(events.some((event) => event.type === "error" && event.code === "FILE_CORRUPT")).toBe(
+      true,
+    );
+  });
+});

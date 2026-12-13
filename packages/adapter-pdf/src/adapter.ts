@@ -1,0 +1,664 @@
+import { GlobalWorkerOptions, getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
+import type { PDFDocumentProxy } from "pdfjs-dist";
+import {
+  ParserError,
+  buildTableRecordDraft,
+  isFooterCells,
+  normalizeHeaderText,
+  type AdapterCapabilities,
+  type AdapterEvent,
+  type AdapterParseContext,
+  type ParserAdapter,
+  type ProbeContext,
+  type ProbeResult,
+  type ProfileField,
+  type RecordDraft,
+} from "@tabulith/parser-core";
+import type { BoundingBox } from "@tabulith/record-schema";
+
+const ADAPTER_ID = "pdf";
+const ADAPTER_VERSION = "0.1.0";
+
+const CAPABILITIES: AdapterCapabilities = {
+  password: true,
+  ocr: false,
+  streaming: true,
+  worker: true,
+  formats: ["pdf"],
+};
+
+const PDF_SIGNATURE = [0x25, 0x50, 0x44, 0x46] as const;
+
+export interface PdfAdapterOptions {
+  workerSrc?: string;
+  standardFontDataUrl?: string;
+  cMapUrl?: string;
+}
+
+interface PdfTextItem {
+  str: string;
+  transform: number[];
+  width: number;
+  height: number;
+}
+
+interface PdfWord {
+  text: string;
+  x0: number;
+  x1: number;
+  y0: number;
+  y1: number;
+  height: number;
+  itemIndex: number;
+}
+
+interface PdfCell {
+  text: string;
+  x0: number;
+  x1: number;
+  y0: number;
+  y1: number;
+  height: number;
+  itemIndex: number;
+}
+
+interface PdfLine {
+  y: number;
+  height: number;
+  words: PdfWord[];
+  cells: PdfCell[];
+  text: string;
+  bbox: BoundingBox;
+}
+
+interface PdfHeaderColumn {
+  field: ProfileField;
+  index: number;
+  x0: number;
+  x1: number;
+  center: number;
+}
+
+interface PdfHeader {
+  lineIndex: number;
+  columns: PdfHeaderColumn[];
+  columnMap: Map<ProfileField, number>;
+  ambiguous: boolean;
+}
+
+function startsWith(bytes: Uint8Array, signature: readonly number[]): boolean {
+  return signature.every((value, index) => bytes[index] === value);
+}
+
+function extensionOf(fileName: string): string | null {
+  const index = fileName.lastIndexOf(".");
+  return index < 0 ? null : fileName.slice(index + 1).toLowerCase();
+}
+
+function containsAscii(bytes: Uint8Array, needle: string): boolean {
+  return new TextDecoder("latin1").decode(bytes).includes(needle);
+}
+
+function isPasswordException(error: unknown): error is { name: string; code: number } {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    (error as { name?: unknown }).name === "PasswordException"
+  );
+}
+
+function splitItem(item: PdfTextItem, itemIndex: number): PdfWord[] {
+  const text = item.str.trim();
+  if (text === "") return [];
+
+  const transform = item.transform;
+  const x0 = transform[4] ?? 0;
+  const y0 = transform[5] ?? 0;
+  const height =
+    item.height > 0 ? item.height : Math.hypot(transform[2] ?? 0, transform[3] ?? 0) || 10;
+  const width = item.width > 0 ? item.width : text.length * height * 0.5;
+
+  const tokens = text.split(/\s+/).filter((token) => token !== "");
+  if (tokens.length <= 1) {
+    return [{ text, x0, x1: x0 + width, y0, y1: y0 + height, height, itemIndex }];
+  }
+
+  const totalCharacters = tokens.reduce((sum, token) => sum + token.length, 0);
+  const characterWidth = width / Math.max(totalCharacters, 1);
+  const spaceWidth = characterWidth;
+  const words: PdfWord[] = [];
+  let cursor = x0;
+  for (const token of tokens) {
+    const tokenWidth = token.length * characterWidth;
+    words.push({
+      text: token,
+      x0: cursor,
+      x1: cursor + tokenWidth,
+      y0,
+      y1: y0 + height,
+      height,
+      itemIndex,
+    });
+    cursor += tokenWidth + spaceWidth;
+  }
+  return words;
+}
+
+function groupLines(words: readonly PdfWord[]): PdfLine[] {
+  const lines: { y: number; height: number; words: PdfWord[] }[] = [];
+
+  for (const word of [...words].sort((left, right) => right.y0 - left.y0)) {
+    const tolerance = Math.max(1.5, Math.min(word.height, 14) * 0.45);
+    let target = lines.find((line) => Math.abs(line.y - word.y0) <= tolerance);
+    if (!target) {
+      target = { y: word.y0, height: word.height, words: [] };
+      lines.push(target);
+    }
+    target.words.push(word);
+    target.y = (target.y + word.y0) / 2;
+    target.height = Math.max(target.height, word.height);
+  }
+
+  lines.sort((left, right) => right.y - left.y);
+  return lines.map((line) => {
+    const sorted = [...line.words].sort((left, right) => left.x0 - right.x0);
+    const cells: PdfCell[] = [];
+    for (const word of sorted) {
+      const previous = cells[cells.length - 1];
+      if (previous) {
+        const gap = word.x0 - previous.x1;
+        const threshold = Math.max(2, Math.min(word.height, previous.height) * 0.8);
+        const sameItem = word.itemIndex === previous.itemIndex;
+        if (sameItem && gap <= threshold) {
+          previous.text = `${previous.text} ${word.text}`;
+          previous.x1 = Math.max(previous.x1, word.x1);
+          previous.y0 = Math.min(previous.y0, word.y0);
+          previous.y1 = Math.max(previous.y1, word.y1);
+          previous.height = Math.max(previous.height, word.height);
+          continue;
+        }
+      }
+      cells.push({
+        text: word.text,
+        x0: word.x0,
+        x1: word.x1,
+        y0: word.y0,
+        y1: word.y1,
+        height: word.height,
+        itemIndex: word.itemIndex,
+      });
+    }
+
+    const x0 = Math.min(...sorted.map((word) => word.x0));
+    const x1 = Math.max(...sorted.map((word) => word.x1));
+    const y0 = Math.min(...sorted.map((word) => word.y0));
+    const y1 = Math.max(...sorted.map((word) => word.y1));
+    return {
+      y: line.y,
+      height: line.height,
+      words: sorted,
+      cells,
+      text: cells.map((cell) => cell.text).join(" "),
+      bbox: { x0, y0, x1, y1 },
+    };
+  });
+}
+
+function headerMatch(
+  line: PdfLine,
+  profile: NonNullable<AdapterParseContext["profile"]>,
+): {
+  columns: PdfHeaderColumn[];
+  ambiguous: boolean;
+} | null {
+  const matches: { field: ProfileField; x0: number; x1: number }[] = [];
+  let index = 0;
+
+  while (index < line.cells.length) {
+    let best: { field: ProfileField; length: number; ambiguous: boolean } | null = null;
+    for (let length = Math.min(4, line.cells.length - index); length >= 1; length -= 1) {
+      const text = line.cells
+        .slice(index, index + length)
+        .map((cell) => cell.text)
+        .join(" ");
+      const normalized = normalizeHeaderText(text);
+      for (const column of profile.columns) {
+        if (!column.aliases.some((alias) => normalizeHeaderText(alias) === normalized)) {
+          continue;
+        }
+        if (!best || length > best.length) {
+          best = { field: column.field, length, ambiguous: false };
+        } else if (length === best.length && column.field !== best.field) {
+          best.ambiguous = true;
+        }
+      }
+    }
+
+    if (best) {
+      const first = line.cells[index];
+      const last = line.cells[index + best.length - 1];
+      if (first && last) {
+        matches.push({ field: best.field, x0: first.x0, x1: last.x1 });
+      }
+      index += best.length;
+    } else {
+      index += 1;
+    }
+  }
+
+  const seen = new Set<ProfileField>();
+  const unique = matches.filter((match) => {
+    if (seen.has(match.field)) return false;
+    seen.add(match.field);
+    return true;
+  });
+  if (unique.length < 2) return null;
+
+  unique.sort((left, right) => left.x0 - right.x0);
+  return {
+    ambiguous: matches.length !== unique.length,
+    columns: unique.map((match, columnIndex) => ({
+      field: match.field,
+      index: columnIndex,
+      x0: match.x0,
+      x1: match.x1,
+      center: (match.x0 + match.x1) / 2,
+    })),
+  };
+}
+
+function findHeader(
+  lines: readonly PdfLine[],
+  profile: NonNullable<AdapterParseContext["profile"]>,
+): PdfHeader | null {
+  if (profile.headerRow !== null) {
+    const line = lines[profile.headerRow - 1];
+    if (!line) return null;
+    const matched = headerMatch(line, profile);
+    if (!matched) return null;
+    return {
+      lineIndex: profile.headerRow - 1,
+      columns: matched.columns,
+      columnMap: new Map(matched.columns.map((column) => [column.field, column.index])),
+      ambiguous: matched.ambiguous,
+    };
+  }
+
+  let best: { lineIndex: number; matched: NonNullable<ReturnType<typeof headerMatch>> } | null =
+    null;
+  let bestScore = 0;
+  let tie = false;
+  const limit = Math.min(lines.length, 15);
+
+  for (let index = 0; index < limit; index += 1) {
+    const line = lines[index];
+    if (!line) continue;
+    const matched = headerMatch(line, profile);
+    if (!matched) continue;
+    const score = matched.columns.length;
+    if (score > bestScore) {
+      bestScore = score;
+      best = { lineIndex: index, matched };
+      tie = false;
+    } else if (score === bestScore) {
+      tie = true;
+    }
+  }
+
+  if (!best || bestScore < 2) return null;
+  return {
+    lineIndex: best.lineIndex,
+    columns: best.matched.columns,
+    columnMap: new Map(best.matched.columns.map((column) => [column.field, column.index])),
+    ambiguous: tie || best.matched.ambiguous,
+  };
+}
+
+function columnBoundaries(columns: readonly PdfHeaderColumn[]): number[] {
+  const boundaries: number[] = [];
+  for (let index = 0; index < columns.length - 1; index += 1) {
+    const current = columns[index];
+    const next = columns[index + 1];
+    if (!current || !next) continue;
+    boundaries.push((current.center + next.center) / 2);
+  }
+  return boundaries;
+}
+
+function assignWord(
+  word: PdfWord,
+  columns: readonly PdfHeaderColumn[],
+  boundaries: readonly number[],
+): { index: number; uncertain: boolean } {
+  const center = (word.x0 + word.x1) / 2;
+  for (let index = 0; index < boundaries.length; index += 1) {
+    const boundary = boundaries[index];
+    if (boundary !== undefined && center < boundary) {
+      return { index, uncertain: false };
+    }
+  }
+  if (columns.length === 0) return { index: 0, uncertain: true };
+  return { index: columns.length - 1, uncertain: false };
+}
+
+function lineToCells(
+  line: PdfLine,
+  columns: readonly PdfHeaderColumn[],
+  boundaries: readonly number[],
+): { values: string[]; uncertain: boolean } {
+  const values = columns.map(() => "");
+  let uncertain = false;
+  for (const cell of line.cells) {
+    const assigned = assignWord(cell, columns, boundaries);
+    if (assigned.uncertain) uncertain = true;
+    const existing = values[assigned.index];
+    values[assigned.index] = existing ? `${existing} ${cell.text}` : cell.text;
+  }
+  return { values, uncertain };
+}
+
+function isPageFooter(text: string): boolean {
+  const normalized = normalizeHeaderText(text);
+  if (normalized === "") return false;
+  if (/^(sayfa|page)\s+\d+(\s+\d+)?$/.test(normalized)) return true;
+  if (/^\d+\s+\d+$/.test(normalized)) return true;
+  return false;
+}
+
+function buildDraft(
+  values: readonly string[],
+  line: PdfLine,
+  pageNumber: number,
+  pageLineNumber: number,
+  columns: Map<ProfileField, number>,
+  profile: NonNullable<AdapterParseContext["profile"]>,
+  baseWarnings: readonly string[],
+): RecordDraft {
+  return buildTableRecordDraft({
+    cells: values,
+    columns,
+    profile,
+    source: {
+      pageNumber,
+      pageLineNumber,
+      boundingBoxPt: line.bbox,
+    },
+    extractedLine: line.text,
+    rawCells: null,
+    baseWarnings,
+    headerFieldCount: values.length,
+  });
+}
+
+async function probe(context: ProbeContext): Promise<ProbeResult> {
+  const { bytes, fileName } = context;
+  if (startsWith(bytes, PDF_SIGNATURE)) {
+    const extension = extensionOf(fileName);
+    const reasonCodes = ["PDF_SIGNATURE"];
+    let score = 96;
+    if (extension === "pdf") {
+      score += 3;
+      reasonCodes.push("PDF_EXTENSION");
+    }
+    return { score, format: "pdf", reasonCodes };
+  }
+  if (extensionOf(fileName) === "pdf") {
+    return { score: 5, format: "pdf", reasonCodes: ["EXTENSION_ONLY"] };
+  }
+  return { score: 0, format: "pdf", reasonCodes: ["NO_SIGNATURE"] };
+}
+
+export function createPdfAdapter(options: PdfAdapterOptions = {}): ParserAdapter {
+  if (options.workerSrc) {
+    GlobalWorkerOptions.workerSrc = options.workerSrc;
+  }
+
+  return {
+    id: ADAPTER_ID,
+    version: ADAPTER_VERSION,
+    supportedFormats: ["pdf"],
+    capabilities: CAPABILITIES,
+    probe,
+    async *parse(context: AdapterParseContext): AsyncGenerator<AdapterEvent, void, unknown> {
+      const loadingTask = getDocument({
+        data: context.bytes.slice(),
+        useSystemFonts: false,
+        disableFontFace: true,
+        useWorkerFetch: false,
+        ...(options.standardFontDataUrl !== undefined
+          ? { standardFontDataUrl: options.standardFontDataUrl }
+          : {}),
+        ...(options.cMapUrl !== undefined ? { cMapUrl: options.cMapUrl, cMapPacked: true } : {}),
+        ...(context.password !== undefined ? { password: context.password } : {}),
+      });
+      yield* parseWithTask(context, loadingTask);
+    },
+  };
+}
+
+export const pdfAdapter: ParserAdapter = createPdfAdapter();
+
+async function* parseWithTask(
+  context: AdapterParseContext,
+  loadingTask: ReturnType<typeof getDocument>,
+): AsyncGenerator<AdapterEvent, void, unknown> {
+  if (!context.profile) {
+    throw new ParserError("COLUMN_MAPPING_MISSING", {
+      detail: "PDF için operatör profili gerekli",
+    });
+  }
+  if (context.signal.aborted) {
+    throw new ParserError("CANCELLED");
+  }
+
+  let pdf;
+  try {
+    pdf = await loadingTask.promise;
+  } catch (error) {
+    if (isPasswordException(error)) {
+      yield { type: "source-info", encrypted: true, encryptionMethod: "PDF" };
+      if (context.password === undefined) {
+        throw new ParserError("PASSWORD_REQUIRED");
+      }
+      throw new ParserError("WRONG_PASSWORD");
+    }
+    throw new ParserError("FILE_CORRUPT", {
+      ...(error instanceof Error ? { detail: error.message } : {}),
+    });
+  }
+
+  try {
+    yield* parseDocument(context, pdf);
+  } finally {
+    await loadingTask.destroy();
+  }
+}
+
+async function* parseDocument(
+  context: AdapterParseContext,
+  pdf: PDFDocumentProxy,
+): AsyncGenerator<AdapterEvent, void, unknown> {
+  if (!context.profile) {
+    throw new ParserError("COLUMN_MAPPING_MISSING", {
+      detail: "PDF için operatör profili gerekli",
+    });
+  }
+
+  const encrypted = context.password !== undefined || containsAscii(context.bytes, "/Encrypt");
+  if (encrypted) {
+    yield {
+      type: "source-info",
+      encrypted: true,
+      encryptionMethod: "PDF standard security handler (pdfjs-dist)",
+    };
+  }
+
+  if (pdf.numPages > context.limits.maxPdfPages) {
+    throw new ParserError("RESOURCE_LIMIT_EXCEEDED", {
+      detail: `sayfa sayısı ${pdf.numPages}, sınır ${context.limits.maxPdfPages}`,
+    });
+  }
+
+  for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
+    if (context.signal.aborted) {
+      throw new ParserError("CANCELLED");
+    }
+    const page = await pdf.getPage(pageNumber);
+    const content = await page.getTextContent();
+    const items = (content.items as unknown as PdfTextItem[]).filter(
+      (item) => typeof item.str === "string",
+    );
+    const words = items.flatMap((item, itemIndex) => splitItem(item, itemIndex));
+    const lines = groupLines(words);
+    const unitName = `sayfa ${pageNumber}`;
+
+    yield {
+      type: "unit-start",
+      unit: {
+        kind: "pdf_page",
+        name: unitName,
+        pageNumber,
+        sheetIndex: null,
+        rawLineCount: lines.length,
+      },
+    };
+
+    const pageWarnings: string[] = [];
+    if (page.rotate !== 0) {
+      pageWarnings.push("PDF_ROTATED_PAGE");
+      yield {
+        type: "warning",
+        warning: { unitName, location: null, code: "PDF_ROTATED_PAGE" },
+      };
+    }
+
+    if (lines.length === 0) {
+      yield {
+        type: "warning",
+        warning: { unitName, location: null, code: "PDF_NO_TEXT_LAYER" },
+      };
+      yield progressEvent(context, pageNumber, pdf.numPages);
+      continue;
+    }
+
+    const header = findHeader(lines, context.profile);
+    if (!header) {
+      yield {
+        type: "warning",
+        warning: { unitName, location: null, code: "NOT_A_TABLE" },
+      };
+      for (let index = 0; index < lines.length; index += 1) {
+        const line = lines[index];
+        if (!line) continue;
+        yield {
+          type: "skip",
+          skip: {
+            unitName,
+            location: `satır ${index + 1}`,
+            category: "skipped",
+            reasonCode: "NOT_A_TABLE",
+          },
+        };
+      }
+      yield progressEvent(context, pageNumber, pdf.numPages);
+      continue;
+    }
+
+    const baseWarnings = [...pageWarnings];
+    if (header.ambiguous) baseWarnings.push("HEADER_AMBIGUOUS");
+    const hasDateTime =
+      header.columnMap.has("startDateTime") ||
+      (header.columnMap.has("startDate") && header.columnMap.has("startTime"));
+    const hasParty = header.columnMap.has("caller") || header.columnMap.has("callee");
+    if (!hasDateTime || !hasParty) baseWarnings.push("COLUMN_MISSING");
+    const boundaries = columnBoundaries(header.columns);
+
+    for (let index = 0; index < lines.length; index += 1) {
+      if (context.signal.aborted) {
+        throw new ParserError("CANCELLED");
+      }
+      const line = lines[index];
+      if (!line) continue;
+      const location = `satır ${index + 1}`;
+
+      if (index <= header.lineIndex) {
+        yield {
+          type: "skip",
+          skip: {
+            unitName,
+            location,
+            category: "header",
+            reasonCode: index === header.lineIndex ? "HEADER_ROW" : "HEADER_BLOCK",
+          },
+        };
+        continue;
+      }
+
+      if (isPageFooter(line.text)) {
+        yield {
+          type: "skip",
+          skip: { unitName, location, category: "footer", reasonCode: "PAGE_FOOTER" },
+        };
+        continue;
+      }
+
+      const mapped = lineToCells(line, header.columns, boundaries);
+      if (
+        isFooterCells(
+          mapped.values,
+          header.columnMap,
+          context.profile.footerPatterns,
+          header.columns.length,
+        )
+      ) {
+        yield {
+          type: "skip",
+          skip: { unitName, location, category: "footer", reasonCode: "FOOTER" },
+        };
+        continue;
+      }
+
+      if (mapped.uncertain) {
+        yield {
+          type: "warning",
+          warning: { unitName, location, code: "PDF_COLUMN_UNCERTAIN" },
+        };
+      }
+
+      const warnings = [...baseWarnings];
+      if (mapped.uncertain) warnings.push("PDF_COLUMN_UNCERTAIN");
+
+      yield {
+        type: "record",
+        record: buildDraft(
+          mapped.values,
+          line,
+          pageNumber,
+          index + 1,
+          header.columnMap,
+          context.profile,
+          warnings,
+        ),
+      };
+    }
+
+    yield progressEvent(context, pageNumber, pdf.numPages);
+  }
+}
+
+function progressEvent(
+  context: AdapterParseContext,
+  pageNumber: number,
+  totalPages: number,
+): AdapterEvent {
+  return {
+    type: "progress",
+    progress: {
+      phase: "parsing",
+      processedUnits: pageNumber,
+      totalUnits: totalPages,
+      processedBytes: Math.round((context.bytes.byteLength * pageNumber) / totalPages),
+      totalBytes: context.bytes.byteLength,
+    },
+  };
+}

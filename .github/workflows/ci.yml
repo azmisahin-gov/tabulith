@@ -44,3 +44,5 @@ jobs:
         run: pnpm verify:boundaries
       - name: Fixture gizlilik kontrolü
         run: pnpm verify:fixtures
+      - name: Paket içerik kontrolü
+        run: pnpm verify:pack

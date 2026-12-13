@@ -20,12 +20,13 @@ değiştirilmez; düzeltme yeni sürümle yapılır.
 
 1. `pnpm format:check`, `pnpm lint`, `pnpm typecheck`, `pnpm test` başarılı.
 2. `pnpm build` başarılı.
-3. Paket sınırı ve fixture kontrolleri başarılı.
+3. Paket sınırı, fixture ve `npm pack` içerik kontrolleri başarılı.
 4. Güvenlik taramasında çözülmemiş kritik/yüksek bulgu yok.
 5. Destek matrisi, README, gizlilik ve changelog güncel.
-6. `npm pack` içeriği doğru; `exports`, `files`, `license` ve `repository` alanları geçerli.
-7. Service worker/çevrimdışı testleri başarılı.
-8. Geri alma yöntemi doğrulanmış.
+6. `exports`, `files`, `license` ve `repository` alanları geçerli.
+7. Chromium uçtan uca testi CSV/XLSX/XLS/PDF/ZIP ve şifreli ZIP için başarılı.
+8. Service worker precache listesi PDF worker'ı ve standart yazı tiplerini içeriyor.
+9. Geri alma yöntemi doğrulanmış.
 
 ## GitHub Pages
 

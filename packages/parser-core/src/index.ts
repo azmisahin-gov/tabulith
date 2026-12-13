@@ -4,6 +4,7 @@ export * from "./limits.js";
 export * from "./errors.js";
 export * from "./hashing.js";
 export * from "./normalize.js";
+export * from "./table.js";
 export * from "./accounting.js";
 export * from "./manifest.js";
 export * from "./parser.js";

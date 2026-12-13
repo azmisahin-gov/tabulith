@@ -1,0 +1,42 @@
+{
+  "name": "@tabulith/adapter-pdf",
+  "version": "0.2.0",
+  "description": "Tabulith PDF metin adaptörü: kelime koordinatları, satır gruplama ve sayfa muhasebesi",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/azmisahin-gov/tabulith.git",
+    "directory": "packages/adapter-pdf"
+  },
+  "dependencies": {
+    "@tabulith/parser-core": "workspace:*",
+    "@tabulith/record-schema": "workspace:*",
+    "pdfjs-dist": "^6.5.438"
+  },
+  "devDependencies": {
+    "pdf-lib": "^1.17.1"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "homepage": "https://azmisahin-gov.github.io/tabulith/",
+  "publishConfig": {
+    "access": "public"
+  }
+}

@@ -266,9 +266,29 @@ select {
   width: 100%;
 }
 
+input[type="password"],
+input[type="text"] {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  flex: 1;
+  font: inherit;
+  min-width: 0;
+  padding: 0.65rem 0.75rem;
+  width: 100%;
+}
+
+input[type="password"]:focus-visible,
+input[type="text"]:focus-visible,
 select:focus-visible {
   border-color: var(--accent);
   outline: 2px solid var(--accent-soft);
+}
+
+.password-row {
+  display: flex;
+  gap: 0.5rem;
 }
 
 .actions {

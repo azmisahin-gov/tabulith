@@ -6,8 +6,9 @@ Uygulama şu durumlarda çevrimdışı açılabilir:
 
 1. En az bir kez internet bağlantısıyla başarıyla açılmışsa.
 2. Service worker uygulama kabuğunu önbelleğe almışsa.
-3. Kullanılacak adaptör ve bağımlılıklar uygulama paketinde varsa.
-4. OCR kullanılacaksa WASM ve dil modeli önceden indirilmişse.
+3. Kullanılacak adaptör ve bağımlılıklar uygulama paketinde varsa (CSV, XLSX/XLS, PDF ve
+   ZIP adaptörleri precache edilir).
+4. OCR kullanılacaksa WASM ve dil modeli önceden indirilmişse. Bu sürümde OCR yoktur.
 5. Tarayıcı önbelleği kullanıcı veya tarayıcı tarafından silinmemişse.
 
 İlk ziyaretin internetsiz yapılabileceği veya önbelleğin sonsuza kadar kalacağı iddia
@@ -15,10 +16,25 @@ edilmez.
 
 ## Önbellek politikası
 
-- Yalnız uygulama kabuğu, hash'li JS/CSS, ikonlar ve zorunlu statik varlıklar precache edilir.
+- Yalnız uygulama kabuğu, hash'li JS/CSS/MJS, ikonlar, PDF.js worker'ı, PDF standart yazı
+  tipleri ve zorunlu statik varlıklar precache edilir.
 - Kullanıcı dosyaları, ham kayıtlar, parolalar ve çıktılar cache'e konmaz.
 - Cache adları build sürümüyle ilişkilendirilir; eski cache kontrollü temizlenir.
-- `vite-plugin-pwa` + Workbox kullanılır.
+- `vite-plugin-pwa` + Workbox kullanılır. Precaching için 8 MB dosya sınırı tanımlıdır.
+- PDF.js worker'ı ayrı bir aynı-origin asset olarak yüklenir; çevrimdışı PDF işleme için
+  bu asset de precache kapsamındadır.
+- PDF standart yazı tipleri `pnpm build` sırasında `apps/web/public/pdfjs/` altına
+  kopyalanır ve aynı-origin sunulur.
+
+## Doğrulanan çevrimdışı akış
+
+Chromium uçtan uca testi şunları doğrular:
+
+1. Uygulama çevrimiçi açılır ve service worker etkinleşir.
+2. Sayfa yeniden yüklenir ve service worker tarafından kontrol edilir.
+3. Ağ bağlantısı kapatılır.
+4. Uygulama kabuğu çevrimdışı açılır.
+5. CSV ve PDF dosyaları çevrimdışı ayrıştırılır; JSONL indirilir.
 
 ## Güncelleme
 

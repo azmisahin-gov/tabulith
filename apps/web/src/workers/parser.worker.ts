@@ -1,13 +1,21 @@
 /// <reference lib="webworker" />
 
 import { csvAdapter } from "@tabulith/adapter-csv";
+import { createPdfAdapter } from "@tabulith/adapter-pdf";
+import { xlsxAdapter } from "@tabulith/adapter-xlsx";
+import { zipAdapter } from "@tabulith/adapter-zip";
 import { ParserError, bytesInputSource, createParser } from "@tabulith/parser-core";
 import { telecomTrProfile } from "@tabulith/profile-telecom-tr";
 import { describeError, toExportRecord } from "@tabulith/record-schema";
 import type { WorkerRequest, WorkerResponse } from "@tabulith/worker-protocol";
+import pdfWorkerUrl from "pdfjs-dist/legacy/build/pdf.worker.mjs?url";
 
 const scope = self as unknown as DedicatedWorkerGlobalScope;
-const parser = createParser({ adapters: [csvAdapter] });
+const pdfAdapter = createPdfAdapter({
+  workerSrc: pdfWorkerUrl,
+  standardFontDataUrl: `${import.meta.env.BASE_URL}pdfjs/standard_fonts/`,
+});
+const parser = createParser({ adapters: [zipAdapter, xlsxAdapter, pdfAdapter, csvAdapter] });
 const controllers = new Map<string, AbortController>();
 
 function post(message: WorkerResponse): void {
