@@ -13,3 +13,5 @@ test-results/
 apps/web/public/pdfjs/
 apps/web/public/ocr/
 artifacts/
+# Yerel operatör örnekleri; gerçek veya anonim veri repoya girmez.
+ornek-*

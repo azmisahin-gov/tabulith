@@ -103,7 +103,7 @@ const profile = findTelecomTrProfile("vodafone-tr");
 const all = telecomTrProfiles;
 ```
 
-`telecomTrProfiles` genel profili ve üç sentetik operatör profilini birlikte verir.
+`telecomTrProfiles` genel profili ve dört sentetik operatör profilini birlikte verir.
 `findTelecomTrProfile` bilinmeyen kimlik için `null` döndürür; uygulama katmanı bu durumu
 `PROFILE_UNKNOWN` hatasına dönüştürür.
 

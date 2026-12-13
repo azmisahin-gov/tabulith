@@ -49,19 +49,26 @@ Aşağıdaki profiller operatör adı taşır ancak **resmî şartname değildir
 kendi sentetik altın fixture'ı ile doğrulanmış örnek sütun eşlemesi ve kod sözlüğü içerir.
 Gerçek operatör dökümü için kaynak dokümanı ve yetkili örnek ayrıca doğrulanmalıdır.
 
-| Profil kimliği    | Sürüm | Tarih/saat biçimi      | Süre biçimi | Fixture                                         |
-| ----------------- | ----- | ---------------------- | ----------- | ----------------------------------------------- |
-| `vodafone-tr`     | 1.0.0 | `yyyy-MM-dd HH:mm:ss`  | `seconds`   | `fixtures/golden/operators/vodafone-tr.csv`     |
-| `turkcell-tr`     | 1.0.0 | `dd.MM.yyyy` + `HH:mm` | `mm:ss`     | `fixtures/golden/operators/turkcell-tr.csv`     |
-| `turk-telekom-tr` | 1.0.0 | `dd/MM/yyyy HH:mm:ss`  | `hh:mm:ss`  | `fixtures/golden/operators/turk-telekom-tr.csv` |
+| Profil kimliği         | Sürüm | Tarih/saat biçimi      | Süre biçimi | Fixture                                               |
+| ---------------------- | ----- | ---------------------- | ----------- | ----------------------------------------------------- |
+| `vodafone-tr`          | 1.0.0 | `yyyy-MM-dd HH:mm:ss`  | `seconds`   | `fixtures/golden/operators/vodafone-tr.csv`           |
+| `vodafone-tr-standart` | 1.0.0 | `dd/MM/yyyy HH:mm:ss`  | `seconds`   | `fixtures/golden/operators/vodafone-tr-standart.xlsx` |
+| `turkcell-tr`          | 1.0.0 | `dd.MM.yyyy` + `HH:mm` | `mm:ss`     | `fixtures/golden/operators/turkcell-tr.csv`           |
+| `turk-telekom-tr`      | 1.0.0 | `dd/MM/yyyy HH:mm:ss`  | `hh:mm:ss`  | `fixtures/golden/operators/turk-telekom-tr.csv`       |
 
 Her fixture'ın beklenen kayıtları ve manifesti aynı dizindeki `.expected.json` dosyasındadır.
 `pnpm test`, bu dosyaları birebir karşılaştırır; kayıt, uyarı, kaynak konumu veya sayım
 bilgisi değişirse test kırılır.
 
+`vodafone-tr-standart`, `Standart_Provisioning` sayfasındaki XLSX düzeni içindir: 1-2.
+satırlar rapor metadata'sı, 3. satır başlık (`Sıra | Tip | Arayan | Aranan | Tarih-zaman |
+Süre`), veri 4. satırdan başlar. `Tip` sözlüğü yalnız dosyadaki lejantta doğrulanan `01`
+(çıkışlı arama) ve `31` (çıkışlı SMS) kodlarını içerir; başka kodlar `bilinmiyor` ve
+`inceleme` üretir.
+
 ## Uygulama ve SDK kullanımı
 
-Web uygulamasında dört profil de seçilebilir. Seçilen profil kimliği worker'a iletilir ve
+Web uygulamasında beş profil de seçilebilir. Seçilen profil kimliği worker'a iletilir ve
 `findTelecomTrProfile()` ile çözülür; bilinmeyen kimlik `PROFILE_UNKNOWN` hatası üretir.
 SDK tüketicileri tüm profillere `telecomTrProfiles` dizisi veya tek tek dışa aktarılan
 profil sabitleriyle erişebilir. Operatör bazlı profiller sentetiktir; gerçek döküm için

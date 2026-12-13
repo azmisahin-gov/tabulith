@@ -1,5 +1,10 @@
 import type { CodeDictionary, OperatorProfile } from "@tabulith/parser-core";
-import { turkTelekomTrProfile, turkcellTrProfile, vodafoneTrProfile } from "./operators.js";
+import {
+  turkTelekomTrProfile,
+  turkcellTrProfile,
+  vodafoneTrProfile,
+  vodafoneTrStandartProfile,
+} from "./operators.js";
 
 /**
  * Genel Türk telekom dökümü profili.
@@ -154,11 +159,14 @@ export {
   turkcellTrProfile,
   vodafoneTrDictionary,
   vodafoneTrProfile,
+  vodafoneTrStandartDictionary,
+  vodafoneTrStandartProfile,
 } from "./operators.js";
 
 export const telecomTrProfiles: readonly OperatorProfile[] = [
   telecomTrProfile,
   vodafoneTrProfile,
+  vodafoneTrStandartProfile,
   turkcellTrProfile,
   turkTelekomTrProfile,
 ];

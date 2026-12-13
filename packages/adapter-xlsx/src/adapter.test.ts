@@ -7,7 +7,7 @@ import {
   DEFAULT_LIMITS,
   type ParserEvent,
 } from "@tabulith/parser-core";
-import { telecomTrProfile } from "@tabulith/profile-telecom-tr";
+import { telecomTrProfile, vodafoneTrStandartProfile } from "@tabulith/profile-telecom-tr";
 import { toExportRecord, type ExportRecord, type Manifest } from "@tabulith/record-schema";
 import { xlsxAdapter } from "./adapter.js";
 
@@ -236,6 +236,48 @@ describe("XLSX altın davranışı", () => {
         events.some((event) => event.type === "error" && event.code === "RESOURCE_LIMIT_EXCEEDED"),
       ).toBe(true);
     }
+  });
+
+  it("Vodafone Standart_Provisioning düzenini ve tip kodlarını okur", async () => {
+    const sheet = utils.aoa_to_sheet([
+      ["ARAMA NO :", "05550000000"],
+      ["TARİH ARALIĞI :", "01/01/2024", "31/01/2024"],
+      ["Sıra", "Tip", "Arayan", "Aranan", "Tarih-zaman", "Süre"],
+      [1, "01", "05550000001", "05550000002", "15/01/2024 10:00:00", 120],
+      [2, "31", "05550000001", "05550000002", "15/01/2024 10:05:00", 0],
+      ["01:VODAFONE ÇIKIŞLI ARAMA"],
+      ["31:VODAFONE ÇIKIŞLI SMS"],
+    ]);
+    const bytes = toBytes(workbookWithSheet(sheet, "Standart_Provisioning"), "xlsx");
+    const parser = createParser({ adapters: [xlsxAdapter] });
+    const run = await parser.createRun({
+      input: bytesInputSource("ornek-vodafone.xlsx", bytes),
+      profile: vodafoneTrStandartProfile,
+      now: () => new Date("2026-02-01T00:00:00.000Z"),
+    });
+    const records: ExportRecord[] = [];
+    let manifest: Manifest | null = null;
+    for await (const event of run.events()) {
+      if (event.type === "record") records.push(toExportRecord(event.record));
+      if (event.type === "complete") manifest = event.manifest;
+    }
+
+    expect(records).toHaveLength(2);
+    expect(records[0]?.kaynak.sayfa_adi).toBe("Standart_Provisioning");
+    expect(records[0]?.kaynak.satir_no).toBe(4);
+    expect(records[0]?.siniflandirma.kayit_turu).toBe("sesli");
+    expect(records[0]?.siniflandirma.yon).toBe("giden");
+    expect(records[0]?.zaman.baslangic_yerel).toBe("2024-01-15T10:00:00+03:00");
+    expect(records[0]?.sure.saniye).toBe(120);
+    expect(records[0]?.taraflar.arayan_e164).toBe("+905550000001");
+    expect(records[0]?.taraflar.aranan_e164).toBe("+905550000002");
+    expect(records[1]?.siniflandirma.kayit_turu).toBe("sms");
+    expect(records[1]?.siniflandirma.yon).toBe("giden");
+    expect(manifest?.kaynak_birimleri[0]?.ham_satir_sayisi).toBe(7);
+    expect(manifest?.kaynak_birimleri[0]?.baslik_satiri_sayisi).toBe(3);
+    expect(manifest?.kaynak_birimleri[0]?.altbilgi_ve_aciklama_satiri_sayisi).toBe(2);
+    expect(manifest?.kaynak_birimleri[0]?.aday_satir_sayisi).toBe(2);
+    expect(manifest?.ozet.sayim_mutabakati).not.toBe("farkli");
   });
 
   it("tablo olmayan sayfayı sessizce kaybetmez", async () => {
