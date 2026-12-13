@@ -46,7 +46,9 @@ artifact yayımlanır.
 - npm Trusted Publisher ayarı depo sahibi tarafından bir kez yapılır.
 
 `publish-packages.yml` etiketle tetiklendiğinde önce `pnpm verify` kalite kapısını çalıştırır,
-ardından yalnız `id-token: write` izniyle OIDC üzerinden yayımlar. `release.yml` aynı
+ardından yalnız `id-token: write` izniyle OIDC üzerinden yayımlar. Depo sahibi npm Trusted
+Publisher eşleşmesini doğrulayıp `NPM_PUBLISH_ENABLED=true` depo değişkenini tanımlayana
+kadar npm yayın işi atlanır; GitHub Release ve SBOM yine oluşturulur. `release.yml` aynı
 etiket için Türkçe sürüm notlarını ve `artifacts/sbom.cdx.json` dosyasını GitHub
 Release'e ekler.
 

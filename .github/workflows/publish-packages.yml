@@ -13,6 +13,9 @@ permissions:
 jobs:
   yayinla:
     name: npm yayını
+    # Depo sahibi npm Trusted Publisher eşleşmesini doğruladıktan sonra
+    # NPM_PUBLISH_ENABLED=true depo değişkenini tanımlar.
+    if: vars.NPM_PUBLISH_ENABLED == 'true'
     runs-on: ubuntu-latest
     environment: npm-publish
     steps:
