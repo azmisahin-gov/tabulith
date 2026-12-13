@@ -96,6 +96,17 @@ duyurulmaz.
 altbilgi kalıplarını taşır. Profil yoksa adaptörler sütun eşlemesi yapamaz. Sözlükte
 bulunmayan tür veya yön değeri tahmin edilmez; `unknown` ve uyarı üretilir.
 
+```ts
+import { telecomTrProfiles, findTelecomTrProfile } from "@tabulith/profile-telecom-tr";
+
+const profile = findTelecomTrProfile("vodafone-tr");
+const all = telecomTrProfiles;
+```
+
+`telecomTrProfiles` genel profili ve üç sentetik operatör profilini birlikte verir.
+`findTelecomTrProfile` bilinmeyen kimlik için `null` döndürür; uygulama katmanı bu durumu
+`PROFILE_UNKNOWN` hatasına dönüştürür.
+
 ## Dışa aktarma
 
 ```ts

@@ -6,7 +6,7 @@ import { createPdfAdapter } from "@tabulith/adapter-pdf";
 import { xlsxAdapter } from "@tabulith/adapter-xlsx";
 import { createZipAdapter } from "@tabulith/adapter-zip";
 import { ParserError, bytesInputSource, createParser } from "@tabulith/parser-core";
-import { telecomTrProfile } from "@tabulith/profile-telecom-tr";
+import { findTelecomTrProfile } from "@tabulith/profile-telecom-tr";
 import { describeError, toExportRecord } from "@tabulith/record-schema";
 import type { WorkerRequest, WorkerResponse } from "@tabulith/worker-protocol";
 import pdfWorkerUrl from "pdfjs-dist/legacy/build/pdf.worker.mjs?url";
@@ -75,7 +75,7 @@ async function runJob(request: Extract<WorkerRequest, { type: "start" }>): Promi
   try {
     const bytes = new Uint8Array(request.bytes);
     const input = bytesInputSource(request.fileName, bytes);
-    const profile = request.profileId === telecomTrProfile.id ? telecomTrProfile : null;
+    const profile = findTelecomTrProfile(request.profileId);
     if (!profile) {
       throw new ParserError("PROFILE_UNKNOWN");
     }

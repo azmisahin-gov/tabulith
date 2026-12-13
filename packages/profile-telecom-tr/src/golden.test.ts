@@ -4,7 +4,13 @@ import { csvAdapter } from "@tabulith/adapter-csv";
 import { bytesInputSource, createParser, type OperatorProfile } from "@tabulith/parser-core";
 import { toExportRecord, type ExportRecord, type Manifest } from "@tabulith/record-schema";
 import { validateRun } from "@tabulith/validation";
-import { turkTelekomTrProfile, turkcellTrProfile, vodafoneTrProfile } from "./index.js";
+import {
+  findTelecomTrProfile,
+  telecomTrProfiles,
+  turkTelekomTrProfile,
+  turkcellTrProfile,
+  vodafoneTrProfile,
+} from "./index.js";
 
 const CASES: Array<{ id: string; profile: OperatorProfile }> = [
   { id: "vodafone-tr", profile: vodafoneTrProfile },
@@ -44,6 +50,21 @@ describe("Operatör profilleri", () => {
       expect(testCase.profile.worksheetLayout).toBeTruthy();
       expect(testCase.profile.reportedCountScope).toBeTruthy();
     }
+  });
+
+  it("profil kayıt defteri tüm profilleri kimlikle çözer", () => {
+    expect(telecomTrProfiles.map((profile) => profile.id)).toEqual([
+      "telecom-tr-genel",
+      "vodafone-tr",
+      "turkcell-tr",
+      "turk-telekom-tr",
+    ]);
+    for (const profile of telecomTrProfiles) {
+      expect(findTelecomTrProfile(profile.id)).toBe(profile);
+    }
+    expect(findTelecomTrProfile("bilinmeyen")).toBeNull();
+    expect(findTelecomTrProfile(null)).toBeNull();
+    expect(findTelecomTrProfile(undefined)).toBeNull();
   });
 
   for (const testCase of CASES) {

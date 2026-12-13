@@ -59,6 +59,14 @@ Her fixture'ın beklenen kayıtları ve manifesti aynı dizindeki `.expected.jso
 `pnpm test`, bu dosyaları birebir karşılaştırır; kayıt, uyarı, kaynak konumu veya sayım
 bilgisi değişirse test kırılır.
 
+## Uygulama ve SDK kullanımı
+
+Web uygulamasında dört profil de seçilebilir. Seçilen profil kimliği worker'a iletilir ve
+`findTelecomTrProfile()` ile çözülür; bilinmeyen kimlik `PROFILE_UNKNOWN` hatası üretir.
+SDK tüketicileri tüm profillere `telecomTrProfiles` dizisi veya tek tek dışa aktarılan
+profil sabitleriyle erişebilir. Operatör bazlı profiller sentetiktir; gerçek döküm için
+kaynak dokümanıyla doğrulama gerekir.
+
 Profil sürümü ile sözlük sürümü birlikte artırılır. Daha önce üretilen manifestten hangi
 profil ve sözlük sürümünün kullanıldığı okunabilir.
 
