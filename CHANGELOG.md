@@ -2,6 +2,14 @@
 
 Bütün önemli değişiklikler bu dosyada tutulur. Sürüm numaraları SemVer 2.0.0 izler.
 
+## 1.1.2 — 2026-12-13
+
+### Düzeltildi
+
+- SDK paket sürümleri Changesets ile yükseltildi; v1.1.1 GitHub Release tarballarında
+  görülen eski paket sürümleri düzeltildi.
+- Uygulama sürümü 1.1.2'ye yükseltildi.
+
 ## 1.1.1 — 2026-12-13
 
 ### Düzeltildi

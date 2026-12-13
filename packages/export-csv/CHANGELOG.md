@@ -1,5 +1,12 @@
 # @tabulith/export-csv
 
+## 1.0.1
+
+### Patch Changes
+
+- Updated dependencies [c4cf92c]
+  - @tabulith/record-schema@1.0.1
+
 ## 1.0.0
 
 ### Major Changes

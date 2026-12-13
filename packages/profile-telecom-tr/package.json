@@ -1,6 +1,6 @@
 {
   "name": "@tabulith/profile-telecom-tr",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "Tabulith Türkçe telekom profilleri ve sürümlü kod sözlükleri",
   "license": "Apache-2.0",
   "type": "module",

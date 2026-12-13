@@ -1,5 +1,13 @@
 # @tabulith/profile-telecom-tr
 
+## 1.1.1
+
+### Patch Changes
+
+- Updated dependencies [c4cf92c]
+  - @tabulith/parser-core@1.1.0
+  - @tabulith/record-schema@1.0.1
+
 ## 1.1.0
 
 ### Minor Changes

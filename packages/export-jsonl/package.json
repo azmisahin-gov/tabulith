@@ -1,6 +1,6 @@
 {
   "name": "@tabulith/export-jsonl",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Tabulith Türkçe alan adlarıyla JSONL dışa aktarma",
   "license": "Apache-2.0",
   "type": "module",

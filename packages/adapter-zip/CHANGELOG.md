@@ -1,5 +1,20 @@
 # @tabulith/adapter-zip
 
+## 1.0.2
+
+### Patch Changes
+
+- c4cf92c: ZIP içindeki sıkıştırılmamış XLSX/PDF üyelerinin doğru tanınması, PDF şifreli bayrağının
+  PDF.js metaverisinden üretilmesi, OCR sayfa denemelerinin sınırlandırılması, OCR varlık
+  URL'lerinin aynı origin ile sınırlandırılması, MIME/dosya adı güvenlik uyarıları, kapsam
+  eşiği ve yayın hattı düzeltmeleri.
+- Updated dependencies [c4cf92c]
+  - @tabulith/parser-core@1.1.0
+  - @tabulith/adapter-xlsx@1.1.1
+  - @tabulith/adapter-pdf@1.0.1
+  - @tabulith/record-schema@1.0.1
+  - @tabulith/adapter-csv@1.0.1
+
 ## 1.0.1
 
 ### Patch Changes
