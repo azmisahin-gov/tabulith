@@ -17,7 +17,11 @@ const ROWS: SupportRow[] = [
     status: "destekleniyor",
     note: "Koordinatlı kelime çıkarımı ve sayfa muhasebesi",
   },
-  { format: "Taranmış PDF / OCR", status: "planlandi", note: "OCR motoru henüz bağlanmadı" },
+  {
+    format: "Taranmış PDF / OCR",
+    status: "destekleniyor",
+    note: "Yerel Tesseract.js; tur/eng paketleri ayrı indirilir; kayıtlar inceleme durumunda",
+  },
   {
     format: "ZIP (CSV/XLSX/PDF)",
     status: "destekleniyor",

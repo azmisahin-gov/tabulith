@@ -8,6 +8,7 @@ const packages = [
   "adapter-csv",
   "adapter-xlsx",
   "adapter-pdf",
+  "adapter-ocr",
   "adapter-zip",
   "profile-telecom-tr",
   "validation",

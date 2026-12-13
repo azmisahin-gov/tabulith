@@ -17,7 +17,26 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: pnpm kur
+        uses: pnpm/action-setup@v4
+        with:
+          version: 10.18.3
+      - name: Node.js kur
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - name: Bağımlılıkları kur
+        run: pnpm install --frozen-lockfile
+      - name: SBOM üret
+        run: pnpm sbom
       - name: Sürüm notlarını oluştur
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" --generate-notes --verify-tag
+        run: |
+          NOTES_FILE="docs/release-notes-${GITHUB_REF_NAME#v}.md"
+          if [ -f "$NOTES_FILE" ]; then
+            gh release create "$GITHUB_REF_NAME" --notes-file "$NOTES_FILE" --verify-tag artifacts/sbom.cdx.json
+          else
+            gh release create "$GITHUB_REF_NAME" --generate-notes --verify-tag artifacts/sbom.cdx.json
+          fi

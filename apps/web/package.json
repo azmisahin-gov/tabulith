@@ -1,14 +1,14 @@
 {
   "name": "@tabulith/web",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "private": true,
   "description": "Tabulith Kayıtlar PWA",
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
-    "predev": "node ../../scripts/copy-pdfjs-assets.mjs",
+    "predev": "node ../../scripts/copy-pdfjs-assets.mjs && node ../../scripts/copy-ocr-assets.mjs",
     "dev": "vite",
-    "prebuild": "node ../../scripts/copy-pdfjs-assets.mjs",
+    "prebuild": "node ../../scripts/copy-pdfjs-assets.mjs && node ../../scripts/copy-ocr-assets.mjs",
     "build": "tsc -p tsconfig.json --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc -p tsconfig.json --noEmit"
@@ -16,6 +16,7 @@
   "dependencies": {
     "@tabulith/adapter-csv": "workspace:*",
     "@tabulith/adapter-pdf": "workspace:*",
+    "@tabulith/adapter-ocr": "workspace:*",
     "@tabulith/adapter-xlsx": "workspace:*",
     "@tabulith/adapter-zip": "workspace:*",
     "@tabulith/export-csv": "workspace:*",

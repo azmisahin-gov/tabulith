@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { SCHEMA_VERSION, describeWarning } from "@tabulith/record-schema";
 import { toCsv } from "@tabulith/export-csv";
 import { toJsonl } from "@tabulith/export-jsonl";
@@ -6,6 +6,8 @@ import { telecomTrProfile } from "@tabulith/profile-telecom-tr";
 import { FileDropZone } from "../components/FileDropZone";
 import { SupportMatrix } from "../components/SupportMatrix";
 import { useParserJob } from "../features/parser/useParserJob";
+import { formatBytes } from "../features/ocr/ocrAssets";
+import { useOcrAssets } from "../features/ocr/useOcrAssets";
 import { usePwaUpdate } from "../features/pwa/usePwaUpdate";
 
 const RECONCILIATION_LABELS: Record<string, string> = {
@@ -42,13 +44,28 @@ export function App() {
   const [showPassword, setShowPassword] = useState(false);
   const [includeBom, setIncludeBom] = useState(false);
   const [acknowledged, setAcknowledged] = useState(false);
+  const [ocrEnabled, setOcrEnabled] = useState(false);
+  const [ocrLanguages, setOcrLanguages] = useState<string[]>(["tur", "eng"]);
   const job = useParserJob();
+  const ocrAssets = useOcrAssets();
   const pwa = usePwaUpdate(job.status !== "running");
+
+  useEffect(() => {
+    if (ocrEnabled) void ocrAssets.refreshStatus(ocrLanguages);
+  }, [ocrEnabled, ocrAssets.manifest, ocrLanguages.join(",")]);
 
   const extension = file ? (file.name.toLowerCase().split(".").pop() ?? "") : "";
   const isSupported = ["csv", "xlsx", "xls", "pdf", "zip"].includes(extension);
   const needsPassword = extension === "pdf" || extension === "zip";
-  const canStart = file !== null && isSupported && profileId !== "" && job.status !== "running";
+  const mayContainPdf = extension === "pdf" || extension === "zip";
+  const needsOcr = ocrEnabled && mayContainPdf;
+  const ocrReady = ocrLanguages.length > 0 && ocrAssets.ready;
+  const canStart =
+    file !== null &&
+    isSupported &&
+    profileId !== "" &&
+    job.status !== "running" &&
+    (!needsOcr || ocrReady);
   const baseName = file ? file.name.replace(/\.[^.]+$/, "") : "tabulith";
 
   const jsonl = useMemo(() => toJsonl(job.records), [job.records]);
@@ -72,6 +89,8 @@ export function App() {
     [job.warnings],
   );
 
+  const missingOcrBytes =
+    ocrAssets.status?.missingAssets.reduce((sum, asset) => sum + asset.bytes, 0) ?? 0;
   const summary = job.manifest?.ozet;
   const progressPercent =
     job.progress && job.progress.totalUnits && job.progress.totalUnits > 0
@@ -90,7 +109,16 @@ export function App() {
   function handleStart(): void {
     if (!file || profileId === "") return;
     setAcknowledged(false);
-    void job.start(file, profileId, needsPassword ? password : undefined);
+    void job.start(file, profileId, {
+      ...(needsPassword && password !== "" ? { password } : {}),
+      ...(needsOcr ? { ocr: { enabled: true, languages: ocrLanguages } } : {}),
+    });
+  }
+
+  function toggleOcrLanguage(code: string): void {
+    setOcrLanguages((current) =>
+      current.includes(code) ? current.filter((item) => item !== code) : [...current, code],
+    );
   }
 
   return (
@@ -143,6 +171,86 @@ export function App() {
             disabled={job.status === "running"}
             onFileSelected={handleFile}
           />
+
+          {file && mayContainPdf ? (
+            <section className="card">
+              <h2>Taranmış PDF için OCR</h2>
+              <label className="checkbox">
+                <input
+                  type="checkbox"
+                  checked={ocrEnabled}
+                  disabled={job.status === "running"}
+                  onChange={(event) => setOcrEnabled(event.target.checked)}
+                />
+                <span>Metin katmanı yetersiz sayfalarda yerel OCR kullan (deneysel)</span>
+              </label>
+              {ocrEnabled ? (
+                <>
+                  <p className="muted">
+                    OCR motoru ve dil paketleri yalnız cihazda çalışır. Taranmış sayfa görüntüsü ve
+                    OCR metni hiçbir sunucuya gönderilmez. OCR ile üretilen kayıtlar her zaman
+                    inceleme durumuna ayrılır.
+                  </p>
+                  {ocrAssets.loading ? (
+                    <p className="muted">OCR paket durumu denetleniyor…</p>
+                  ) : ocrAssets.error ? (
+                    <p className="notice notice--warn">{ocrAssets.error}</p>
+                  ) : (
+                    <>
+                      {ocrAssets.manifest ? (
+                        <p className="muted">
+                          Motor:{" "}
+                          {ocrAssets.manifest.engine === "tesseract.js"
+                            ? "Tesseract.js"
+                            : ocrAssets.manifest.engine}{" "}
+                          v{ocrAssets.manifest.engineVersion}
+                        </p>
+                      ) : null}
+                      <div className="field">
+                        <span>Dil paketleri</span>
+                        <div className="ocr-language-row">
+                          {ocrAssets.availableLanguages.map((language) => (
+                            <label className="checkbox" key={language.code}>
+                              <input
+                                type="checkbox"
+                                checked={ocrLanguages.includes(language.code)}
+                                disabled={job.status === "running" || ocrAssets.downloading}
+                                onChange={() => toggleOcrLanguage(language.code)}
+                              />
+                              <span>
+                                {language.code === "tur" ? "Türkçe (tur)" : "İngilizce (eng)"} ·{" "}
+                                {formatBytes(language.bytes)}
+                              </span>
+                            </label>
+                          ))}
+                        </div>
+                      </div>
+                      {ocrLanguages.length === 0 ? (
+                        <p className="notice notice--warn">En az bir OCR dil paketi seçin.</p>
+                      ) : ocrAssets.ready ? (
+                        <p className="notice">OCR paketleri hazır ve çevrimdışı kullanılabilir.</p>
+                      ) : (
+                        <div className="actions">
+                          <button
+                            type="button"
+                            className="button button--secondary"
+                            disabled={ocrAssets.downloading || job.status === "running"}
+                            onClick={() => void ocrAssets.download(ocrLanguages)}
+                          >
+                            {ocrAssets.downloading
+                              ? `OCR paketleri indiriliyor… %${Math.round(
+                                  (ocrAssets.progress ?? 0) * 100,
+                                )}`
+                              : `OCR paketlerini indir (${formatBytes(missingOcrBytes)})`}
+                          </button>
+                        </div>
+                      )}
+                    </>
+                  )}
+                </>
+              ) : null}
+            </section>
+          ) : null}
 
           <section className="card">
             <h2>2. Profil seçin</h2>
@@ -413,8 +521,10 @@ export function App() {
           <section className="card">
             <h2>Sınırlar</h2>
             <ul className="plain-list">
-              <li>CSV, XLSX, XLS, metin tabanlı PDF ve ZIP desteklenir.</li>
-              <li>Taranmış PDF/OCR ve şifreli XLSX/XLS bu sürümde desteklenmez.</li>
+              <li>CSV, XLSX, XLS, metin tabanlı PDF, taranmış PDF (OCR) ve ZIP desteklenir.</li>
+              <li>
+                OCR deneyseldir; kayıtlar inceleme durumundadır. Şifreli XLSX/XLS desteklenmez.
+              </li>
               <li>Telefon doğrulaması yalnız Türkiye numara planı için yapılır.</li>
               <li>Saat dilimi profilden geliyorsa kayıt incelemeye ayrılır.</li>
               <li>

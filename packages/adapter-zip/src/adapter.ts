@@ -36,7 +36,12 @@ const CAPABILITIES: AdapterCapabilities = {
 };
 
 const ZIP_SIGNATURE = [0x50, 0x4b, 0x03, 0x04] as const;
-const INNER_ADAPTERS: readonly ParserAdapter[] = [xlsxAdapter, pdfAdapter, csvAdapter];
+const DEFAULT_INNER_ADAPTERS: readonly ParserAdapter[] = [xlsxAdapter, pdfAdapter, csvAdapter];
+
+export interface ZipAdapterOptions {
+  /** Arşiv üyelerine uygulanacak adaptörler; varsayılan CSV, XLSX ve PDF'dir. */
+  innerAdapters?: readonly ParserAdapter[];
+}
 
 function startsWith(bytes: Uint8Array, signature: readonly number[]): boolean {
   return signature.every((value, index) => bytes[index] === value);
@@ -99,9 +104,10 @@ async function detectInnerAdapter(
   context: AdapterParseContext,
   fileName: string,
   bytes: Uint8Array,
+  innerAdapters: readonly ParserAdapter[],
 ): Promise<{ adapter: ParserAdapter; format: FileFormat } | null> {
   const candidates: { adapter: ParserAdapter; score: number; format: FileFormat }[] = [];
-  for (const adapter of INNER_ADAPTERS) {
+  for (const adapter of innerAdapters) {
     try {
       const result = await adapter.probe({ fileName, bytes, limits: context.limits });
       if (result.score > 0) {
@@ -124,6 +130,7 @@ async function* parseArchive(
   bytes: Uint8Array,
   depth: number,
   prefix: string | null,
+  innerAdapters: readonly ParserAdapter[],
 ): AsyncGenerator<AdapterEvent, void, unknown> {
   const reader = new ZipReader(new Uint8ArrayReader(bytes), {
     useWebWorkers: false,
@@ -257,11 +264,17 @@ async function* parseArchive(
           memberBytes,
           depth + 1,
           memberPath,
+          innerAdapters,
         );
         continue;
       }
 
-      const detected = await detectInnerAdapter(context, entry.filename, memberBytes);
+      const detected = await detectInnerAdapter(
+        context,
+        entry.filename,
+        memberBytes,
+        innerAdapters,
+      );
       if (!detected) {
         yield { type: "unit-start", unit: zeroUnit(memberPath) };
         yield {
@@ -409,23 +422,26 @@ async function probe(context: ProbeContext): Promise<ProbeResult> {
   return { score: 0, format: "zip", reasonCodes: ["NO_SIGNATURE"] };
 }
 
-async function* parse(context: AdapterParseContext): AsyncGenerator<AdapterEvent, void, unknown> {
-  if (!context.profile) {
-    throw new ParserError("COLUMN_MAPPING_MISSING", {
-      detail: "ZIP içindeki kayıt tabloları için operatör profili gerekli",
-    });
-  }
-  if (context.signal.aborted) {
-    throw new ParserError("CANCELLED");
-  }
-  yield* parseArchive(context, context.bytes, 0, null);
+export function createZipAdapter(options: ZipAdapterOptions = {}): ParserAdapter {
+  const innerAdapters = options.innerAdapters ?? DEFAULT_INNER_ADAPTERS;
+  return {
+    id: ADAPTER_ID,
+    version: ADAPTER_VERSION,
+    supportedFormats: ["zip"],
+    capabilities: CAPABILITIES,
+    probe,
+    async *parse(context: AdapterParseContext): AsyncGenerator<AdapterEvent, void, unknown> {
+      if (!context.profile) {
+        throw new ParserError("COLUMN_MAPPING_MISSING", {
+          detail: "ZIP içindeki kayıt tabloları için operatör profili gerekli",
+        });
+      }
+      if (context.signal.aborted) {
+        throw new ParserError("CANCELLED");
+      }
+      yield* parseArchive(context, context.bytes, 0, null, innerAdapters);
+    },
+  };
 }
 
-export const zipAdapter: ParserAdapter = {
-  id: ADAPTER_ID,
-  version: ADAPTER_VERSION,
-  supportedFormats: ["zip"],
-  capabilities: CAPABILITIES,
-  probe,
-  parse,
-};
+export const zipAdapter: ParserAdapter = createZipAdapter();

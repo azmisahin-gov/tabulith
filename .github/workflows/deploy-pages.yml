@@ -68,6 +68,8 @@ jobs:
         run: pnpm build
       - name: Paket içerik kontrolü
         run: pnpm verify:pack
+      - name: Harici SDK tüketici testi
+        run: pnpm verify:sdk
       - name: Pages artefact'ını yükle
         uses: actions/upload-pages-artifact@v3
         with:

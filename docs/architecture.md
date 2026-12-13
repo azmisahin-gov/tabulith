@@ -10,6 +10,7 @@ flowchart TB
   Core --> CSV[adapter-csv]
   Core --> XLSX[adapter-xlsx]
   Core --> PDF[adapter-pdf]
+  PDF --> OCR[adapter-ocr]
   Core --> ZIP[adapter-zip]
   ZIP --> CSV
   ZIP --> XLSX
@@ -33,8 +34,9 @@ kütüphanesine bağımlı olamaz.
 - **`packages/record-schema`**: iç model, Türkçe dışa aktarma modeli, uyarı kataloğu,
   doğrulama ve tek dönüşüm noktası.
 - **`packages/adapters/*`**: yalnız kendi girdi biçimini okur. CSV, XLSX/XLS ve PDF
-  adaptörleri ortak `buildTableRecordDraft()` dönüşümünü kullanır. ZIP adaptörü üyeleri
-  ilgili adaptöre devreder ve kaynak konumuna arşiv bilgisini ekler.
+  adaptörleri ortak `buildTableRecordDraft()` dönüşümünü kullanır. PDF adaptörü metin
+  katmanı yetersiz sayfalarda `adapter-ocr` motorunu yedek olarak çağırır. ZIP adaptörü
+  üyeleri ilgili adaptöre devreder ve kaynak konumuna arşiv bilgisini ekler.
 - **`packages/profiles/*`**: sütun eşlemeleri, sözlükler ve profil sürümü.
 - **`packages/export-*`**: kayıtları JSONL/CSV çıktısına dönüştürür; kaynağı değiştirmez.
 
@@ -45,6 +47,10 @@ kütüphanesine bağımlı olamaz.
   standart yazı tipleri aynı origin'den sunulur.
 - `@zip.js/zip.js`: ZIP okuma, ZipCrypto/AES parola doğrulaması ve akış. Web worker'lar
   kapatılır; açma işi parser worker'ı içinde yürür.
+- `tesseract.js` / `tesseract.js-core`: yerel OCR motoru, LSTM WASM çekirdeği ve aynı-origin
+  worker. Dil verisi `tur`/`eng` olarak ayrı indirilir ve SHA-256 ile doğrulanır.
+- OCR varlıkları `apps/web/public/ocr/manifest.json` içindeki boyut ve SHA-256 değerleriyle
+  denetlenir; dil dosyaları ana uygulama precache listesine alınmaz.
 
 ## Olay akışı
 
@@ -56,6 +62,7 @@ for await (const event of run.events()) {
 ```
 
 - `record`: SDK iç modelinde tek kayıt.
+- `environment`: OCR motoru/sürümü ve dil listesi gibi manifest ortam bilgisi.
 - `progress`: aşama ve işlenen kaynak satırı.
 - `warning`: kaynak birimine veya kayda bağlı Türkçe açıklamalı uyarı.
 - `error`: açık hata; `fatal` ise iş tamamlanmış sayılmaz.

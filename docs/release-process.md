@@ -24,9 +24,12 @@ değiştirilmez; düzeltme yeni sürümle yapılır.
 4. Güvenlik taramasında çözülmemiş kritik/yüksek bulgu yok.
 5. Destek matrisi, README, gizlilik ve changelog güncel.
 6. `exports`, `files`, `license` ve `repository` alanları geçerli.
-7. Chromium uçtan uca testi CSV/XLSX/XLS/PDF/ZIP ve şifreli ZIP için başarılı.
-8. Service worker precache listesi PDF worker'ı ve standart yazı tiplerini içeriyor.
-9. Geri alma yöntemi doğrulanmış.
+7. Chromium uçtan uca testi CSV/XLSX/XLS/PDF/ZIP, şifreli ZIP ve OCR için başarılı.
+8. Service worker precache listesi PDF worker'ı ve standart yazı tiplerini içeriyor; OCR
+   dil paketleri precache dışında ve çevrimdışı önbellekte.
+9. Harici SDK tüketici testi yayımlanacak tarball'larla başarılı.
+10. CycloneDX SBOM üretilmiş ve sürüm artefaktına eklenmiş.
+11. Geri alma yöntemi doğrulanmış.
 
 ## GitHub Pages
 
@@ -42,5 +45,11 @@ artifact yayımlanır.
 - `publishConfig.access` public, `provenance` etkin olur.
 - npm Trusted Publisher ayarı depo sahibi tarafından bir kez yapılır.
 
-> Not: Bu depodaki yayın iş akışı iskeleti bu ortamda çalıştırılmamıştır. İlk yayından önce
-> workflow adı, environment adı ve depo eşleşmesi npm tarafında doğrulanmalıdır.
+`publish-packages.yml` etiketle tetiklendiğinde önce `pnpm verify` kalite kapısını çalıştırır,
+ardından yalnız `id-token: write` izniyle OIDC üzerinden yayımlar. `release.yml` aynı
+etiket için Türkçe sürüm notlarını ve `artifacts/sbom.cdx.json` dosyasını GitHub
+Release'e ekler.
+
+> Not: npm Trusted Publisher ayarı ve `npm-publish` environment eşleşmesi depo sahibi
+> tarafından bir kez doğrulanmalıdır. Bu ortamda gerçek npm yayını yapılmamıştır; yayın
+> sonucu platformdan doğrulanmadan başarılı sayılmaz.

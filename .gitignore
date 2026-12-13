@@ -11,3 +11,5 @@ apps/web/dev-dist/
 playwright-report/
 test-results/
 apps/web/public/pdfjs/
+apps/web/public/ocr/
+artifacts/

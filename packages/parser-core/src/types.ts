@@ -6,6 +6,7 @@ import type {
   FileFormat,
   InternalRecord,
   Manifest,
+  ManifestEnvironment,
   Parties,
   Quality,
   RawData,
@@ -121,6 +122,8 @@ export interface UnitDescriptor {
   sheetIndex: number | null;
   /** Mantıksal kaynak satırı sayısı; fiziksel dosya satırı değildir. */
   rawLineCount: number;
+  /** Bu kaynak biriminde OCR kullanıldıysa true. */
+  ocrUsed?: boolean;
 }
 
 export type SkipCategory = "header" | "footer" | "empty" | "skipped" | "rejected_candidate";
@@ -178,7 +181,8 @@ export type AdapterEvent =
   | { type: "skip"; skip: SkipNotice }
   | { type: "warning"; warning: AdapterWarning }
   | { type: "progress"; progress: ProgressInfo }
-  | { type: "source-info"; encrypted: boolean; encryptionMethod: string | null };
+  | { type: "source-info"; encrypted: boolean; encryptionMethod: string | null }
+  | { type: "environment"; environment: Partial<ManifestEnvironment> };
 
 export interface AdapterParseContext {
   fileName: string;

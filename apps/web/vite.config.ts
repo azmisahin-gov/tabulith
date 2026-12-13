@@ -46,12 +46,24 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ["**/*.{js,mjs,css,html,svg,png,ico,webmanifest,pfb,wasm}"],
+        globPatterns: ["**/*.{js,mjs,css,html,svg,png,ico,webmanifest,json,pfb,wasm}"],
+        globIgnores: ["**/ocr/core/**", "**/ocr/lang/**", "**/ocr/worker.min.js"],
         maximumFileSizeToCacheInBytes: 8 * 1024 * 1024,
         navigateFallback: "index.html",
         cleanupOutdatedCaches: true,
         clientsClaim: false,
         skipWaiting: false,
+        runtimeCaching: [
+          {
+            urlPattern: /\/ocr\/(?:.*\/)?[^/]+\.(?:js|wasm|traineddata)$/,
+            handler: "CacheFirst",
+            options: {
+              cacheName: "tabulith-ocr-varliklari-v1",
+              cacheableResponse: { statuses: [0, 200] },
+              expiration: { maxEntries: 12, maxAgeSeconds: 60 * 60 * 24 * 365 },
+            },
+          },
+        ],
       },
     }),
   ],

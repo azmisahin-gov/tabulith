@@ -145,6 +145,26 @@ export const WARNING_CATALOG = {
     message: "OCR ile üretilen kayıt inceleme durumundadır.",
     suggestion: "Kaydı kaynak belgeyle karşılaştırın.",
   },
+  OCR_PAGE_LIMIT: {
+    message: "OCR sayfa sınırı aşıldı; kalan taranmış sayfalar işlenmedi.",
+    suggestion: "Dosyayı daha küçük parçalara ayırın veya metin katmanlı PDF kullanın.",
+  },
+  OCR_EMPTY_RESULT: {
+    message: "OCR çalıştı ancak sayfada okunabilir metin bulunamadı.",
+    suggestion: "Tarama kalitesini ve dil paketini kontrol edin.",
+  },
+  OCR_ENGINE_UNAVAILABLE: {
+    message: "OCR motoru veya dil paketi yüklenemedi.",
+    suggestion: "OCR dil paketlerini indirip yeniden deneyin.",
+  },
+  OCR_RENDER_FAILED: {
+    message: "Taranmış PDF sayfası OCR için görüntüye dönüştürülemedi.",
+    suggestion: "Sayfayı dik ve yüksek çözünürlüklü olarak yeniden dışa aktarın.",
+  },
+  OCR_CHARACTER_CONFUSION: {
+    message: "OCR metninde karışabilecek karakterler var; hiçbir karakter kesinleştirilmedi.",
+    suggestion: "Ham OCR metnini kaynak belgeyle karşılaştırın.",
+  },
   ARCHIVE_UNSAFE_PATH: {
     message: "Arşiv üyesi güvenli olmayan bir yol içeriyor.",
     suggestion: "Arşiv üyesini işlemeyin; arşivi güvenilir bir kaynaktan yeniden oluşturun.",
@@ -246,6 +266,35 @@ export const ERROR_CATALOG = {
   ACCOUNTING_MISMATCH: {
     message: "Kaynak satırı muhasebesi tutmuyor; açıklanamayan satır kaybı var.",
     suggestion: "Adaptör sayımını ve atlanan satır sınıflarını inceleyin.",
+  },
+  OCR_ASSET_MISSING: {
+    message: "OCR motoru veya dil paketi eksik.",
+    suggestion: "OCR dil paketlerini indirip işlemi yeniden başlatın.",
+  },
+  OCR_ENGINE_ERROR: {
+    message: "OCR motoru çalışırken hata oluştu.",
+    suggestion:
+      "Dil paketlerini yeniden indirin; sorun sürerse dosyayı metin katmanlı PDF olarak alın.",
+  },
+  OCR_ASSET_MANIFEST_INVALID: {
+    message: "OCR varlık manifesti geçersiz.",
+    suggestion: "Uygulamayı güncelleyin ve OCR paketlerini yeniden indirin.",
+  },
+  OCR_ASSET_FETCH_FAILED: {
+    message: "OCR varlığı indirilemedi.",
+    suggestion: "İnternet bağlantısını kontrol edip yeniden deneyin.",
+  },
+  OCR_ASSET_FETCH_UNAVAILABLE: {
+    message: "OCR varlığı indirmek için fetch kullanılamıyor.",
+    suggestion: "Desteklenen bir tarayıcı kullanın.",
+  },
+  OCR_ASSET_SIZE_MISMATCH: {
+    message: "İndirilen OCR varlığının boyutu beklenen değerle uyuşmuyor.",
+    suggestion: "Paketi yeniden indirin; dosya bütünlüğünü kontrol edin.",
+  },
+  OCR_ASSET_HASH_MISMATCH: {
+    message: "İndirilen OCR varlığının SHA-256 özeti beklenen değerle uyuşmuyor.",
+    suggestion: "Paketi yeniden indirin; kaynak sunucuyu doğrulayın.",
   },
 } as const satisfies Record<string, CatalogEntry>;
 

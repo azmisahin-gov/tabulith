@@ -1,6 +1,6 @@
 {
   "name": "@tabulith/adapter-zip",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "description": "Tabulith ZIP adaptörü: güvenli üye açma, kota, ZipCrypto ve AES desteği",
   "license": "Apache-2.0",
   "type": "module",
@@ -40,6 +40,22 @@
   },
   "homepage": "https://azmisahin-gov.github.io/tabulith/",
   "publishConfig": {
-    "access": "public"
-  }
+    "access": "public",
+    "provenance": true
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "bugs": {
+    "url": "https://github.com/azmisahin-gov/tabulith/issues"
+  },
+  "keywords": [
+    "tabulith",
+    "telekom",
+    "operator",
+    "cdr",
+    "typescript",
+    "zip",
+    "archive"
+  ]
 }

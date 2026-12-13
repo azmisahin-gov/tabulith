@@ -6,6 +6,7 @@ import {
   validateExportRecord,
   type FileFormat,
   type InternalRecord,
+  type ManifestEnvironment,
   type ManifestError,
   type QualityStatus,
   type SkippedItem,
@@ -33,8 +34,8 @@ import type {
   SkipCategory,
 } from "./types.js";
 
-export const PARSER_VERSION = "0.2.0";
-export const DEFAULT_APP_VERSION = "0.2.0";
+export const PARSER_VERSION = "1.0.0";
+export const DEFAULT_APP_VERSION = "1.0.0";
 
 const KNOWN_EXTENSIONS: Record<string, FileFormat> = {
   csv: "csv",
@@ -334,6 +335,7 @@ function createRun(
         encrypted: false,
         encryptionMethod: null,
       };
+      let environment: Partial<ManifestEnvironment> = {};
 
       let currentUnit: UnitAccounting | null = null;
       let currentUnitStartedAt = now().toISOString();
@@ -380,6 +382,9 @@ function createRun(
         skippedItems,
         setSourceInfo: (info) => {
           sourceInfo = info;
+        },
+        setEnvironment: (info) => {
+          environment = { ...environment, ...info };
         },
       };
 
@@ -459,6 +464,7 @@ function createRun(
         warningCodes: [...warningCodes],
         warningCount,
         accountingIssues,
+        environment,
       });
 
       yield { type: "complete", manifest };
@@ -480,6 +486,7 @@ interface HandleContext {
   addWarning: (code: string, unitName: string | null, location: string | null) => ParserEvent;
   skippedItems: SkippedItem[];
   setSourceInfo: (info: { encrypted: boolean; encryptionMethod: string | null }) => void;
+  setEnvironment: (info: Partial<ManifestEnvironment>) => void;
 }
 
 async function handleAdapterEvent(
@@ -588,6 +595,10 @@ async function handleAdapterEvent(
         encrypted: event.encrypted,
         encryptionMethod: event.encryptionMethod,
       });
+      return [];
+    }
+    case "environment": {
+      context.setEnvironment(event.environment);
       return [];
     }
   }

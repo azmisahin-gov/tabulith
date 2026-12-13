@@ -1,6 +1,6 @@
 {
   "name": "@tabulith/adapter-xlsx",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "description": "Tabulith XLSX ve XLS adaptörü: çalışma sayfaları, formül önbelleği ve hücre biçimi",
   "license": "Apache-2.0",
   "type": "module",
@@ -34,6 +34,23 @@
   },
   "homepage": "https://azmisahin-gov.github.io/tabulith/",
   "publishConfig": {
-    "access": "public"
-  }
+    "access": "public",
+    "provenance": true
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "bugs": {
+    "url": "https://github.com/azmisahin-gov/tabulith/issues"
+  },
+  "keywords": [
+    "tabulith",
+    "telekom",
+    "operator",
+    "cdr",
+    "typescript",
+    "xlsx",
+    "xls",
+    "spreadsheet"
+  ]
 }

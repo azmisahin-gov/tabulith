@@ -37,3 +37,7 @@ Genel Türk telekom profili şunları tanımlar:
 
 Bu profil resmî bir operatör şartnamesi değildir. Yeni operatör profili eklenirken sütun
 eşlemesi ve kod sözlüğü gerçek sentetik örnekle test edilmelidir.
+
+OCR ile üretilen metinlerde tip ve yön alanları yalnız bu profilin sözlüğüyle kesinleşir.
+Sözlükte bulunmayan veya OCR'da karışan kodlar `bilinmiyor` olur; kayıt inceleme durumuna
+ayrılır.

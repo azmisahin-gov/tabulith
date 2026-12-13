@@ -573,3 +573,9 @@ th {
     transition: none !important;
   }
 }
+
+.ocr-language-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}

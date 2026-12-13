@@ -1,10 +1,13 @@
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
+import { createCanvas } from "@napi-rs/canvas";
 import { PDFDocument, StandardFonts, type PDFPage } from "pdf-lib";
 import { describe, expect, it } from "vitest";
 import { bytesInputSource, createParser, type ParserEvent } from "@tabulith/parser-core";
 import { telecomTrProfile } from "@tabulith/profile-telecom-tr";
 import { toExportRecord, type ExportRecord, type Manifest } from "@tabulith/record-schema";
-import { pdfAdapter } from "./adapter.js";
+import { createTesseractOcrEngine } from "@tabulith/adapter-ocr";
+import { createPdfAdapter, pdfAdapter } from "./adapter.js";
 
 const COLUMN_X = [40, 150, 260, 360, 420, 490];
 const HEADER = ["Tarih Saat", "Arayan", "Aranan", "Tur", "Yon", "Sure"];
@@ -219,4 +222,106 @@ describe("PDF metin adaptörü", () => {
     expect(records).toHaveLength(2);
     expect(records[1]?.kaynak.sayfa_no).toBe(2);
   });
+});
+
+async function makeScannedPdf(): Promise<Uint8Array> {
+  const canvas = createCanvas(1500, 380);
+  const context = canvas.getContext("2d");
+  context.fillStyle = "#ffffff";
+  context.fillRect(0, 0, 1500, 380);
+  context.fillStyle = "#000000";
+  context.font = "28px sans-serif";
+  context.fillText("TARIH SAAT", 30, 50);
+  context.fillText("ARAYAN", 400, 50);
+  context.fillText("ARANAN", 680, 50);
+  context.fillText("TUR", 950, 50);
+  context.fillText("YON", 1060, 50);
+  context.fillText("SURE", 1180, 50);
+  context.fillText("01.02.2026 10:00:00", 30, 140);
+  context.fillText("05551112233", 400, 140);
+  context.fillText("05554445566", 680, 140);
+  context.fillText("SES", 950, 140);
+  context.fillText("MO", 1060, 140);
+  context.fillText("00:01:05", 1180, 140);
+  context.fillText("01.02.2026 10:05:00", 30, 230);
+  context.fillText("05554445566", 400, 230);
+  context.fillText("05551112233", 680, 230);
+  context.fillText("SMS", 950, 230);
+  context.fillText("MT", 1060, 230);
+  context.fillText("00:00:30", 1180, 230);
+
+  const png = canvas.toBuffer("image/png");
+  const document = await PDFDocument.create();
+  const image = await document.embedPng(png);
+  const page = document.addPage([1500, 380]);
+  page.drawImage(image, { x: 0, y: 0, width: 1500, height: 380 });
+  return document.save();
+}
+
+describe("PDF OCR yedeği", () => {
+  it("metin katmanı olmayan taranmış sayfayı yerel OCR ile incelemeye alır", async () => {
+    const bytes = await makeScannedPdf();
+    const langPath = fileURLToPath(
+      new URL("../node_modules/@tesseract.js-data/eng/4.0.0_best_int", import.meta.url),
+    );
+    const engine = createTesseractOcrEngine({
+      languages: ["eng"],
+      langPath,
+      cacheMethod: "none",
+    });
+    const adapter = createPdfAdapter({
+      ocr: {
+        engine,
+        languages: ["eng"],
+        minTextCharacters: 20,
+        renderScale: 2,
+        renderPage: async (page, scale) => {
+          const viewport = page.getViewport({ scale });
+          const canvas = createCanvas(Math.ceil(viewport.width), Math.ceil(viewport.height));
+          const context = canvas.getContext("2d");
+          await page.render({
+            canvasContext: context as unknown as CanvasRenderingContext2D,
+            canvas: canvas as unknown as HTMLCanvasElement,
+            viewport,
+          }).promise;
+          return new Uint8Array(canvas.toBuffer("image/png"));
+        },
+      },
+    });
+
+    try {
+      const parser = createParser({ adapters: [adapter] });
+      const run = await parser.createRun({
+        input: bytesInputSource("taranmis.pdf", bytes),
+        profile: telecomTrProfile,
+        now: () => new Date("2026-02-01T00:00:00.000Z"),
+        jobId: "00000000-0000-4000-8000-000000000001",
+      });
+      const records: ExportRecord[] = [];
+      const events: ParserEvent[] = [];
+      let manifest: Manifest | null = null;
+      for await (const event of run.events()) {
+        events.push(event);
+        if (event.type === "record") records.push(toExportRecord(event.record));
+        if (event.type === "complete") manifest = event.manifest;
+      }
+
+      expect(records).toHaveLength(2);
+      expect(records.every((record) => record.kalite.durum === "inceleme")).toBe(true);
+      expect(
+        records.every((record) => record.kalite.uyari_kodlari.includes("OCR_RECORD_REVIEW")),
+      ).toBe(true);
+      expect(records[0]?.taraflar.arayan_e164).toBe("+905551112233");
+      expect(records[0]?.siniflandirma.kayit_turu).toBe("sesli");
+      expect(records[0]?.siniflandirma.yon).toBe("giden");
+      expect(records[0]?.sure.saniye).toBe(65);
+      expect(manifest).not.toBeNull();
+      expect(manifest?.calisma_ortami.ocr_motoru).toBe("tesseract.js");
+      expect(manifest?.calisma_ortami.ocr_dilleri).toContain("eng");
+      expect(manifest?.kaynak_birimleri[0]?.ocr_kullanildi).toBe(true);
+      expect(manifest?.ozet.sayim_mutabakati).not.toBe("farkli");
+    } finally {
+      await engine.terminate();
+    }
+  }, 120_000);
 });

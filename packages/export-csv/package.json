@@ -1,6 +1,6 @@
 {
   "name": "@tabulith/export-csv",
-  "version": "0.1.1",
+  "version": "1.0.0",
   "description": "Tabulith Türkçe sütun başlıklarıyla güvenli CSV dışa aktarma",
   "license": "Apache-2.0",
   "type": "module",
@@ -32,6 +32,22 @@
   },
   "homepage": "https://azmisahin-gov.github.io/tabulith/",
   "publishConfig": {
-    "access": "public"
-  }
+    "access": "public",
+    "provenance": true
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "bugs": {
+    "url": "https://github.com/azmisahin-gov/tabulith/issues"
+  },
+  "keywords": [
+    "tabulith",
+    "telekom",
+    "operator",
+    "cdr",
+    "typescript",
+    "csv",
+    "export"
+  ]
 }

@@ -20,9 +20,15 @@ export class UnitAccounting {
   private emptyLineCount = 0;
   private skippedLineCount = 0;
   private rejectedCandidateCount = 0;
+  private ocrUsed = false;
 
   constructor(descriptor: UnitDescriptor) {
     this.descriptor = descriptor;
+    this.ocrUsed = descriptor.ocrUsed ?? false;
+  }
+
+  markOcrUsed(): void {
+    this.ocrUsed = true;
   }
 
   addRecord(status: QualityStatus): void {
@@ -93,7 +99,7 @@ export class UnitAccounting {
       bos_satir_sayisi: this.emptyLineCount,
       atlanan_satir_sayisi: this.skippedLineCount,
       reddedilen_aday_sayisi: this.rejectedCandidateCount,
-      ocr_kullanildi: false,
+      ocr_kullanildi: this.ocrUsed,
       ilk_ayristirma_zamani_utc: startedAtUtc,
       son_ayristirma_zamani_utc: finishedAtUtc,
     };
