@@ -24,14 +24,16 @@ değiştirilmez; düzeltme yeni sürümle yapılır.
 4. Güvenlik taramasında çözülmemiş kritik/yüksek bulgu yok.
 5. Destek matrisi, README, gizlilik ve changelog güncel.
 6. `exports`, `files`, `license` ve `repository` alanları geçerli.
-7. Chromium uçtan uca testi CSV/XLSX/şifreli XLSX/XLS/PDF/ZIP, şifreli ZIP ve OCR için başarılı.
-8. Service worker precache listesi PDF worker'ı ve standart yazı tiplerini içeriyor; OCR
+7. Chromium uçtan uca testi CSV/XLSX/şifreli XLSX/XLS/PDF/şifreli PDF/ZIP, şifreli ZIP,
+   XLSX/PDF karışık ZIP, OCR ve çevrimdışı akışlar için başarılı.
+8. Kapsam eşiği geçilmiş: core/schema/validation ≥ %90, diğer paketler ≥ %80.
+9. Service worker precache listesi PDF worker'ı ve standart yazı tiplerini içeriyor; OCR
    dil paketleri precache dışında ve çevrimdışı önbellekte.
-9. Harici SDK tüketici testi yayımlanacak tarball'larla başarılı.
-10. SDK iç entegrasyon pilotu tarball'larla başarılı.
-11. CycloneDX SBOM üretilmiş ve sürüm artefaktına eklenmiş.
-12. SDK tarball'ları, `sdk-release.json` ve `SHA256SUMS` sürüm artefaktına eklenmiş.
-13. Geri alma yöntemi doğrulanmış.
+10. Harici SDK tüketici testi yayımlanacak tarball'larla başarılı.
+11. SDK iç entegrasyon pilotu tarball'larla başarılı.
+12. CycloneDX SBOM üretilmiş ve sürüm artefaktına eklenmiş.
+13. SDK tarball'ları, `sdk-release.json` ve `SHA256SUMS` sürüm artefaktına eklenmiş.
+14. Geri alma yöntemi doğrulanmış.
 
 ## GitHub Pages
 
@@ -47,12 +49,12 @@ artifact yayımlanır.
 - `publishConfig.access` public, `provenance` etkin olur.
 - npm Trusted Publisher ayarı depo sahibi tarafından bir kez yapılır.
 
-`publish-packages.yml` etiketle tetiklendiğinde önce `pnpm verify` kalite kapısını çalıştırır,
-ardından yalnız `id-token: write` izniyle OIDC üzerinden yayımlar. Depo sahibi npm Trusted
-Publisher eşleşmesini doğrulayıp `NPM_PUBLISH_ENABLED=true` depo değişkenini tanımlayana
-kadar npm yayın işi atlanır; GitHub Release ve SBOM yine oluşturulur. `release.yml` aynı
-etiket için Türkçe sürüm notlarını ve `artifacts/sbom.cdx.json` dosyasını GitHub
-Release'e ekler.
+`publish-packages.yml` etiketle tetiklendiğinde önce `pnpm verify` kalite kapısını ve
+Chromium E2E testini çalıştırır, ardından yalnız `id-token: write` izniyle OIDC üzerinden
+`changeset publish` ile yeni sürümleri yayımlar. Depo sahibi npm Trusted Publisher
+eşleşmesini doğrulayıp `NPM_PUBLISH_ENABLED=true` depo değişkenini tanımlayana kadar npm
+yayın işi atlanır; GitHub Release ve SBOM yine oluşturulur. `release.yml` aynı etiket için
+Türkçe sürüm notlarını ve `artifacts/sbom.cdx.json` dosyasını GitHub Release'e ekler.
 
 > Not: npm Trusted Publisher ayarı ve `npm-publish` environment eşleşmesi depo sahibi
 > tarafından bir kez doğrulanmalıdır. Bu ortamda gerçek npm yayını yapılmamıştır; yayın

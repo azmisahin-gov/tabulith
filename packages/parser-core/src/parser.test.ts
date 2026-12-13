@@ -82,12 +82,17 @@ function fakeAdapter(
   };
 }
 
-async function collect(adapter: ParserAdapter, fileName = "test.csv"): Promise<ParserEvent[]> {
+async function collect(
+  adapter: ParserAdapter,
+  fileName = "test.csv",
+  mimeType?: string,
+): Promise<ParserEvent[]> {
   const parser = createParser({ adapters: [adapter] });
   const run = await parser.createRun({
     input: bytesInputSource(fileName, new TextEncoder().encode("veri")),
     profile: null,
     now: () => new Date("2026-02-01T00:00:00.000Z"),
+    ...(mimeType !== undefined ? { mimeType } : {}),
   });
   const events: ParserEvent[] = [];
   for await (const event of run.events()) events.push(event);
@@ -178,6 +183,37 @@ describe("createParser hata yolları", () => {
     expect(
       events.some((event) => event.type === "warning" && event.code === "EXTENSION_MISMATCH"),
     ).toBe(true);
+  });
+
+  it("şüpheli dosya adını uyarı olarak bildirir ve ham adı korur", async () => {
+    const fileName = "../kotu\nadi.csv";
+    const events = await collect(
+      fakeAdapter([
+        { type: "unit-start", unit: unit(1) },
+        { type: "record", record: draft() },
+      ]),
+      fileName,
+    );
+    const complete = events.find((event) => event.type === "complete");
+    expect(
+      events.some((event) => event.type === "warning" && event.code === "SUSPICIOUS_FILE_NAME"),
+    ).toBe(true);
+    if (complete?.type !== "complete") throw new Error("complete yok");
+    expect(complete.manifest.kaynak_dosya.dosya_adi).toBe(fileName);
+  });
+
+  it("MIME uyuşmazlığını uyarı olarak bildirir", async () => {
+    const events = await collect(
+      fakeAdapter([
+        { type: "unit-start", unit: unit(1) },
+        { type: "record", record: draft() },
+      ]),
+      "test.csv",
+      "application/pdf",
+    );
+    expect(events.some((event) => event.type === "warning" && event.code === "MIME_MISMATCH")).toBe(
+      true,
+    );
   });
 
   it("adaptör uyarısını manifeste taşır", async () => {
@@ -302,5 +338,168 @@ describe("createParser hata yolları", () => {
     }
     expect(events.some((event) => event.type === "error" && event.code === "CANCELLED")).toBe(true);
     expect(events.some((event) => event.type === "complete")).toBe(false);
+  });
+
+  it("başlangıçta iptal edilmiş işi tamamlanmış saymaz", async () => {
+    const controller = new AbortController();
+    controller.abort();
+    const parser = createParser({ adapters: [fakeAdapter([])] });
+    const run = await parser.createRun({
+      input: bytesInputSource("test.csv", new Uint8Array([1])),
+      profile: null,
+      signal: controller.signal,
+    });
+    const events: ParserEvent[] = [];
+    for await (const event of run.events()) events.push(event);
+    expect(events.some((event) => event.type === "error" && event.code === "CANCELLED")).toBe(true);
+    expect(events.some((event) => event.type === "complete")).toBe(false);
+  });
+
+  it("okuma hatasını FILE_CORRUPT olarak bildirir", async () => {
+    const parser = createParser({ adapters: [fakeAdapter([])] });
+    const run = await parser.createRun({
+      input: {
+        fileName: "test.csv",
+        size: 1,
+        read: async () => {
+          throw new Error("okunamadı");
+        },
+      },
+      profile: null,
+    });
+    const events: ParserEvent[] = [];
+    for await (const event of run.events()) events.push(event);
+    expect(events.some((event) => event.type === "error" && event.code === "FILE_CORRUPT")).toBe(
+      true,
+    );
+  });
+
+  it("okunan bayt boyutu sınırını uygular", async () => {
+    const parser = createParser({ adapters: [fakeAdapter([])] });
+    const run = await parser.createRun({
+      input: {
+        fileName: "test.csv",
+        size: 1,
+        read: async () => new Uint8Array(10),
+      },
+      profile: null,
+      limits: { maxFileBytes: 3 },
+    });
+    const events: ParserEvent[] = [];
+    for await (const event of run.events()) events.push(event);
+    expect(
+      events.some((event) => event.type === "error" && event.code === "RESOURCE_LIMIT_EXCEEDED"),
+    ).toBe(true);
+  });
+
+  it("probe hatasını yutar ve desteklenmeyen biçim bildirir", async () => {
+    const adapter = {
+      ...fakeAdapter([]),
+      async probe() {
+        throw new Error("probe hatası");
+      },
+    };
+    const events = await collect(adapter);
+    expect(
+      events.some((event) => event.type === "error" && event.code === "UNSUPPORTED_FORMAT"),
+    ).toBe(true);
+  });
+
+  it("adaptörün bildirmediği biçimi reddeder", async () => {
+    const adapter = {
+      ...fakeAdapter([], { format: "pdf" as FileFormat }),
+      supportedFormats: ["csv"] as FileFormat[],
+    };
+    const events = await collect(adapter);
+    expect(
+      events.some((event) => event.type === "error" && event.code === "UNSUPPORTED_FORMAT"),
+    ).toBe(true);
+  });
+
+  it("birim muhasebesi uyuşmazlığını fatal olmayan hata olarak bildirir", async () => {
+    const events = await collect(
+      fakeAdapter([
+        { type: "unit-start", unit: unit(2) },
+        { type: "record", record: draft() },
+      ]),
+    );
+    const complete = events.find((event) => event.type === "complete");
+    expect(
+      events.some((event) => event.type === "error" && event.code === "ACCOUNTING_MISMATCH"),
+    ).toBe(true);
+    expect(complete?.type).toBe("complete");
+  });
+
+  it("unit-start olmadan kayıt üretimini hata olarak bildirir", async () => {
+    const events = await collect(fakeAdapter([{ type: "record", record: draft() }]));
+    expect(events.some((event) => event.type === "error" && event.code === "PARSE_ERROR")).toBe(
+      true,
+    );
+  });
+
+  it("unit-start olmadan atlama bildirimini hata olarak bildirir", async () => {
+    const events = await collect(
+      fakeAdapter([
+        {
+          type: "skip",
+          skip: {
+            unitName: "test.csv",
+            location: "satır 1",
+            category: "header",
+            reasonCode: "HEADER",
+          },
+        },
+      ]),
+    );
+    expect(events.some((event) => event.type === "error" && event.code === "PARSE_ERROR")).toBe(
+      true,
+    );
+  });
+
+  it("kaynak ve ortam bilgisini manifeste taşır", async () => {
+    const events = await collect(
+      fakeAdapter([
+        { type: "source-info", encrypted: true, encryptionMethod: "test" },
+        {
+          type: "environment",
+          environment: { ocr_motoru: "test", ocr_dilleri: ["tur"] },
+        },
+        { type: "unit-start", unit: unit(1) },
+        { type: "record", record: draft() },
+      ]),
+    );
+    const complete = events.find((event) => event.type === "complete");
+    if (complete?.type !== "complete") throw new Error("complete yok");
+    expect(complete.manifest.kaynak_dosya.sifreli).toBe(true);
+    expect(complete.manifest.kaynak_dosya.sifreleme_yontemi).toBe("test");
+    expect(complete.manifest.calisma_ortami.ocr_motoru).toBe("test");
+  });
+
+  it("AbortError hatasını CANCELLED olarak bildirir", async () => {
+    const adapter = {
+      ...fakeAdapter([]),
+      async *parse() {
+        const error = new Error("iptal");
+        error.name = "AbortError";
+        throw error;
+      },
+    };
+    const events = await collect(adapter);
+    expect(events.some((event) => event.type === "error" && event.code === "CANCELLED")).toBe(true);
+    expect(events.some((event) => event.type === "complete")).toBe(false);
+  });
+
+  it("fatal olmayan ParserError sonrasında manifest üretir", async () => {
+    const adapter = {
+      ...fakeAdapter([]),
+      async *parse() {
+        throw new ParserError("FILE_CORRUPT", { fatal: false });
+      },
+    };
+    const events = await collect(adapter);
+    expect(events.some((event) => event.type === "error" && event.code === "FILE_CORRUPT")).toBe(
+      true,
+    );
+    expect(events.some((event) => event.type === "complete")).toBe(true);
   });
 });

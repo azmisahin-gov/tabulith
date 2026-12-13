@@ -5,6 +5,7 @@ import {
   findHeaderRow,
   isBlankCells,
   isFooterCells,
+  isOoxmlZipContainer,
   type AdapterCapabilities,
   type AdapterEvent,
   type AdapterParseContext,
@@ -38,6 +39,14 @@ function startsWith(bytes: Uint8Array, signature: readonly number[]): boolean {
 function containsAscii(bytes: Uint8Array, needle: string): boolean {
   const text = new TextDecoder("latin1").decode(bytes);
   return text.includes(needle);
+}
+
+function containsUtf16Le(bytes: Uint8Array, needle: string): boolean {
+  return new TextDecoder("utf-16le").decode(bytes).includes(needle);
+}
+
+function containsOleStreamName(bytes: Uint8Array, name: string): boolean {
+  return containsAscii(bytes, name) || containsUtf16Le(bytes, name);
 }
 
 function extensionOf(fileName: string): string | null {
@@ -177,11 +186,7 @@ async function probe(context: ProbeContext): Promise<ProbeResult> {
   const extension = extensionOf(fileName);
 
   if (startsWith(bytes, ZIP_SIGNATURE)) {
-    const looksLikeOoxml =
-      containsAscii(bytes, "[Content_Types].xml") ||
-      containsAscii(bytes, "xl/workbook.xml") ||
-      containsAscii(bytes, "xl/worksheets/");
-    if (!looksLikeOoxml) {
+    if (!isOoxmlZipContainer(bytes)) {
       return { score: 0, format: "xlsx", reasonCodes: ["ZIP_WITHOUT_OOXML"] };
     }
     const reasonCodes = ["ZIP_OOXML"];
@@ -206,14 +211,17 @@ async function probe(context: ProbeContext): Promise<ProbeResult> {
     } catch {
       // Bozuk OLE kapsayıcısı probe aşamasında hata olarak döndürülmez.
     }
-    if (containsAscii(bytes, "EncryptedPackage") || containsAscii(bytes, "EncryptionInfo")) {
+    if (
+      containsOleStreamName(bytes, "EncryptedPackage") ||
+      containsOleStreamName(bytes, "EncryptionInfo")
+    ) {
       return {
         score: 92,
         format: "xlsx",
         reasonCodes: ["OLE_ENCRYPTED_OOXML"],
       };
     }
-    if (containsAscii(bytes, "Workbook") || containsAscii(bytes, "Book")) {
+    if (containsOleStreamName(bytes, "Workbook") || containsOleStreamName(bytes, "Book")) {
       const reasonCodes = ["OLE_BIFF"];
       let score = 92;
       if (extension === "xls") {

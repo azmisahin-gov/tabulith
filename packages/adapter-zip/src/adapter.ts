@@ -13,6 +13,7 @@ import { pdfAdapter } from "@tabulith/adapter-pdf";
 import { xlsxAdapter } from "@tabulith/adapter-xlsx";
 import {
   ParserError,
+  isOoxmlZipContainer,
   sha256Hex,
   type AdapterCapabilities,
   type AdapterEvent,
@@ -50,18 +51,6 @@ function startsWith(bytes: Uint8Array, signature: readonly number[]): boolean {
 function extensionOf(fileName: string): string | null {
   const index = fileName.lastIndexOf(".");
   return index < 0 ? null : fileName.slice(index + 1).toLowerCase();
-}
-
-function containsAscii(bytes: Uint8Array, needle: string): boolean {
-  return new TextDecoder("latin1").decode(bytes).includes(needle);
-}
-
-function looksLikeOoxml(bytes: Uint8Array): boolean {
-  return (
-    containsAscii(bytes, "[Content_Types].xml") ||
-    containsAscii(bytes, "xl/workbook.xml") ||
-    containsAscii(bytes, "xl/worksheets/")
-  );
 }
 
 function isUnsafeMemberPath(name: string): boolean {
@@ -240,7 +229,7 @@ async function* parseArchive(
 
       const memberSha256 = await sha256Hex(memberBytes);
 
-      if (startsWith(memberBytes, ZIP_SIGNATURE) && !looksLikeOoxml(memberBytes)) {
+      if (startsWith(memberBytes, ZIP_SIGNATURE) && !isOoxmlZipContainer(memberBytes)) {
         if (depth + 1 > context.limits.maxArchiveDepth) {
           yield { type: "unit-start", unit: zeroUnit(memberPath) };
           yield {
@@ -405,7 +394,7 @@ async function* parseArchive(
 async function probe(context: ProbeContext): Promise<ProbeResult> {
   const { bytes, fileName } = context;
   if (startsWith(bytes, ZIP_SIGNATURE)) {
-    if (looksLikeOoxml(bytes)) {
+    if (isOoxmlZipContainer(bytes)) {
       return { score: 0, format: "zip", reasonCodes: ["ZIP_OOXML"] };
     }
     const reasonCodes = ["ZIP_SIGNATURE"];

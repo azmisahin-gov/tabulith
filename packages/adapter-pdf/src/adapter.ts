@@ -110,10 +110,6 @@ function extensionOf(fileName: string): string | null {
   return index < 0 ? null : fileName.slice(index + 1).toLowerCase();
 }
 
-function containsAscii(bytes: Uint8Array, needle: string): boolean {
-  return new TextDecoder("latin1").decode(bytes).includes(needle);
-}
-
 function isPasswordException(error: unknown): error is { name: string; code: number } {
   return (
     typeof error === "object" &&
@@ -548,12 +544,21 @@ async function* parseDocument(
     });
   }
 
-  const encrypted = context.password !== undefined || containsAscii(context.bytes, "/Encrypt");
-  if (encrypted) {
+  let encryptionMethod: string | null = null;
+  try {
+    const metadata = await pdf.getMetadata();
+    const info = metadata.info as { EncryptFilterName?: unknown };
+    if (typeof info.EncryptFilterName === "string" && info.EncryptFilterName.trim() !== "") {
+      encryptionMethod = `PDF standard security handler (${info.EncryptFilterName})`;
+    }
+  } catch {
+    // Metaveri okunamazsa şifreleme durumu hakkında kesin iddia üretilmez.
+  }
+  if (encryptionMethod !== null) {
     yield {
       type: "source-info",
       encrypted: true,
-      encryptionMethod: "PDF standard security handler (pdfjs-dist)",
+      encryptionMethod,
     };
   }
 
@@ -593,6 +598,7 @@ async function* parseDocument(
           warning: { unitName, location: null, code: "OCR_PAGE_LIMIT" },
         };
       } else {
+        ocrPagesUsed += 1;
         const scale = ocr.renderScale ?? 2;
         const baseViewport = page.getViewport({ scale: 1 });
         const pixels = baseViewport.width * baseViewport.height * scale * scale;
@@ -626,7 +632,6 @@ async function* parseDocument(
               } else {
                 lines = ocrLines;
                 ocrUsed = true;
-                ocrPagesUsed += 1;
                 if (!ocrEnvironmentSent) {
                   ocrEnvironmentSent = true;
                   yield {

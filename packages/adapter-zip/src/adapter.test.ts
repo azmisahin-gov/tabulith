@@ -28,6 +28,18 @@ function csvFixture(): Uint8Array {
   );
 }
 
+function xlsxFixture(): Uint8Array {
+  return new Uint8Array(
+    readFileSync(new URL("../../../fixtures/golden/xlsx/temel.xlsx", import.meta.url)),
+  );
+}
+
+function pdfFixture(): Uint8Array {
+  return new Uint8Array(
+    readFileSync(new URL("../../../fixtures/golden/pdf/temel.pdf", import.meta.url)),
+  );
+}
+
 async function makeZip(members: readonly Member[]): Promise<Uint8Array> {
   const writer = new ZipWriter(new Uint8ArrayWriter(), { useWebWorkers: false });
   for (const member of members) {
@@ -178,6 +190,69 @@ describe("ZIP adaptörü", () => {
     expect(
       events.some(
         (event) => event.type === "warning" && event.code === "ARCHIVE_NESTED_UNSUPPORTED",
+      ),
+    ).toBe(true);
+  });
+
+  it("sıkıştırılmamış XLSX üyesini ZIP olarak işler", async () => {
+    const archive = await makeZip([
+      { name: "temel.xlsx", bytes: xlsxFixture(), options: { level: 0 } },
+    ]);
+    const { records, manifest } = await runZip(archive);
+    expect(records).toHaveLength(2);
+    expect(records[0]?.kaynak.arsiv_uyesi_bicimi).toBe("xlsx");
+    expect(records[0]?.kaynak.arsiv_uyesi_adi).toBe("temel.xlsx");
+    expect(manifest?.kaynak_dosya.dosya_bicimi).toBe("zip");
+  });
+
+  it("sıkıştırılmamış PDF üyesini ZIP olarak işler", async () => {
+    const archive = await makeZip([
+      { name: "temel.pdf", bytes: pdfFixture(), options: { level: 0 } },
+    ]);
+    const { records } = await runZip(archive);
+    expect(records).toHaveLength(2);
+    expect(records[0]?.kaynak.arsiv_uyesi_bicimi).toBe("pdf");
+  });
+
+  it("üye boyutu sınırını uygular", async () => {
+    const archive = await makeZip([{ name: "temel.csv", bytes: csvFixture() }]);
+    const { records, events } = await runZip(archive, { limits: { maxArchiveMemberBytes: 1 } });
+    expect(records).toHaveLength(0);
+    expect(
+      events.some((event) => event.type === "warning" && event.code === "ARCHIVE_MEMBER_SKIPPED"),
+    ).toBe(true);
+  });
+
+  it("arşiv toplam boyut sınırını uygular", async () => {
+    const archive = await makeZip([
+      { name: "a.csv", bytes: csvFixture() },
+      { name: "b.csv", bytes: csvFixture() },
+    ]);
+    const { events } = await runZip(archive, { limits: { maxArchiveTotalBytes: 1 } });
+    expect(
+      events.some((event) => event.type === "error" && event.code === "RESOURCE_LIMIT_EXCEEDED"),
+    ).toBe(true);
+  });
+
+  it("sıkıştırma oranı sınırını uygular", async () => {
+    const repetitive = new TextEncoder().encode(`${"a".repeat(2000)}\n`.repeat(10));
+    const archive = await makeZip([{ name: "a.csv", bytes: repetitive, options: { level: 9 } }]);
+    const { records, events } = await runZip(archive, { limits: { maxCompressionRatio: 1 } });
+    expect(records).toHaveLength(0);
+    expect(
+      events.some((event) => event.type === "warning" && event.code === "ARCHIVE_MEMBER_SKIPPED"),
+    ).toBe(true);
+  });
+
+  it("ayrıştırılamayan üyeyi sessizce atlamaz", async () => {
+    const archive = await makeZip([
+      { name: "bozuk.csv", bytes: new TextEncoder().encode("bozuk") },
+    ]);
+    const { records, events } = await runZip(archive);
+    expect(records).toHaveLength(0);
+    expect(
+      events.some(
+        (event) => event.type === "warning" && event.code === "ARCHIVE_MEMBER_PARSE_ERROR",
       ),
     ).toBe(true);
   });

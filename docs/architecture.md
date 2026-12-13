@@ -96,3 +96,5 @@ ZIP üyeleri için kayıt `kaynak` alanı şu ek bilgileri taşır:
 
 Her üye ayrı `arsiv_uyesi` kaynak birimi olarak muhasebeleştirilir. Desteklenmeyen,
 güvenli olmayan veya kota aşan üye sessizce atlanmaz; uyarı ve sıfır satırlı birim üretilir.
+Üye türü ZIP merkezi dizinindeki girdi adları ve adaptör imzalarıyla belirlenir; üye
+içeriğinde geçen metinler tek başına tür kanıtı sayılmaz.

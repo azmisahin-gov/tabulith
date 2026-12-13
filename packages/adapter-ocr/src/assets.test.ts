@@ -15,7 +15,7 @@ async function sampleAsset(): Promise<OcrAsset> {
     id: "lang-tur",
     kind: "language",
     language: "tur",
-    url: "https://example.invalid/ocr/lang/tur.traineddata.gz",
+    url: "lang/tur.traineddata",
     sha256: await sha256Hex(SAMPLE),
     bytes: SAMPLE.byteLength,
     license: "Apache-2.0",
@@ -73,6 +73,25 @@ describe("OCR varlık manifesti", () => {
         assets: [asset, asset],
       }),
     ).toThrow(OcrAssetError);
+  });
+
+  it("aynı origin dışındaki varlık URL'sini reddeder", async () => {
+    const asset = await sampleAsset();
+    for (const url of [
+      "https://example.invalid/ocr/lang/tur.traineddata",
+      "//example.invalid/ocr/lang/tur.traineddata",
+      "/ocr/lang/tur.traineddata",
+      "../lang/tur.traineddata",
+    ]) {
+      expect(() =>
+        parseOcrAssetManifest({
+          schemaVersion: "1.0.0",
+          engine: "tesseract.js",
+          engineVersion: "7.0.0",
+          assets: [{ ...asset, url }],
+        }),
+      ).toThrow(OcrAssetError);
+    }
   });
 });
 

@@ -40,15 +40,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Depoyu al
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - name: Pages'i yapılandır
-        uses: actions/configure-pages@v5
+        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5.0.0
       - name: pnpm kur
-        uses: pnpm/action-setup@v4
+        uses: pnpm/action-setup@fc06bc1257f339d1d5d8b3a19a8cae5388b55320 # v4.4.0
         with:
           version: 10.18.3
       - name: Node.js kur
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
           cache: pnpm
@@ -58,14 +58,35 @@ jobs:
         run: pnpm format:check && pnpm lint
       - name: Tip denetimi
         run: pnpm typecheck
-      - name: Testleri çalıştır
-        run: pnpm test
+      - name: Testler ve kapsam eşiği
+        run: pnpm coverage
       - name: Paket sınırı ve fixture kontrolü
         run: pnpm verify:boundaries && pnpm verify:fixtures
       - name: Üretim derlemesi
         env:
           VITE_BASE: /${{ github.event.repository.name }}/
         run: pnpm build
+      - name: Chromium yolunu belirle
+        run: |
+          CHROME_PATH="$(command -v google-chrome || command -v chromium || command -v chromium-browser)"
+          if [ -z "$CHROME_PATH" ]; then
+            echo "::error::Chromium veya Chrome bulunamadı."
+            exit 1
+          fi
+          echo "CHROMIUM_PATH=$CHROME_PATH" >> "$GITHUB_ENV"
+      - name: Chromium E2E duman testi
+        env:
+          E2E_BASE_URL: http://127.0.0.1:12000/${{ github.event.repository.name }}/
+        run: |
+          pnpm --filter @tabulith/web preview --port 12000 --host 127.0.0.1 > /tmp/tabulith-preview.log 2>&1 &
+          PREVIEW_PID=$!
+          trap 'kill "$PREVIEW_PID" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS "http://127.0.0.1:12000/${{ github.event.repository.name }}/" > /dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS "http://127.0.0.1:12000/${{ github.event.repository.name }}/" > /dev/null
+          pnpm e2e:smoke
       - name: Paket içerik kontrolü
         run: pnpm verify:pack
       - name: Harici SDK tüketici testi
@@ -73,7 +94,7 @@ jobs:
       - name: SDK iç entegrasyon pilotu
         run: pnpm verify:sdk-pilot
       - name: Pages artefact'ını yükle
-        uses: actions/upload-pages-artifact@v3
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3.0.1
         with:
           path: apps/web/dist
 
@@ -88,4 +109,4 @@ jobs:
     steps:
       - name: Sayfaları yayınla
         id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4.0.5

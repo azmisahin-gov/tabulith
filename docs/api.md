@@ -75,7 +75,8 @@ for await (const event of run.events()) {
 - `complete`: Türkçe manifest ve özet.
 
 `createRun` seçenekleri: `input`, `profile`, `limits`, `signal`, `adapters`, `password`,
-`appVersion`, `jobId`, `now`.
+`mimeType`, `appVersion`, `jobId`, `now`. `mimeType` yalnız `MIME_MISMATCH` uyarısı için
+ipucu olarak kullanılır; güvenlik doğrulamasının tek dayanağı değildir.
 
 ### İptal ve limitler
 
@@ -174,8 +175,10 @@ dilleri taşır; `kaynak_birimleri[].ocr_kullanildi` ilgili sayfayı işaretler.
 ### OCR varlık manifesti
 
 Aynı origin'de yayımlanan `ocr/manifest.json` her varlık için `id`, `kind`, `language`,
-`url`, `sha256`, `bytes`, `license` ve `source` alanlarını taşır. Uygulamalar varlıkları
-indirdikten sonra boyut ve SHA-256 doğrulaması yapmalıdır:
+`url`, `sha256`, `bytes`, `license` ve `source` alanlarını taşır. `url` yalnız göreli ve
+aynı origin altındaki bir yol olabilir; mutlak, şema içeren veya `..` içeren URL'ler
+reddedilir. Uygulamalar varlıkları indirdikten sonra boyut ve SHA-256 doğrulaması
+yapmalıdır:
 
 ```ts
 import { fetchVerifiedOcrAsset, parseOcrAssetManifest } from "@tabulith/adapter-ocr";
@@ -200,6 +203,18 @@ Apache-2.0 koşullarıyla gelir. Her varlığın lisansı ve kaynağı manifestt
 - Şema sürümü (`sema_surumu`), manifest sürümü, parser sürümü ve uygulama sürümü ayrıdır.
 - Yayımlanmış sürümün içeriği değiştirilmez; düzeltme yeni sürümle yapılır.
 - npm yayını OIDC Trusted Publishing ve provenance ile yapılır.
+
+## Dosya güvenliği yardımcıları
+
+`@tabulith/parser-core` aşağıdaki yardımcıları dışa aktarır:
+
+- `isOoxmlZipContainer(bytes)`: ZIP merkezi dizinindeki girdi adlarına göre OOXML çalışma
+  kitabı tanılaması yapar; üye içeriğinde metin aramaz.
+- `inspectFileName(fileName)`: kontrol karakteri, yol ayırıcı ve aşırı uzunluk sinyali
+  üretir.
+- `sanitizeDownloadBaseName(fileName)`: yalnız indirme dosyası adı için güvenli taban ad
+  üretir; manifestteki ham dosya adını değiştirmez.
+- `mimeMatchesFormat(mimeType, format)`: MIME ipucunu algılanan biçimle karşılaştırır.
 
 ## Güvenlik
 

@@ -15,6 +15,7 @@ import {
 } from "@tabulith/record-schema";
 import { UnitAccounting } from "./accounting.js";
 import { ParserError, isAbortError } from "./errors.js";
+import { inspectFileName, mimeMatchesFormat } from "./file-safety.js";
 import { buildRecordId, sha256Hex } from "./hashing.js";
 import { resolveLimits } from "./limits.js";
 import { buildManifest } from "./manifest.js";
@@ -201,6 +202,10 @@ function createRun(
         errors.push(toManifestError(event));
       };
 
+      if (inspectFileName(input.fileName).suspicious) {
+        yield addWarning("SUSPICIOUS_FILE_NAME", null, null);
+      }
+
       if (signal.aborted) {
         const event = createErrorEvent("CANCELLED");
         addError(event);
@@ -318,6 +323,9 @@ function createRun(
       const extension = extensionOf(input.fileName);
       if (extension && KNOWN_EXTENSIONS[extension] && KNOWN_EXTENSIONS[extension] !== fileFormat) {
         yield addWarning("EXTENSION_MISMATCH", null, null);
+      }
+      if (!mimeMatchesFormat(options.mimeType, fileFormat)) {
+        yield addWarning("MIME_MISMATCH", null, null);
       }
 
       const context: AdapterParseContext = {

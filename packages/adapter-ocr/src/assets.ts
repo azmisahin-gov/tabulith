@@ -55,11 +55,24 @@ function parseAsset(value: unknown, index: number): OcrAsset {
       `assets[${index}].sha256 64 haneli küçük harf SHA-256 olmalı`,
     );
   }
+  const url = requiredString(value["url"], `assets[${index}].url`);
+  if (
+    url.startsWith("/") ||
+    url.startsWith("\\") ||
+    url.startsWith("//") ||
+    /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(url) ||
+    url.split(/[\\/]/).some((segment) => segment === "..")
+  ) {
+    throw new OcrAssetError(
+      "OCR_ASSET_MANIFEST_INVALID",
+      `assets[${index}].url yalnız aynı origin altındaki göreli bir yol olmalı`,
+    );
+  }
   return {
     id: requiredString(value["id"], `assets[${index}].id`),
     kind,
     language,
-    url: requiredString(value["url"], `assets[${index}].url`),
+    url,
     sha256,
     bytes: requiredNumber(value["bytes"], `assets[${index}].bytes`),
     license: requiredString(value["license"], `assets[${index}].license`),

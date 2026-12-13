@@ -151,6 +151,19 @@ describe("XLSX altın davranışı", () => {
     expect(records[0]?.kaynak.satir_no).toBe(2);
   });
 
+  it("boş satırı ve altbilgiyi muhasebeleştirir", async () => {
+    const sheet = utils.aoa_to_sheet([
+      HEADER,
+      ["01.02.2026 10:00:00", "05551112233", "05554445566", "SES", "MO", "00:00:10"],
+      [],
+      ["", "", "", "", "", "", "Toplam"],
+    ]);
+    const { records, manifest } = await runXlsx(toBytes(workbookWithSheet(sheet), "xlsx"));
+    expect(records).toHaveLength(1);
+    expect(manifest.kaynak_birimleri[0]?.bos_satir_sayisi).toBe(1);
+    expect(manifest.kaynak_birimleri[0]?.altbilgi_ve_aciklama_satiri_sayisi).toBe(1);
+  });
+
   it("tablo olmayan sayfayı sessizce kaybetmez", async () => {
     const notes = utils.aoa_to_sheet([["Bu sayfa yalnız açıklama içerir."]]);
     const workbook = utils.book_new();
@@ -240,5 +253,60 @@ describe("Şifreli OOXML/XLSX", () => {
 
   it("adaptör parola yeteneğini bildirir", () => {
     expect(xlsxAdapter.capabilities.password).toBe(true);
+  });
+
+  it("gerçek XLSX ve BIFF8 dosyalarını probe aşamasında tanır", async () => {
+    const xlsx = await xlsxAdapter.probe({
+      fileName: "temel.xlsx",
+      bytes: fixtureBytes("temel.xlsx"),
+      limits: DEFAULT_LIMITS,
+    });
+    expect(xlsx.score).toBeGreaterThan(0);
+    expect(xlsx.reasonCodes).toContain("ZIP_OOXML");
+
+    const xls = await xlsxAdapter.probe({
+      fileName: "temel.xls",
+      bytes: new Uint8Array(
+        readFileSync(new URL("../../../fixtures/golden/xls/temel.xls", import.meta.url)),
+      ),
+      limits: DEFAULT_LIMITS,
+    });
+    expect(xls.format).toBe("xls");
+    expect(xls.reasonCodes).toContain("OLE_BIFF");
+  });
+
+  it("XLSX üyesi içeren ZIP'i çalışma kitabı sanmaz", async () => {
+    const archive = new Uint8Array(
+      readFileSync(new URL("../../../fixtures/golden/zip/karma.zip", import.meta.url)),
+    );
+    const result = await xlsxAdapter.probe({
+      fileName: "karma.zip",
+      bytes: archive,
+      limits: DEFAULT_LIMITS,
+    });
+    expect(result.score).toBe(0);
+    expect(result.reasonCodes).toContain("ZIP_WITHOUT_OOXML");
+  });
+
+  it("imzasız dosyada yalnız uzantı sinyali üretir", async () => {
+    const bytes = new TextEncoder().encode("Tarih Saat;Arayan\n01.02.2026;0555");
+    const result = await xlsxAdapter.probe({
+      fileName: "sahte.xlsx",
+      bytes,
+      limits: DEFAULT_LIMITS,
+    });
+    expect(result.score).toBe(5);
+    expect(result.reasonCodes).toContain("EXTENSION_ONLY");
+  });
+
+  it("tanınmayan OLE kapsayıcısında yalnız uzantı sinyali üretir", async () => {
+    const bytes = new Uint8Array([0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1, 0, 0]);
+    const result = await xlsxAdapter.probe({
+      fileName: "bilinmeyen.xls",
+      bytes,
+      limits: DEFAULT_LIMITS,
+    });
+    expect(result.score).toBe(5);
+    expect(result.reasonCodes).toContain("EXTENSION_ONLY");
   });
 });

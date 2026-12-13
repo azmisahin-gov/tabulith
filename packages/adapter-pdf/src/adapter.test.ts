@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { bytesInputSource, createParser, type ParserEvent } from "@tabulith/parser-core";
 import { telecomTrProfile } from "@tabulith/profile-telecom-tr";
 import { toExportRecord, type ExportRecord, type Manifest } from "@tabulith/record-schema";
-import { createTesseractOcrEngine } from "@tabulith/adapter-ocr";
+import { createTesseractOcrEngine, type OcrEngine } from "@tabulith/adapter-ocr";
 import { createPdfAdapter, pdfAdapter } from "./adapter.js";
 
 const COLUMN_X = [40, 150, 260, 360, 420, 490];
@@ -178,6 +178,16 @@ describe("PDF metin adaptörü", () => {
     expect(manifest.kaynak_dosya.sifreleme_yontemi).toContain("PDF");
   });
 
+  it("şifresiz PDF'e verilen parolayı şifreli olarak işaretlemez", async () => {
+    const bytes = new Uint8Array(
+      readFileSync(new URL("../../../fixtures/golden/pdf/temel.pdf", import.meta.url)),
+    );
+    const { records, manifest } = await runPdf(bytes, "temel.pdf", "gereksiz-parola");
+    expect(records).toHaveLength(2);
+    expect(manifest.kaynak_dosya.sifreli).toBe(false);
+    expect(manifest.kaynak_dosya.sifreleme_yontemi).toBeNull();
+  });
+
   it("yanlış parolayı parola kırma denemeden reddeder", async () => {
     const bytes = new Uint8Array(
       readFileSync(new URL("../../../fixtures/golden/pdf/sifreli.pdf", import.meta.url)),
@@ -324,4 +334,50 @@ describe("PDF OCR yedeği", () => {
       await engine.terminate();
     }
   }, 120_000);
+
+  it("OCR deneme sayısını maxOcrPages ile sınırlar", async () => {
+    const document = await PDFDocument.create();
+    document.addPage([600, 800]);
+    document.addPage([600, 800]);
+    document.addPage([600, 800]);
+    const bytes = await document.save();
+
+    let calls = 0;
+    const engine: OcrEngine = {
+      id: "fake-ocr",
+      version: "1.0.0",
+      languages: ["eng"],
+      async recognize() {
+        calls += 1;
+        return {
+          text: "",
+          confidence: 0,
+          lines: [],
+          language: "eng",
+          engineId: "fake-ocr",
+          engineVersion: "1.0.0",
+        };
+      },
+      async terminate() {},
+    };
+    const adapter = createPdfAdapter({
+      ocr: {
+        engine,
+        renderPage: async () => new Uint8Array([1]),
+      },
+    });
+    const parser = createParser({ adapters: [adapter] });
+    const run = await parser.createRun({
+      input: bytesInputSource("bos.pdf", bytes),
+      profile: telecomTrProfile,
+      limits: { maxOcrPages: 2 },
+    });
+    const events: ParserEvent[] = [];
+    for await (const event of run.events()) events.push(event);
+
+    expect(calls).toBe(2);
+    expect(
+      events.filter((event) => event.type === "warning" && event.code === "OCR_PAGE_LIMIT"),
+    ).toHaveLength(1);
+  });
 });

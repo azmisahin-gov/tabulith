@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { SCHEMA_VERSION, describeWarning } from "@tabulith/record-schema";
 import { toCsv } from "@tabulith/export-csv";
 import { toJsonl } from "@tabulith/export-jsonl";
+import { sanitizeDownloadBaseName } from "@tabulith/parser-core";
 import { telecomTrProfile } from "@tabulith/profile-telecom-tr";
 import { FileDropZone } from "../components/FileDropZone";
 import { SupportMatrix } from "../components/SupportMatrix";
@@ -54,6 +55,13 @@ export function App() {
     if (ocrEnabled) void ocrAssets.refreshStatus(ocrLanguages);
   }, [ocrEnabled, ocrAssets.manifest, ocrLanguages.join(",")]);
 
+  useEffect(() => {
+    if (job.status === "completed" || job.status === "failed" || job.status === "cancelled") {
+      setPassword("");
+      setShowPassword(false);
+    }
+  }, [job.status]);
+
   const extension = file ? (file.name.toLowerCase().split(".").pop() ?? "") : "";
   const isSupported = ["csv", "xlsx", "xls", "pdf", "zip"].includes(extension);
   const needsPassword = extension === "pdf" || extension === "zip" || extension === "xlsx";
@@ -66,7 +74,7 @@ export function App() {
     profileId !== "" &&
     job.status !== "running" &&
     (!needsOcr || ocrReady);
-  const baseName = file ? file.name.replace(/\.[^.]+$/, "") : "tabulith";
+  const baseName = file ? sanitizeDownloadBaseName(file.name) : "tabulith";
 
   const jsonl = useMemo(() => toJsonl(job.records), [job.records]);
   const csv = useMemo(() => toCsv(job.records, { includeBom }), [job.records, includeBom]);
@@ -523,7 +531,8 @@ export function App() {
             <ul className="plain-list">
               <li>CSV, XLSX, XLS, metin tabanlı PDF, taranmış PDF (OCR) ve ZIP desteklenir.</li>
               <li>
-                OCR deneyseldir; kayıtlar inceleme durumundadır. Şifreli XLSX/XLS desteklenmez.
+                OCR deneyseldir; kayıtlar inceleme durumundadır. Şifreli XLS desteklenmez; şifreli
+                XLSX (Agile/Standard) desteklenir.
               </li>
               <li>Telefon doğrulaması yalnız Türkiye numara planı için yapılır.</li>
               <li>Saat dilimi profilden geliyorsa kayıt incelemeye ayrılır.</li>

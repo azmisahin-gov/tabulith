@@ -51,6 +51,9 @@ olarak işaretlenir. Uygulama içi destek matrisi bu dosyayla aynı olmalıdır.
 ## PDF metin kapsamı
 
 - PDF.js metin katmanından kelime ve koordinat çıkarımı.
+- `kaynak_dosya.sifreli` bilgisi PDF.js metaverisindeki gerçek `EncryptFilterName`
+  değerinden üretilir; kullanıcının parola girmesi veya ham dosyada `/Encrypt` metni
+  bulunması tek başına şifreli kabul edilmez.
 - Font yüksekliği ve dikey yakınlığa göre satır gruplama.
 - Profil sözcükleriyle başlık doğrulama; başlık yoksa `NOT_A_TABLE`.
 - Sayfa bazlı kaynak birimi ve `sinir_kutusu_pt`.
@@ -72,11 +75,15 @@ olarak işaretlenir. Uygulama içi destek matrisi bu dosyayla aynı olmalıdır.
 
 ## ZIP kapsamı
 
-- CSV, XLSX, XLS ve PDF üyeleri ilgili adaptöre devredilir.
+- CSV, XLSX, XLS ve PDF üyeleri ilgili adaptöre devredilir. Üye türü, ZIP merkezi
+  dizinindeki girdi adları ve adaptör imzalarıyla belirlenir; üye içeriğinde geçen metinler
+  tek başına tür kanıtı sayılmaz.
 - Üye yolu kaçışı (`..`, mutlak yol, sürücü harfi, ters bölü) reddedilir.
 - Üye sayısı, üye boyutu, toplam boyut, sıkıştırma oranı ve iç içe derinlik sınırlanır.
 - ZipCrypto ve AES parola doğrulaması yapılır; yanlış parola kırılmaz.
 - Desteklenmeyen üye `ARCHIVE_MEMBER_UNSUPPORTED` ile raporlanır; iş kısmi başarı olur.
+- Sıkıştırılmamış (store) ve sıkıştırılmış (deflate) XLSX/PDF üyeleri birim testleriyle;
+  CSV, XLSX ve PDF üyeleri birlikte Chromium uçtan uca testiyle doğrulanır.
 
 ## Tarayıcı uyumluluğu
 

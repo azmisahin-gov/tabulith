@@ -2,10 +2,11 @@ import { describe, expect, it } from "vitest";
 import {
   MANIFEST_VERSION,
   SCHEMA_VERSION,
+  type ExportRecord,
   type Manifest,
   type SourceUnitAccount,
 } from "@tabulith/record-schema";
-import { checkUnitAccounting, validateRun } from "./index.js";
+import { assertValidRun, checkUnitAccounting, validateRun } from "./index.js";
 
 function unit(overrides: Partial<SourceUnitAccount> = {}): SourceUnitAccount {
   return {
@@ -98,5 +99,31 @@ describe("validateRun", () => {
   it("geçersiz manifest alanını yakalar", () => {
     const report = validateRun([], manifest({ disa_aktarim_dili: "en-US" as "tr-TR" }));
     expect(report.ok).toBe(false);
+  });
+
+  it("geçersiz kaydı INVALID_RECORD olarak bildirir", () => {
+    const report = validateRun([{} as ExportRecord], manifest());
+    expect(report.issues.some((issue) => issue.code === "INVALID_RECORD")).toBe(true);
+  });
+
+  it("inceleme kayıt sayısı uyuşmazlığını yakalar", () => {
+    const report = validateRun(
+      [],
+      manifest({
+        ozet: { ...manifest().ozet, inceleme_gerektiren_kayit_sayisi: 1 },
+      }),
+    );
+    expect(
+      report.issues.some((issue) =>
+        issue.path.endsWith("manifest.ozet.inceleme_gerektiren_kayit_sayisi"),
+      ),
+    ).toBe(true);
+  });
+
+  it("assertValidRun geçerli ve geçersiz durumu ayırır", () => {
+    expect(() =>
+      assertValidRun([], manifest({ ozet: { ...manifest().ozet, kabul_edilen_kayit_sayisi: 0 } })),
+    ).not.toThrow();
+    expect(() => assertValidRun([], manifest())).toThrow();
   });
 });
