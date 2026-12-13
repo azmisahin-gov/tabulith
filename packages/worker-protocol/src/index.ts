@@ -73,12 +73,20 @@ export interface WorkerCompleteMessage {
   recordCount: number;
 }
 
+/** Başarısız veya iptal edilen işte kısmi kaynak muhasebesini taşır. */
+export interface WorkerManifestMessage {
+  type: "manifest";
+  jobId: string;
+  manifest: Manifest;
+}
+
 export type WorkerResponse =
   | WorkerProgressMessage
   | WorkerRecordMessage
   | WorkerWarningMessage
   | WorkerErrorMessage
-  | WorkerCompleteMessage;
+  | WorkerCompleteMessage
+  | WorkerManifestMessage;
 
 export function isWorkerRequest(value: unknown): value is WorkerRequest {
   if (typeof value !== "object" || value === null) return false;
@@ -94,6 +102,7 @@ export function isWorkerResponse(value: unknown): value is WorkerResponse {
     type === "record" ||
     type === "warning" ||
     type === "error" ||
-    type === "complete"
+    type === "complete" ||
+    type === "manifest"
   );
 }

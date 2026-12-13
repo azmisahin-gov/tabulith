@@ -5,7 +5,7 @@ dönüştüren yerel-öncelikli bir PWA ve TypeScript SDK ailesidir.
 
 > **Canlı uygulama:** https://azmisahin-gov.github.io/tabulith/
 >
-> **Sürüm:** 1.1.2
+> **Sürüm:** 1.1.3
 >
 > **Durum:** CSV, XLSX, şifreli XLSX/OOXML (Agile/Standard), XLS (BIFF8), metin tabanlı PDF,
 > taranmış PDF/OCR, ZIP, şifreli PDF ve şifreli ZIP (ZipCrypto/AES) Chromium uçtan uca
@@ -63,6 +63,7 @@ oluşturulur ve yalnız sizin başlattığınız indirme ile kaydedilir.
 - [1.1.0 sürüm notları](docs/release-notes-1.1.0.md)
 - [1.1.1 sürüm notları](docs/release-notes-1.1.1.md)
 - [1.1.2 sürüm notları](docs/release-notes-1.1.2.md)
+- [1.1.3 sürüm notları](docs/release-notes-1.1.3.md)
 - [Veri şeması](docs/data-schema.md)
 - [Desteklenen biçimler](docs/supported-formats.md)
 - [Gizlilik](docs/privacy.md)
@@ -91,6 +92,9 @@ oluşturulur ve yalnız sizin başlattığınız indirme ile kaydedilir.
 - PDF tablo çıkarımı metin katmanındaki koordinatlara dayanır; hücre sınırları çizgiyle
   belirtilmeyen ve tüm satırı tek metin bloğu olarak yazan PDF'lerde sütun belirsizliği
   `PDF_COLUMN_UNCERTAIN` uyarısıyla raporlanır.
+- İş süresince kayıtlar indirme oluşturulana kadar tarayıcı belleğinde tutulur; `maxRecords`
+  sınırına yakın işlerde bellek baskısı oluşabilir. Başarısız veya iptal edilen işlerde
+  kısmi kaynak muhasebesi manifest olarak indirilebilir.
 
 ## Lisans
 

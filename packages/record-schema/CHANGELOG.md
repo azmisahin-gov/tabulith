@@ -1,5 +1,13 @@
 # @tabulith/record-schema
 
+## 1.0.2
+
+### Patch Changes
+
+- Fatal hata ve iptal durumlarında kısmi kaynak muhasebesi taşıyan `manifest` olayı
+  eklendi. Bilinmeyen operatör profili artık `PROFILE_UNKNOWN` hatasıyla açıkça
+  raporlanıyor. Başarısız veya iptal edilen işlerde kısmi manifest indirilebiliyor.
+
 ## 1.0.1
 
 ### Patch Changes

@@ -259,6 +259,10 @@ export const ERROR_CATALOG = {
     message: "Kayıt alanları için sütun eşlemesi tanımlı değil.",
     suggestion: "Bir profil seçin veya sütun eşlemesini tanımlayın.",
   },
+  PROFILE_UNKNOWN: {
+    message: "Seçilen operatör profili bulunamadı veya desteklenmiyor.",
+    suggestion: "Listeden geçerli bir operatör profili seçin.",
+  },
   INVALID_RECORD: {
     message: "Üretilen kayıt şemaya uymuyor.",
     suggestion: "Bu bir yazılım hatasıdır; destek kaydı açın.",

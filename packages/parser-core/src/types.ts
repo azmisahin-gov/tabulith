@@ -250,12 +250,23 @@ export interface ParserCompleteEvent {
   manifest: Manifest;
 }
 
+/**
+ * İş başarısız veya iptal edildiğinde üretilen kısmi manifest. Başarılı işlerde
+ * manifest `complete` olayıyla gelir; bu olay yalnızca kaynak muhasebesinin ve
+ * hataların başarısız işte de görünmesini sağlar.
+ */
+export interface ParserManifestEvent {
+  type: "manifest";
+  manifest: Manifest;
+}
+
 export type ParserEvent =
   | ParserRecordEvent
   | ParserWarningEvent
   | ParserErrorEvent
   | ParserProgressEvent
-  | ParserCompleteEvent;
+  | ParserCompleteEvent
+  | ParserManifestEvent;
 
 export interface ParserRunOptions {
   input: InputSource;

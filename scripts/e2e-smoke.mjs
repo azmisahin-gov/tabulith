@@ -86,6 +86,33 @@ async function runOcrFormat() {
   }
 }
 
+async function runFailureManifest() {
+  await page.setInputFiles('input[type="file"]', {
+    name: "bozuk.pdf",
+    mimeType: "application/pdf",
+    buffer: Buffer.from("%PDF-1.4 bozuk", "utf8"),
+  });
+  await page.selectOption("select", "telecom-tr-genel");
+  await page.getByRole("button", { name: "İşlemi başlat" }).click();
+  await page.waitForSelector(".status--failed", { timeout: 60_000 });
+  await page.waitForSelector(".error-list", { timeout: 60_000 });
+  await page.waitForSelector("text=5. İndir", { timeout: 60_000 });
+
+  await page.getByRole("checkbox", { name: /hassas veri içerebileceğini/ }).check();
+  const downloadPromise = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Manifest indir" }).click();
+  const download = await downloadPromise;
+  const path = await download.path();
+  if (!path) throw new Error("Hata manifesti indirme yolu alınamadı.");
+  const manifest = JSON.parse(readFileSync(path, "utf8"));
+  if (!Array.isArray(manifest.hatalar) || manifest.hatalar.length === 0) {
+    throw new Error("Hata manifestinde hata kaydı yok.");
+  }
+  if (!Array.isArray(manifest.kaynak_birimleri)) {
+    throw new Error("Hata manifestinde kaynak birimleri yok.");
+  }
+}
+
 async function runFormat({ file, format, password, expectedWarning }) {
   await page.setInputFiles('input[type="file"]', file);
   await page.selectOption("select", "telecom-tr-genel");
@@ -153,6 +180,7 @@ try {
   });
   await runZipMixed();
   await runOcrFormat();
+  await runFailureManifest();
 
   const context = page.context();
   await page.evaluate(async () => {
@@ -191,7 +219,7 @@ try {
   }
 
   console.log(
-    "E2E smoke testi geçti: CSV, XLSX, şifreli XLSX (Agile/Standard), XLS, PDF, şifreli PDF, ZIP, şifreli ZIP ve XLSX/PDF karışık ZIP ayrıştırma, OCR, özet, JSONL indirme ve çevrimdışı CSV/PDF/OCR işleme çalışıyor.",
+    "E2E smoke testi geçti: CSV, XLSX, şifreli XLSX (Agile/Standard), XLS, PDF, şifreli PDF, ZIP, şifreli ZIP ve XLSX/PDF karışık ZIP ayrıştırma, OCR, özet, JSONL indirme, başarısız iş manifesti ve çevrimdışı CSV/PDF/OCR işleme çalışıyor.",
   );
 } finally {
   await browser.close();

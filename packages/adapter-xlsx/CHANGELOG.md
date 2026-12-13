@@ -1,5 +1,13 @@
 # @tabulith/adapter-xlsx
 
+## 1.1.2
+
+### Patch Changes
+
+- Updated dependencies
+  - @tabulith/parser-core@1.2.0
+  - @tabulith/record-schema@1.0.2
+
 ## 1.1.1
 
 ### Patch Changes

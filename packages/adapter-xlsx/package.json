@@ -1,6 +1,6 @@
 {
   "name": "@tabulith/adapter-xlsx",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Tabulith XLSX ve XLS adaptörü: çalışma sayfaları, şifreli OOXML, formül önbelleği ve hücre biçimi",
   "license": "Apache-2.0",
   "type": "module",
