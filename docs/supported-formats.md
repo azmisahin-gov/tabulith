@@ -1,15 +1,16 @@
 # Desteklenen Biçimler
 
-| Girdi                      | Durum          | Test durumu                              |
-| -------------------------- | -------------- | ---------------------------------------- |
-| `.csv`                     | Destekleniyor  | Altın test ve birim testleri geçti       |
-| `.zip` (CSV üyesi)         | Deneysel       | Sentetik ZIP testleri geçti              |
-| Şifreli `.zip` (CSV üyesi) | Deneysel       | ZipCrypto ve AES sentetik testleri geçti |
-| `.xlsx`                    | Planlandı      | Uygulanmadı                              |
-| `.xls` / BIFF              | Planlandı      | Uygulanmadı                              |
-| Metin tabanlı `.pdf`       | Planlandı      | Uygulanmadı                              |
-| Taranmış `.pdf` / OCR      | Planlandı      | Uygulanmadı                              |
-| Şifreli XLSX / PDF         | Desteklenmiyor | Bu sürümde adaptör yok                   |
+| Girdi                      | Durum          | Test durumu                                     |
+| -------------------------- | -------------- | ----------------------------------------------- |
+| `.csv`                     | Destekleniyor  | Altın test ve birim testleri geçti              |
+| `.txt` / pipe-delimited    | Deneysel       | Turkcell hackathon biçimi sentetik testte geçti |
+| `.zip` (CSV üyesi)         | Deneysel       | Sentetik ZIP testleri geçti                     |
+| Şifreli `.zip` (CSV üyesi) | Deneysel       | ZipCrypto ve AES sentetik testleri geçti        |
+| `.xlsx`                    | Planlandı      | Uygulanmadı                                     |
+| `.xls` / BIFF              | Planlandı      | Uygulanmadı                                     |
+| Metin tabanlı `.pdf`       | Planlandı      | Uygulanmadı                                     |
+| Taranmış `.pdf` / OCR      | Planlandı      | Uygulanmadı                                     |
+| Şifreli XLSX / PDF         | Desteklenmiyor | Bu sürümde adaptör yok                          |
 
 Bir biçim ancak gerçek örnek dosya, beklenen kayıt ve tarayıcı testi varsa “destekleniyor”
 olarak işaretlenir. Uygulama içi destek matrisi bu dosyayla aynı olmalıdır.

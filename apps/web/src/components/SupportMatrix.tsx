@@ -6,6 +6,11 @@ interface SupportRow {
 
 const ROWS: SupportRow[] = [
   { format: "CSV", status: "destekleniyor", note: "Kodlama, ayırıcı, tırnak ve mantıksal satır" },
+  {
+    format: "Pipe-delimited metin (CSV)",
+    status: "deneysel",
+    note: "Örn. Turkcell hackathon kolonları",
+  },
   { format: "ZIP (CSV üyesi)", status: "deneysel", note: "Güvenli üye inceleme ve CSV ayrıştırma" },
   { format: "Şifreli ZIP (CSV)", status: "deneysel", note: "ZipCrypto/AES; sentetik test" },
   { format: "XLSX", status: "planlandi", note: "Faz 2" },

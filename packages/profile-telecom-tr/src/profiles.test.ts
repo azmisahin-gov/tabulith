@@ -15,6 +15,7 @@ describe("telecomTrProfiles", () => {
       expect.arrayContaining([
         "telecom-tr-genel",
         "turkcell-tr",
+        "turkcell-tr-hackathon",
         "turk-telekom-tr",
         "vodafone-tr",
         "telsim-tr",

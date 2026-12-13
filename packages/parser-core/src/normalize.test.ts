@@ -14,6 +14,9 @@ const profile: OperatorProfile = {
   version: "1.0.0",
   organizationLabel: "Test",
   verification: "verified",
+  normalizePhones: true,
+  defaultRecordType: null,
+  defaultDirection: null,
   countryCode: "TR",
   timezone: "Europe/Istanbul",
   timezoneSource: "profile",
@@ -153,7 +156,15 @@ describe("parseDateTimeFields", () => {
   });
 
   it("yaz saati geçişini Intl saat dilimi verisiyle çözer", () => {
-    const parts = { year: 2026, month: 7, day: 1, hour: 12, minute: 0, second: 0 };
+    const parts = {
+      year: 2026,
+      month: 7,
+      day: 1,
+      hour: 12,
+      minute: 0,
+      second: 0,
+      millisecond: 0,
+    };
     const result = zonedPartsToUtc(parts, "Europe/Istanbul");
     expect(result?.utc).toBe("2026-07-01T09:00:00.000Z");
     expect(result?.local).toBe("2026-07-01T12:00:00+03:00");

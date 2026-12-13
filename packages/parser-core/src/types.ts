@@ -77,13 +77,16 @@ export interface OperatorProfile {
   version: string;
   organizationLabel: string;
   verification: "verified" | "experimental";
+  normalizePhones: boolean;
+  defaultRecordType: RecordType | null;
+  defaultDirection: Direction | null;
   countryCode: string | null;
   timezone: string | null;
   timezoneSource: "source" | "profile" | "user" | "unknown";
   dateFormat: string | null;
   timeFormat: string | null;
   dateTimeFormat: string | null;
-  durationFormat: "hh:mm:ss" | "mm:ss" | "seconds" | null;
+  durationFormat: "hh:mm:ss" | "mm:ss" | "seconds" | "decimal-seconds" | null;
   delimiter: "," | ";" | "\t" | "|" | null;
   encodings: readonly string[];
   headerRow: number | null;

@@ -1,7 +1,11 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { bytesInputSource, createParser, type ParserEvent } from "@tabulith/parser-core";
-import { telecomTrProfile, turkcellTrProfile } from "@tabulith/profile-telecom-tr";
+import {
+  telecomTrProfile,
+  turkcellTrHackathonProfile,
+  turkcellTrProfile,
+} from "@tabulith/profile-telecom-tr";
 import { toExportRecord, type ExportRecord, type Manifest } from "@tabulith/record-schema";
 import { validateRun } from "@tabulith/validation";
 import { csvAdapter } from "./adapter.js";
@@ -200,6 +204,43 @@ describe("CSV inceleme davranışı", () => {
       if (event.type === "error") errors.push(event.code);
     }
     expect(errors).toContain("COLUMN_MAPPING_MISSING");
+  });
+
+  it("Turkcell hackathon pipe biçimini belgelenen kolonlarla okur", async () => {
+    const parser = createParser({ adapters: [csvAdapter] });
+    const run = await parser.createRun({
+      input: bytesInputSource(
+        "turkcell-hackathon.txt",
+        new Uint8Array(
+          readFileSync(
+            new URL("../../../fixtures/golden/csv/turkcell-hackathon.txt", import.meta.url),
+          ),
+        ),
+      ),
+      profile: turkcellTrHackathonProfile,
+    });
+    const records: ExportRecord[] = [];
+    for await (const event of run.events()) {
+      if (event.type === "record") records.push(toExportRecord(event.record));
+    }
+    expect(records).toHaveLength(2);
+    const first = records[0];
+    expect(first?.siniflandirma.kayit_turu).toBe("sesli");
+    expect(first?.taraflar.arayan_ham).toBe("12395211");
+    expect(first?.taraflar.arayan_e164).toBeNull();
+    expect(first?.zaman.baslangic_utc).toBe("2015-04-01T04:14:15.223Z");
+    expect(first?.zaman.baslangic_yerel).toBe("2015-04-01T07:14:15.223+03:00");
+    expect(first?.sure.ham).toBe("12,5");
+    expect(first?.sure.saniye).toBe(13);
+    expect(first?.kalite.uyari_kodlari).toEqual(
+      expect.arrayContaining([
+        "PROFILE_UNVERIFIED",
+        "PHONE_NORMALIZATION_DISABLED",
+        "DURATION_ROUNDED",
+      ]),
+    );
+    expect(records[1]?.sure.saniye).toBe(30);
+    expect(records[1]?.kalite.uyari_kodlari).not.toContain("DURATION_ROUNDED");
   });
 
   it("deneysel profilde kaydı incelemeye ayırır", async () => {

@@ -112,14 +112,27 @@ function buildDraft(
   const directionRaw = valueFor(record, columns, "rawDirectionCode");
   const durationRaw = valueFor(record, columns, "duration");
 
-  const caller = normalizePhone(callerRaw, profile.countryCode);
-  const callee = normalizePhone(calleeRaw, profile.countryCode);
+  const caller = profile.normalizePhones
+    ? normalizePhone(callerRaw, profile.countryCode)
+    : {
+        e164: null,
+        warningCodes: callerRaw !== null ? ["PHONE_NORMALIZATION_DISABLED"] : [],
+      };
+  const callee = profile.normalizePhones
+    ? normalizePhone(calleeRaw, profile.countryCode)
+    : {
+        e164: null,
+        warningCodes: calleeRaw !== null ? ["PHONE_NORMALIZATION_DISABLED"] : [],
+      };
   const time = parseDateTimeFields(
     { dateTime: dateTimeRaw, date: dateRaw, time: timeRaw },
     profile,
   );
   const duration = parseDuration(durationRaw, profile.durationFormat);
-  const classification = classifyCodes(typeRaw, directionRaw, profile.dictionary);
+  const classification = classifyCodes(typeRaw, directionRaw, profile.dictionary, {
+    recordType: profile.defaultRecordType,
+    direction: profile.defaultDirection,
+  });
 
   const warnings = [
     ...baseWarnings,

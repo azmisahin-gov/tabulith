@@ -23,6 +23,8 @@ Bütün önemli değişiklikler bu dosyada tutulur. Sürüm numaraları SemVer 2
   ve kota kontrolleri.
 - Genel profile ek olarak Turkcell, Türk Telekom, Vodafone, Telsim, Bimcell ve PTT Cell
   profilleri; operatöre özgü profiller deneysel olarak işaretlendi.
+- Turkcell Big Data Hackathon resmî README'sindeki pipe-delimited kolon düzeni için ayrı
+  profil ve sentetik altın test eklendi.
 - GitHub Pages üzerinde canlı PWA: https://azmisahin-gov.github.io/tabulith/
 - Chromium tabanlı uçtan uca duman testi ve CI/Pages iş akışları.
 

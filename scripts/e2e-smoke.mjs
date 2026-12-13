@@ -81,11 +81,31 @@ try {
     throw new Error("ZIP kaydında arşiv üyesi adı yok.");
   }
 
+  await runJob({
+    file: "fixtures/golden/csv/turkcell-hackathon.txt",
+    profileId: "turkcell-tr-hackathon",
+  });
+  const turkcellRecords = await downloadJsonl();
+  if (turkcellRecords.length !== 2) {
+    throw new Error(`Turkcell JSONL iki kayıt içermeliydi, ${turkcellRecords.length} bulundu.`);
+  }
+  if (turkcellRecords[0].siniflandirma?.kayit_turu !== "sesli") {
+    throw new Error("Turkcell kaydında varsayılan kayıt türü sesli değil.");
+  }
+  if (turkcellRecords[0].taraflar?.arayan_ham !== "12395211") {
+    throw new Error("Turkcell kaydında abone kimliği korunmadı.");
+  }
+  if (turkcellRecords[0].sure?.saniye !== 13) {
+    throw new Error("Turkcell kaydında süre yuvarlaması beklenen değerde değil.");
+  }
+
   if (pageErrors.length > 0) {
     throw new Error(`Sayfa hataları: ${pageErrors.join(" | ")}`);
   }
 
-  console.log("E2E smoke testi geçti: CSV, şifreli ZIP, özet, uyarı ve JSONL indirme çalışıyor.");
+  console.log(
+    "E2E smoke testi geçti: CSV, şifreli ZIP, Turkcell pipe biçimi, özet, uyarı ve JSONL indirme çalışıyor.",
+  );
 } finally {
   await browser.close();
 }

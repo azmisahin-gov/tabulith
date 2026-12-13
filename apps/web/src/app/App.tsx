@@ -47,9 +47,11 @@ export function App() {
   const pwa = usePwaUpdate(job.status !== "running");
 
   const isZip = file !== null && file.name.toLowerCase().endsWith(".zip");
-  const isSupportedFile = file !== null && (file.name.toLowerCase().endsWith(".csv") || isZip);
+  const isSupportedFile =
+    file !== null &&
+    (file.name.toLowerCase().endsWith(".csv") || file.name.toLowerCase().endsWith(".txt") || isZip);
   const canStart = file !== null && isSupportedFile && profileId !== "" && job.status !== "running";
-  const baseName = file ? file.name.replace(/\.(csv|zip)$/i, "") : "tabulith";
+  const baseName = file ? file.name.replace(/\.(csv|txt|zip)$/i, "") : "tabulith";
   const selectedProfile = telecomTrProfiles.find((profile) => profile.id === profileId) ?? null;
   const passwordRequired =
     isZip ||
@@ -179,8 +181,8 @@ export function App() {
             ) : null}
             {file && !isSupportedFile ? (
               <p className="notice notice--warn">
-                Bu sürümde yalnız CSV ve CSV içeren ZIP destekleniyor. Seçilen dosya uzantısı
-                işlenemez.
+                Bu sürümde CSV, pipe-delimited metin ve CSV içeren ZIP destekleniyor. Seçilen dosya
+                uzantısı işlenemez.
               </p>
             ) : null}
             {passwordRequired ? (

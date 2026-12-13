@@ -5,8 +5,9 @@ dönüştüren yerel-öncelikli bir PWA ve TypeScript SDK ailesidir.
 
 > **Canlı uygulama:** https://azmisahin-gov.github.io/tabulith/
 >
-> **Durum:** Erken geliştirme. Bu sürümde CSV ve CSV içeren ZIP (şifreli ZIP dahil, deneysel)
-> çalışır; XLSX, XLS, PDF, şifreli XLSX/PDF ve OCR henüz desteklenmiyor olarak işaretlidir.
+> **Durum:** Erken geliştirme. Bu sürümde CSV, pipe-delimited metin ve CSV içeren ZIP
+> (şifreli ZIP dahil, deneysel) çalışır; XLSX, XLS, PDF, şifreli XLSX/PDF ve OCR henüz
+> desteklenmiyor olarak işaretlidir.
 
 ## İlkeler
 
@@ -65,6 +66,8 @@ oluşturulur ve yalnız sizin başlattığınız indirme ile kaydedilir.
   CSV üyelerini kapsar.
 - Genel Türk telekom profili doğrulanmıştır; Turkcell, Türk Telekom, Vodafone, Telsim,
   Bimcell ve PTT Cell profilleri gerçek operatör örneğiyle doğrulanmamıştır (deneysel).
+- `turkcell-tr-hackathon` profili Turkcell'in resmî hackathon README'sindeki pipe-delimited
+  kolon düzenini kullanır; gerçek müşteri verisiyle doğrulanmamıştır.
 - Şifreli XLSX/PDF ve XLSX/PDF ayrıştırma henüz yoktur.
 - Telefon doğrulaması yalnız Türkiye numara planı içindir; başka ülke numarası için E.164
   üretilmez.

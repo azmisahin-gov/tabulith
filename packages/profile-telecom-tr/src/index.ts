@@ -200,6 +200,9 @@ function createProfile(
     version: "1.0.0",
     organizationLabel,
     verification,
+    normalizePhones: true,
+    defaultRecordType: null,
+    defaultDirection: null,
     countryCode: "TR",
     timezone: "Europe/Istanbul",
     timezoneSource: "profile",
@@ -266,9 +269,47 @@ export const pttcellTrProfile: OperatorProfile = createProfile(
   "PTT Cell'e özgü gerçek dosya örneğiyle doğrulanmadı; kayıtlar incelemeye ayrılır.",
 );
 
+const hackathonColumns: readonly ProfileColumn[] = [
+  { field: "startDateTime", aliases: ["START_TIME"] },
+  { field: "caller", aliases: ["CALLING_NO"] },
+  { field: "callee", aliases: ["CALLED_NO"] },
+  { field: "duration", aliases: ["CONVERSATION_TIME", "DURATION"] },
+  { field: "rawTypeCode", aliases: ["CALL_TYPE"] },
+  { field: "other", aliases: ["END_TIME", "TERMINATION_CAUSE_ID", "CALL_COUNT"] },
+];
+
+/**
+ * Turkcell Big Data Hackathon resmî README'sinde belgelenen pipe-delimited
+ * çağrı veri seti biçimi. Abone kimlikleri telefon numarası değildir.
+ */
+export const turkcellTrHackathonProfile: OperatorProfile = {
+  ...createProfile(
+    "turkcell-tr-hackathon",
+    "Turkcell Big Data Hackathon",
+    "experimental",
+    "Turkcell'in resmî Big Data Hackathon README'sindeki kolon düzeni; gerçek müşteri verisiyle doğrulanmadı.",
+  ),
+  countryCode: null,
+  delimiter: "|",
+  encodings: ["utf-8"],
+  headerRow: 1,
+  dateFormat: "yyyy-MM-dd",
+  timeFormat: "HH:mm:ss",
+  dateTimeFormat: "yyyy-MM-dd HH:mm:ss.SSS",
+  durationFormat: "decimal-seconds",
+  normalizePhones: false,
+  defaultRecordType: "voice",
+  defaultDirection: null,
+  columns: hackathonColumns,
+  footerPatterns: [],
+  notes:
+    "Kolonlar: START_TIME|END_TIME|CALLED_NO|CALLING_NO|TERMINATION_CAUSE_ID|CONVERSATION_TIME. CALLING_NO/CALLED_NO abone kimliğidir; E.164 üretilmez.",
+};
+
 export const telecomTrProfiles: readonly OperatorProfile[] = [
   telecomTrProfile,
   turkcellTrProfile,
+  turkcellTrHackathonProfile,
   turkTelekomTrProfile,
   vodafoneTrProfile,
   telsimTrProfile,

@@ -40,6 +40,23 @@ tanımlandığı için kullanılır.
 Deneysel profiller `PROFILE_UNVERIFIED` uyarısı üretir ve kayıtları `inceleme` durumuna ayırır.
 Gerçek operatör dosyası olmadan “doğrulanmış” olarak işaretlenemez.
 
+### Turkcell Big Data Hackathon biçimi
+
+Turkcell'in resmî `Turkcell/Bigdatahackathon` deposundaki README, çağrı verisi için şu
+pipe-delimited kolonları belgeliyor:
+
+```text
+START_TIME|END_TIME|CALLED_NO|CALLING_NO|TERMINATION_CAUSE_ID|CONVERSATION_TIME
+```
+
+- `START_TIME`: `yyyy-MM-dd HH:mm:ss.SSS`
+- `CALLING_NO` / `CALLED_NO`: abone kimliği; telefon numarası değildir
+- `CONVERSATION_TIME`: saniye, ondalık ayırıcı virgül olabilir (`12,5`)
+
+`turkcell-tr-hackathon` profili bu biçimi okur. Kesirli saniye en yakın tam saniyeye
+yuvarlanır ve `DURATION_ROUNDED` uyarısı üretilir; ham değer korunur. Abone kimlikleri
+E.164'e dönüştürülmez. Kaynak: https://github.com/Turkcell/Bigdatahackathon
+
 ## `telecom-tr-genel`
 
 Genel Türk telekom profili şunları tanımlar:

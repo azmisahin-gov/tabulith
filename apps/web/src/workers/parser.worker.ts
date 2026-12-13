@@ -3,7 +3,7 @@
 import { csvAdapter } from "@tabulith/adapter-csv";
 import { zipAdapter } from "@tabulith/adapter-zip";
 import { ParserError, bytesInputSource, createParser } from "@tabulith/parser-core";
-import { telecomTrProfile } from "@tabulith/profile-telecom-tr";
+import { findTelecomTrProfile } from "@tabulith/profile-telecom-tr";
 import { describeError, toExportRecord } from "@tabulith/record-schema";
 import type { WorkerRequest, WorkerResponse } from "@tabulith/worker-protocol";
 
@@ -22,7 +22,7 @@ async function runJob(request: Extract<WorkerRequest, { type: "start" }>): Promi
   try {
     const bytes = new Uint8Array(request.bytes);
     const input = bytesInputSource(request.fileName, bytes);
-    const profile = request.profileId === telecomTrProfile.id ? telecomTrProfile : null;
+    const profile = findTelecomTrProfile(request.profileId);
 
     const run = await parser.createRun({
       input,

@@ -90,6 +90,14 @@ export const WARNING_CATALOG = {
     message: "Süre değeri geçerli bir saniye değerine dönüştürülemedi.",
     suggestion: "Süre biçimini profilde tanımlayın veya ham değeri kontrol edin.",
   },
+  DURATION_ROUNDED: {
+    message: "Kesirli saniye değeri en yakın tam saniyeye yuvarlanarak yazıldı; ham değer korundu.",
+    suggestion: "Kesirli süre gerekiyorsa ham değeri kullanın.",
+  },
+  PHONE_NORMALIZATION_DISABLED: {
+    message: "Bu profilde telefon normalizasyonu kapalı; değer abone kimliği olarak korundu.",
+    suggestion: "Değeri telefon numarası olarak kullanmayın.",
+  },
   DURATION_AMBIGUOUS: {
     message: "Süre biçimi belirsiz; MM:SS veya HH:MM:SS olduğu kesinleşmedi.",
     suggestion: "Süre biçimini profilde açıkça tanımlayın.",

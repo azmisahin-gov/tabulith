@@ -20,7 +20,8 @@ export function FileDropZone({ file, disabled, onFileSelected }: FileDropZonePro
     <section className="card">
       <h2>1. Dosya seçin</h2>
       <p className="muted">
-        Bu sürümde CSV ve CSV içeren ZIP dosyaları işlenir. Dosya cihazınızdan çıkmaz.
+        Bu sürümde CSV, pipe-delimited metin ve CSV içeren ZIP dosyaları işlenir. Dosya cihazınızdan
+        çıkmaz.
       </p>
       <div
         className={`drop-zone${dragging ? " drop-zone--active" : ""}${disabled ? " drop-zone--disabled" : ""}`}
@@ -51,7 +52,7 @@ export function FileDropZone({ file, disabled, onFileSelected }: FileDropZonePro
         <input
           ref={inputRef}
           type="file"
-          accept=".csv,.zip,text/csv,application/zip"
+          accept=".csv,.txt,.zip,text/csv,text/plain,application/zip"
           hidden
           disabled={disabled}
           onClick={(event) => event.stopPropagation()}

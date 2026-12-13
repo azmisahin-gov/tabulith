@@ -90,10 +90,11 @@ interface DateParts {
   hour: number;
   minute: number;
   second: number;
+  millisecond: number;
 }
 
 function parseWithFormat(raw: string, format: string): Record<string, number> | null {
-  const tokenPattern = /yyyy|dd|MM|HH|mm|ss/g;
+  const tokenPattern = /yyyy|dd|MM|HH|mm|ss|SSS/g;
   let regexSource = "^";
   let lastIndex = 0;
   const order: string[] = [];
@@ -102,7 +103,7 @@ function parseWithFormat(raw: string, format: string): Record<string, number> | 
     regexSource += escapeRegex(format.slice(lastIndex, index));
     const token = match[0];
     order.push(token);
-    regexSource += token === "yyyy" ? "(\\d{4})" : "(\\d{2})";
+    regexSource += token === "yyyy" ? "(\\d{4})" : token === "SSS" ? "(\\d{3})" : "(\\d{2})";
     lastIndex = index + token.length;
   }
   regexSource += escapeRegex(format.slice(lastIndex)) + "$";
@@ -125,6 +126,7 @@ function isValidDateParts(parts: DateParts): boolean {
   if (parts.hour < 0 || parts.hour > 23) return false;
   if (parts.minute < 0 || parts.minute > 59) return false;
   if (parts.second < 0 || parts.second > 59) return false;
+  if (parts.millisecond < 0 || parts.millisecond > 999) return false;
   const check = new Date(Date.UTC(parts.year, parts.month - 1, parts.day));
   return (
     check.getUTCFullYear() === parts.year &&
@@ -143,6 +145,7 @@ function partsFromDateTime(raw: string, format: string): DateParts | null {
     hour: parsed["HH"] ?? 0,
     minute: parsed["mm"] ?? 0,
     second: parsed["ss"] ?? 0,
+    millisecond: parsed["SSS"] ?? 0,
   };
   return isValidDateParts(parts) ? parts : null;
 }
@@ -157,6 +160,7 @@ function partsFromDate(raw: string, format: string): DateParts | null {
     hour: 0,
     minute: 0,
     second: 0,
+    millisecond: 0,
   };
   return isValidDateParts(parts) ? parts : null;
 }
@@ -229,7 +233,7 @@ function offsetMs(timestamp: number, timeZone: string): number | null {
     parts.minute,
     parts.second,
   );
-  return asUtc - timestamp;
+  return asUtc - Math.floor(timestamp / 1000) * 1000;
 }
 
 function formatOffset(offsetMinutes: number): string {
@@ -253,6 +257,7 @@ export function zonedPartsToUtc(
     parts.hour,
     parts.minute,
     parts.second,
+    parts.millisecond,
   );
   const firstOffset = offsetMs(localAsUtc, timeZone);
   if (firstOffset === null) return null;
@@ -277,9 +282,10 @@ export function zonedPartsToUtc(
   const offsetMinutes = Math.round((localAsUtc - utcMs) / 60000);
   const date = `${String(parts.year).padStart(4, "0")}-${String(parts.month).padStart(2, "0")}-${String(parts.day).padStart(2, "0")}`;
   const time = `${String(parts.hour).padStart(2, "0")}:${String(parts.minute).padStart(2, "0")}:${String(parts.second).padStart(2, "0")}`;
+  const millis = parts.millisecond > 0 ? `.${String(parts.millisecond).padStart(3, "0")}` : "";
   return {
     utc: new Date(utcMs).toISOString(),
-    local: `${date}T${time}${formatOffset(offsetMinutes)}`,
+    local: `${date}T${time}${millis}${formatOffset(offsetMinutes)}`,
   };
 }
 
@@ -348,8 +354,9 @@ export function parseDateTimeFields(
     warningCodes.push("TIMEZONE_UNKNOWN");
     const date = `${String(parts.year).padStart(4, "0")}-${String(parts.month).padStart(2, "0")}-${String(parts.day).padStart(2, "0")}`;
     const time = `${String(parts.hour).padStart(2, "0")}:${String(parts.minute).padStart(2, "0")}:${String(parts.second).padStart(2, "0")}`;
+    const millis = parts.millisecond > 0 ? `.${String(parts.millisecond).padStart(3, "0")}` : "";
     return {
-      localStart: `${date}T${time}`,
+      localStart: `${date}T${time}${millis}`,
       utcStart: null,
       timezone: null,
       timezoneSource: "unknown",
@@ -389,7 +396,7 @@ export interface DurationParseResult {
 
 export function parseDuration(
   raw: string | null,
-  format: "hh:mm:ss" | "mm:ss" | "seconds" | null,
+  format: "hh:mm:ss" | "mm:ss" | "seconds" | "decimal-seconds" | null,
 ): DurationParseResult {
   if (raw === null || raw.trim() === "") {
     return { seconds: null, warningCodes: [] };
@@ -407,6 +414,21 @@ export function parseDuration(
       return { seconds: null, warningCodes: ["DURATION_INVALID"] };
     }
     return { seconds, warningCodes: [] };
+  }
+
+  if (format === "decimal-seconds") {
+    if (!/^\d+(?:[.,]\d+)?$/.test(value)) {
+      return { seconds: null, warningCodes: ["DURATION_INVALID"] };
+    }
+    const numeric = Number(value.replace(",", "."));
+    if (!Number.isFinite(numeric) || numeric < 0) {
+      return { seconds: null, warningCodes: ["DURATION_INVALID"] };
+    }
+    const seconds = Math.round(numeric);
+    return {
+      seconds,
+      warningCodes: seconds === numeric ? [] : ["DURATION_ROUNDED"],
+    };
   }
 
   const expectedParts = format === "hh:mm:ss" ? 3 : 2;
@@ -458,10 +480,16 @@ function normalizeCode(value: string): string {
     .toUpperCase();
 }
 
+export interface ClassificationDefaults {
+  recordType?: RecordType | null;
+  direction?: Direction | null;
+}
+
 export function classifyCodes(
   rawTypeCode: string | null,
   rawDirectionCode: string | null,
   dictionary: CodeDictionary | null,
+  defaults?: ClassificationDefaults,
 ): ClassificationResult {
   const warningCodes: string[] = [];
   let recordType: RecordType = "unknown";
@@ -486,10 +514,20 @@ export function classifyCodes(
   }
 
   if (recordType === "unknown") {
-    warningCodes.push("TYPE_CODE_UNKNOWN");
+    if (defaults?.recordType) {
+      recordType = defaults.recordType;
+    }
+    if (rawTypeCode !== null) {
+      warningCodes.push("TYPE_CODE_UNKNOWN");
+    }
   }
   if (direction === "unknown") {
-    warningCodes.push("DIRECTION_CODE_UNKNOWN");
+    if (defaults?.direction) {
+      direction = defaults.direction;
+    }
+    if (rawDirectionCode !== null) {
+      warningCodes.push("DIRECTION_CODE_UNKNOWN");
+    }
   }
 
   return {
