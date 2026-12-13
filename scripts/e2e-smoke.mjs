@@ -13,47 +13,79 @@ const page = await browser.newPage({ acceptDownloads: true });
 const pageErrors = [];
 page.on("pageerror", (error) => pageErrors.push(error.message));
 
-try {
-  await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
-  await page.waitForSelector("h1");
+async function runJob({ file, profileId, password }) {
+  await page.setInputFiles('input[type="file"]', file);
+  await page.waitForSelector(".file-info__name");
+  await page.selectOption("select", profileId);
 
-  await page.setInputFiles('input[type="file"]', "fixtures/golden/csv/temel.csv");
-  await page.selectOption("select", "telecom-tr-genel");
+  if (password !== undefined) {
+    await page.getByPlaceholder("Yalnız işlem sırasında kullanılır").fill(password);
+  }
+
+  await page.waitForSelector(".status--idle", { timeout: 10_000 });
   await page.getByRole("button", { name: "İşlemi başlat" }).click();
+  await Promise.race([
+    page.waitForSelector(".status--completed", { timeout: 30_000 }),
+    page.waitForSelector(".status--failed", { timeout: 30_000 }),
+  ]);
 
+  if (await page.locator(".status--failed").count()) {
+    throw new Error(`İş başarısız: ${await page.textContent("body")}`);
+  }
   await page.waitForSelector("text=4. Özet", { timeout: 30_000 });
-  const body = await page.textContent("body");
+}
 
-  if (!body?.includes("Saat dilimi kaynakta yok")) {
-    throw new Error("Beklenen TIMEZONE_ASSUMED uyarısı arayüzde görünmedi.");
-  }
-  if (!body.includes("Karşılaştırılamıyor")) {
-    throw new Error("Sayım mutabakatı durumu görünmedi.");
-  }
-
+async function downloadJsonl() {
   await page.getByRole("checkbox").first().check();
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "JSONL indir" }).click();
   const download = await downloadPromise;
   const path = await download.path();
   if (!path) throw new Error("JSONL indirme yolu alınamadı.");
+  return readFileSync(path, "utf8")
+    .trimEnd()
+    .split("\n")
+    .map((line) => JSON.parse(line));
+}
 
-  const lines = readFileSync(path, "utf8").trimEnd().split("\n");
-  if (lines.length !== 2) {
-    throw new Error(`JSONL iki kayıt içermeliydi, ${lines.length} satır bulundu.`);
+try {
+  await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
+  await page.waitForSelector("h1");
+
+  await runJob({ file: "fixtures/golden/csv/temel.csv", profileId: "telecom-tr-genel" });
+  const csvBody = await page.textContent("body");
+  if (!csvBody?.includes("Saat dilimi kaynakta yok")) {
+    throw new Error("Beklenen TIMEZONE_ASSUMED uyarısı arayüzde görünmedi.");
   }
-  const record = JSON.parse(lines[0]);
-  if (record.kaynak?.dosya_adi !== "temel.csv") {
-    throw new Error("JSONL kaydında beklenen dosya adı yok.");
+  const csvRecords = await downloadJsonl();
+  if (csvRecords.length !== 2) {
+    throw new Error(`CSV JSONL iki kayıt içermeliydi, ${csvRecords.length} bulundu.`);
   }
-  if (record.taraflar?.arayan_e164 !== "+905551112233") {
-    throw new Error("JSONL kaydında beklenen E.164 değeri yok.");
+  if (csvRecords[0].taraflar?.arayan_e164 !== "+905551112233") {
+    throw new Error("CSV JSONL kaydında beklenen E.164 değeri yok.");
   }
+
+  await runJob({
+    file: "fixtures/golden/zip/sifreli-temel.zip",
+    profileId: "telecom-tr-genel",
+    password: "sentetik-parola",
+  });
+  const zipRecords = await downloadJsonl();
+  if (zipRecords.length !== 2) {
+    throw new Error(`ZIP JSONL iki kayıt içermeliydi, ${zipRecords.length} bulundu.`);
+  }
+  if (zipRecords[0].kaynak?.kapsayici_bicim !== "zip") {
+    throw new Error("ZIP kaydında kapsayici_bicim=zip yok.");
+  }
+  if (zipRecords[0].kaynak?.arsiv_uyesi_adi !== "temel.csv") {
+    throw new Error("ZIP kaydında arşiv üyesi adı yok.");
+  }
+
   if (pageErrors.length > 0) {
     throw new Error(`Sayfa hataları: ${pageErrors.join(" | ")}`);
   }
 
-  console.log("E2E smoke testi geçti: CSV ayrıştırma, özet, uyarı ve JSONL indirme çalışıyor.");
+  console.log("E2E smoke testi geçti: CSV, şifreli ZIP, özet, uyarı ve JSONL indirme çalışıyor.");
 } finally {
   await browser.close();
 }

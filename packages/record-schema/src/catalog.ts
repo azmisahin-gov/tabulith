@@ -21,6 +21,11 @@ export const WARNING_CATALOG = {
     message: "Bozuk tırnak yapısı onarılarak okundu; ham değer değiştirilmedi.",
     suggestion: "Kaynak dosyanın tırnak yapısını kontrol edin.",
   },
+  PROFILE_UNVERIFIED: {
+    message: "Seçilen operatör profili gerçek dosya örneğiyle doğrulanmadı.",
+    suggestion:
+      "Kayıtları inceleyin; profil ancak yetkili ortamda doğrulandıktan sonra güvenilir sayılmalıdır.",
+  },
   COLUMN_MAPPING_AMBIGUOUS: {
     message: "Sütun başlıkları birden fazla alanla eşleşebiliyor.",
     suggestion: "Profili veya sütun eşlemesini açıkça seçin.",
@@ -129,9 +134,9 @@ export const WARNING_CATALOG = {
     message: "OCR ile üretilen kayıt inceleme durumundadır.",
     suggestion: "Kaydı kaynak belgeyle karşılaştırın.",
   },
-  ARCHIVE_UNSAFE_PATH: {
-    message: "Arşiv üyesi güvenli olmayan bir yol içeriyor.",
-    suggestion: "Arşiv üyesini işlemeyin; arşivi güvenilir bir kaynaktan yeniden oluşturun.",
+  ARCHIVE_MEMBER_UNSUPPORTED: {
+    message: "Arşiv üyesi bu sürümde desteklenmiyor ve ayrıştırılmadı.",
+    suggestion: "Yalnız CSV üyeleri destekleniyor; üyeyi ayrıca dönüştürün.",
   },
   MIME_MISMATCH: {
     message: "Bildirilen MIME türü dosya içeriğiyle uyuşmuyor.",
@@ -185,6 +190,10 @@ export const ERROR_CATALOG = {
   RESOURCE_LIMIT_EXCEEDED: {
     message: "İşlem kaynak sınırını aştı.",
     suggestion: "Dosyayı bölerek veya daha küçük bir dosyayla işleyin.",
+  },
+  ARCHIVE_UNSAFE_PATH: {
+    message: "Arşiv üyesi güvenli olmayan bir yol içeriyor.",
+    suggestion: "Arşiv üyesini işlemeyin; arşivi güvenilir bir kaynaktan yeniden oluşturun.",
   },
   PASSWORD_REQUIRED: {
     message: "Dosya parola korumalı; parola gerekli.",

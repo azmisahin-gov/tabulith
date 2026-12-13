@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { bytesInputSource, createParser, type ParserEvent } from "@tabulith/parser-core";
-import { telecomTrProfile } from "@tabulith/profile-telecom-tr";
+import { telecomTrProfile, turkcellTrProfile } from "@tabulith/profile-telecom-tr";
 import { toExportRecord, type ExportRecord, type Manifest } from "@tabulith/record-schema";
 import { validateRun } from "@tabulith/validation";
 import { csvAdapter } from "./adapter.js";
@@ -200,6 +200,20 @@ describe("CSV inceleme davranışı", () => {
       if (event.type === "error") errors.push(event.code);
     }
     expect(errors).toContain("COLUMN_MAPPING_MISSING");
+  });
+
+  it("deneysel profilde kaydı incelemeye ayırır", async () => {
+    const parser = createParser({ adapters: [csvAdapter] });
+    const run = await parser.createRun({
+      input: bytesInputSource("temel.csv", fixture("temel.csv")),
+      profile: turkcellTrProfile,
+    });
+    const records: ExportRecord[] = [];
+    for await (const event of run.events()) {
+      if (event.type === "record") records.push(toExportRecord(event.record));
+    }
+    expect(records[0]?.kalite.uyari_kodlari).toContain("PROFILE_UNVERIFIED");
+    expect(records[0]?.kalite.durum).toBe("inceleme");
   });
 
   it("iptal edilen iş tamamlandı olarak sunulmaz", async () => {

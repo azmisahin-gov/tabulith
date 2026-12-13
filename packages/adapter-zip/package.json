@@ -1,0 +1,40 @@
+{
+  "name": "@tabulith/adapter-zip",
+  "version": "0.1.0",
+  "description": "Tabulith ZIP kapsayıcı adaptörü: güvenli üye inceleme ve şifreli CSV üyeleri",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "homepage": "https://azmisahin-gov.github.io/tabulith/",
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/azmisahin-gov/tabulith.git",
+    "directory": "packages/adapter-zip"
+  },
+  "dependencies": {
+    "@tabulith/adapter-csv": "workspace:*",
+    "@tabulith/parser-core": "workspace:*",
+    "@tabulith/record-schema": "workspace:*",
+    "@zip.js/zip.js": "^2.25.1"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  }
+}

@@ -76,6 +76,7 @@ export interface OperatorProfile {
   id: string;
   version: string;
   organizationLabel: string;
+  verification: "verified" | "experimental";
   countryCode: string | null;
   timezone: string | null;
   timezoneSource: "source" | "profile" | "user" | "unknown";
@@ -173,11 +174,19 @@ export interface RecordDraft {
 }
 
 export type AdapterEvent =
+  | { type: "source-info"; encrypted: boolean; encryptionMethod: string | null }
   | { type: "unit-start"; unit: UnitDescriptor }
   | { type: "record"; record: RecordDraft }
   | { type: "skip"; skip: SkipNotice }
   | { type: "warning"; warning: AdapterWarning }
   | { type: "progress"; progress: ProgressInfo };
+
+export interface ContainerInfo {
+  format: "zip";
+  memberName: string;
+  memberFormat: FileFormat;
+  memberSha256: string;
+}
 
 export interface AdapterParseContext {
   fileName: string;
@@ -187,6 +196,8 @@ export interface AdapterParseContext {
   limits: ProcessingLimits;
   profile: OperatorProfile | null;
   signal: AbortSignal;
+  container?: ContainerInfo;
+  password?: string;
 }
 
 export interface ParserAdapter {

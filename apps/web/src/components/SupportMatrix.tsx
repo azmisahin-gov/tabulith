@@ -1,16 +1,18 @@
 interface SupportRow {
   format: string;
-  status: "destekleniyor" | "planlandi" | "desteklenmiyor";
+  status: "destekleniyor" | "deneysel" | "planlandi" | "desteklenmiyor";
   note: string;
 }
 
 const ROWS: SupportRow[] = [
   { format: "CSV", status: "destekleniyor", note: "Kodlama, ayırıcı, tırnak ve mantıksal satır" },
+  { format: "ZIP (CSV üyesi)", status: "deneysel", note: "Güvenli üye inceleme ve CSV ayrıştırma" },
+  { format: "Şifreli ZIP (CSV)", status: "deneysel", note: "ZipCrypto/AES; sentetik test" },
   { format: "XLSX", status: "planlandi", note: "Faz 2" },
   { format: "XLS / BIFF", status: "planlandi", note: "Faz 5" },
   { format: "Metin tabanlı PDF", status: "planlandi", note: "Faz 3" },
   { format: "Taranmış PDF / OCR", status: "planlandi", note: "Faz 6" },
-  { format: "Şifreli dosyalar", status: "desteklenmiyor", note: "Henüz doğrulanmış adaptör yok" },
+  { format: "Şifreli XLSX / PDF", status: "desteklenmiyor", note: "Bu sürümde adaptör yok" },
 ];
 
 export function SupportMatrix() {
@@ -35,9 +37,11 @@ export function SupportMatrix() {
                   <span className={`badge badge--${row.status}`}>
                     {row.status === "destekleniyor"
                       ? "Destekleniyor"
-                      : row.status === "planlandi"
-                        ? "Planlandı"
-                        : "Desteklenmiyor"}
+                      : row.status === "deneysel"
+                        ? "Deneysel"
+                        : row.status === "planlandi"
+                          ? "Planlandı"
+                          : "Desteklenmiyor"}
                   </span>
                 </td>
                 <td className="muted">{row.note}</td>

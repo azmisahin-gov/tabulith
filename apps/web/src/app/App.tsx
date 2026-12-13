@@ -2,8 +2,9 @@ import { useMemo, useState } from "react";
 import { SCHEMA_VERSION, describeWarning } from "@tabulith/record-schema";
 import { toCsv } from "@tabulith/export-csv";
 import { toJsonl } from "@tabulith/export-jsonl";
-import { telecomTrProfile } from "@tabulith/profile-telecom-tr";
+import { telecomTrProfiles } from "@tabulith/profile-telecom-tr";
 import { FileDropZone } from "../components/FileDropZone";
+import { ProfileMatrix } from "../components/ProfileMatrix";
 import { SupportMatrix } from "../components/SupportMatrix";
 import { useParserJob } from "../features/parser/useParserJob";
 import { usePwaUpdate } from "../features/pwa/usePwaUpdate";
@@ -38,14 +39,23 @@ function downloadText(fileName: string, content: string, type: string): void {
 export function App() {
   const [file, setFile] = useState<File | null>(null);
   const [profileId, setProfileId] = useState("");
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
   const [includeBom, setIncludeBom] = useState(false);
   const [acknowledged, setAcknowledged] = useState(false);
   const job = useParserJob();
   const pwa = usePwaUpdate(job.status !== "running");
 
-  const isCsv = file !== null && file.name.toLowerCase().endsWith(".csv");
-  const canStart = file !== null && isCsv && profileId !== "" && job.status !== "running";
-  const baseName = file ? file.name.replace(/\.csv$/i, "") : "tabulith";
+  const isZip = file !== null && file.name.toLowerCase().endsWith(".zip");
+  const isSupportedFile = file !== null && (file.name.toLowerCase().endsWith(".csv") || isZip);
+  const canStart = file !== null && isSupportedFile && profileId !== "" && job.status !== "running";
+  const baseName = file ? file.name.replace(/\.(csv|zip)$/i, "") : "tabulith";
+  const selectedProfile = telecomTrProfiles.find((profile) => profile.id === profileId) ?? null;
+  const passwordRequired =
+    isZip ||
+    job.errors.some(
+      (error) => error.code === "PASSWORD_REQUIRED" || error.code === "WRONG_PASSWORD",
+    );
 
   const jsonl = useMemo(() => toJsonl(job.records), [job.records]);
   const csv = useMemo(() => toCsv(job.records, { includeBom }), [job.records, includeBom]);
@@ -77,6 +87,8 @@ export function App() {
   function handleFile(next: File): void {
     setFile(next);
     setProfileId("");
+    setPassword("");
+    setShowPassword(false);
     setAcknowledged(false);
     job.reset();
   }
@@ -84,7 +96,7 @@ export function App() {
   function handleStart(): void {
     if (!file || profileId === "") return;
     setAcknowledged(false);
-    void job.start(file, profileId);
+    void job.start(file, profileId, isZip ? password : undefined);
   }
 
   return (
@@ -151,15 +163,46 @@ export function App() {
                 onChange={(event) => setProfileId(event.target.value)}
               >
                 <option value="">Profil seçin…</option>
-                <option value={telecomTrProfile.id}>
-                  Türkiye telekom genel ({telecomTrProfile.id} v{telecomTrProfile.version})
-                </option>
+                {telecomTrProfiles.map((profile) => (
+                  <option key={profile.id} value={profile.id}>
+                    {profile.organizationLabel} ({profile.id} v{profile.version}){" "}
+                    {profile.verification === "experimental" ? "— deneysel" : "— doğrulanmış"}
+                  </option>
+                ))}
               </select>
             </label>
-            {file && !isCsv ? (
+            {selectedProfile?.verification === "experimental" ? (
               <p className="notice notice--warn">
-                Bu sürümde yalnız CSV destekleniyor. Seçilen dosya uzantısı işlenemez.
+                Bu operatör profili gerçek dosya örneğiyle doğrulanmadı. Kayıtlar incelemeye
+                ayrılır; sonuçları yetkili ortamda doğrulayın.
               </p>
+            ) : null}
+            {file && !isSupportedFile ? (
+              <p className="notice notice--warn">
+                Bu sürümde yalnız CSV ve CSV içeren ZIP destekleniyor. Seçilen dosya uzantısı
+                işlenemez.
+              </p>
+            ) : null}
+            {passwordRequired ? (
+              <label className="field">
+                <span>Dosya parolası</span>
+                <div className="password-row">
+                  <input
+                    type={showPassword ? "text" : "password"}
+                    value={password}
+                    autoComplete="off"
+                    onChange={(event) => setPassword(event.target.value)}
+                    placeholder="Yalnız işlem sırasında kullanılır"
+                  />
+                  <button
+                    type="button"
+                    className="button button--secondary button--small"
+                    onClick={() => setShowPassword((current) => !current)}
+                  >
+                    {showPassword ? "Gizle" : "Göster"}
+                  </button>
+                </div>
+              </label>
             ) : null}
             <div className="actions">
               <button type="button" className="button" disabled={!canStart} onClick={handleStart}>
@@ -365,6 +408,7 @@ export function App() {
           ) : null}
 
           <SupportMatrix />
+          <ProfileMatrix />
         </div>
 
         <aside className="column column--aside">
@@ -381,9 +425,11 @@ export function App() {
           <section className="card">
             <h2>Sınırlar</h2>
             <ul className="plain-list">
-              <li>Bu sürüm CSV ve genel Türk telekom profilini destekler.</li>
+              <li>Bu sürüm CSV ve CSV içeren ZIP dosyalarını destekler.</li>
+              <li>Şifreli ZIP deneyseldir; yalnız CSV üyeleri ayrıştırılır.</li>
+              <li>Operatöre özgü profiller deneyseldir; kayıtlar incelemeye ayrılır.</li>
               <li>Telefon doğrulaması yalnız Türkiye numara planı için yapılır.</li>
-              <li>Saat dilimi profilden geliyorsa kayıt incelemeye ayrılır.</li>
+              <li>Şifreli XLSX/PDF ve OCR henüz desteklenmiyor.</li>
               <li>
                 Kaynakta bildirilen toplam sayı okunamıyorsa mutabakat “karşılaştırılamıyor” olur.
               </li>

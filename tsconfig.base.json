@@ -23,6 +23,7 @@
       "@tabulith/record-schema": ["./packages/record-schema/src/index.ts"],
       "@tabulith/parser-core": ["./packages/parser-core/src/index.ts"],
       "@tabulith/adapter-csv": ["./packages/adapter-csv/src/index.ts"],
+      "@tabulith/adapter-zip": ["./packages/adapter-zip/src/index.ts"],
       "@tabulith/validation": ["./packages/validation/src/index.ts"],
       "@tabulith/export-jsonl": ["./packages/export-jsonl/src/index.ts"],
       "@tabulith/export-csv": ["./packages/export-csv/src/index.ts"],

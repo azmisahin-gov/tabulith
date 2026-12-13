@@ -7,8 +7,11 @@ flowchart TB
   UI[apps/web<br/>React + Vite PWA] --> Worker[Web Worker]
   Worker --> Core[parser-core]
   Core --> Schema[record-schema]
-  Core --> Adapter[adapter-csv]
-  Adapter --> Core
+  Core --> AdapterCSV[adapter-csv]
+  Core --> AdapterZIP[adapter-zip]
+  AdapterZIP --> AdapterCSV
+  AdapterCSV --> Core
+  AdapterZIP --> Core
   Core --> Profile[profile-telecom-tr]
   Core --> Validation[validation]
   UI --> ExportJSONL[export-jsonl]
@@ -27,7 +30,8 @@ kütüphanesine bağımlı olamaz.
   manifest ve kararlı kayıt kimliği.
 - **`packages/record-schema`**: iç model, Türkçe dışa aktarma modeli, uyarı kataloğu,
   doğrulama ve tek dönüşüm noktası.
-- **`packages/adapters/*`**: yalnız kendi girdi biçimini okur.
+- **`packages/adapters/*`**: yalnız kendi girdi biçimini okur. `adapter-zip` kapsayıcıyı
+  güvenli biçimde açar ve desteklenen CSV üyelerini `adapter-csv`'ye devreder.
 - **`packages/profiles/*`**: sütun eşlemeleri, sözlükler ve profil sürümü.
 - **`packages/export-*`**: kayıtları JSONL/CSV çıktısına dönüştürür; kaynağı değiştirmez.
 
