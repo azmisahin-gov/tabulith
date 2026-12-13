@@ -1,5 +1,18 @@
 # @tabulith/profile-telecom-tr
 
+## 1.4.0
+
+### Minor Changes
+
+- PDF adaptörü başlığı sonraki sayfalara taşıyor, eksik hücreleri içeriğe göre hizalıyor ve
+  bilgi/lejant satırlarını veri saymıyor. Yön sütunu boşsa tip kodundan yön çıkarılıyor.
+  Bilirkişi operatör kod sözlüğü ve `turkcell-tr-pdf` profili eklendi.
+
+### Patch Changes
+
+- Updated dependencies
+  - @tabulith/parser-core@1.2.1
+
 ## 1.3.0
 
 ### Minor Changes

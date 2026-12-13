@@ -58,6 +58,7 @@ describe("Operatör profilleri", () => {
       "vodafone-tr",
       "vodafone-tr-standart",
       "turkcell-tr",
+      "turkcell-tr-pdf",
       "turk-telekom-tr",
     ]);
     for (const profile of telecomTrProfiles) {

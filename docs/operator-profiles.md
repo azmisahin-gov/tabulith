@@ -54,6 +54,7 @@ Gerçek operatör dökümü için kaynak dokümanı ve yetkili örnek ayrıca do
 | `vodafone-tr`          | 1.0.0 | `yyyy-MM-dd HH:mm:ss`  | `seconds`   | `fixtures/golden/operators/vodafone-tr.csv`           |
 | `vodafone-tr-standart` | 1.0.0 | `dd/MM/yyyy HH:mm:ss`  | `seconds`   | `fixtures/golden/operators/vodafone-tr-standart.xlsx` |
 | `turkcell-tr`          | 1.0.0 | `dd.MM.yyyy` + `HH:mm` | `mm:ss`     | `fixtures/golden/operators/turkcell-tr.csv`           |
+| `turkcell-tr-pdf`      | 1.0.0 | `dd/MM/yyyy HH:mm:ss`  | `seconds`   | `fixtures/golden/operators/turkcell-tr-pdf.pdf`       |
 | `turk-telekom-tr`      | 1.0.0 | `dd/MM/yyyy HH:mm:ss`  | `hh:mm:ss`  | `fixtures/golden/operators/turk-telekom-tr.csv`       |
 
 Her fixture'ın beklenen kayıtları ve manifesti aynı dizindeki `.expected.json` dosyasındadır.
@@ -62,13 +63,18 @@ bilgisi değişirse test kırılır.
 
 `vodafone-tr-standart`, `Standart_Provisioning` sayfasındaki XLSX düzeni içindir: 1-2.
 satırlar rapor metadata'sı, 3. satır başlık (`Sıra | Tip | Arayan | Aranan | Tarih-zaman |
-Süre`), veri 4. satırdan başlar. `Tip` sözlüğü yalnız dosyadaki lejantta doğrulanan `01`
-(çıkışlı arama) ve `31` (çıkışlı SMS) kodlarını içerir; başka kodlar `bilinmiyor` ve
-`inceleme` üretir.
+Süre`), veri 4. satırdan başlar. `Tip` sözlüğü bilirkişi tarafından verilen operatör
+kodlarını içerir; yön yalnız sözlükte açıkça belirtilen kodlarda kesinleşir, diğerleri
+`bilinmiyor` ve `inceleme` üretir.
+
+`turkcell-tr-pdf`, PDF metin tablosu düzeni içindir: başlık yalnız ilk sayfada olabilir,
+`YÖNLENDİRME` çoğu satırda boştur. Adaptör başlığı sonraki sayfalara taşır, eksik hücreyi
+içeriğe göre hizalar ve bilgi/lejant satırlarını veri saymaz. Taranmış sayfalar OCR
+kullanılmadığında `PDF_NO_TEXT_LAYER` uyarısıyla atlanır.
 
 ## Uygulama ve SDK kullanımı
 
-Web uygulamasında beş profil de seçilebilir. Seçilen profil kimliği worker'a iletilir ve
+Web uygulamasında altı profil de seçilebilir. Seçilen profil kimliği worker'a iletilir ve
 `findTelecomTrProfile()` ile çözülür; bilinmeyen kimlik `PROFILE_UNKNOWN` hatası üretir.
 SDK tüketicileri tüm profillere `telecomTrProfiles` dizisi veya tek tek dışa aktarılan
 profil sabitleriyle erişebilir. Operatör bazlı profiller sentetiktir; gerçek döküm için

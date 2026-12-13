@@ -2,6 +2,35 @@
 
 Bütün önemli değişiklikler bu dosyada tutulur. Sürüm numaraları SemVer 2.0.0 izler.
 
+## 1.1.6 — 2026-12-13
+
+### Eklendi
+
+- `@tabulith/profile-telecom-tr`: bilirkişi tarafından verilen operatör `Tip` kodu sözlüğü
+  eklendi (`01`, `02`, `10`, `14`, `16`, `18`, `31`, `90` ve diğerleri).
+- `@tabulith/profile-telecom-tr`: `turkcell-tr-pdf` profili eklendi.
+  - `dd/MM/yyyy HH:mm:ss` tarih biçimi ve saniye cinsinden süre.
+  - `TİP`, `ARAYAN`, `ARANAN`, `YÖNLENDİRME`, `TARİH/SAAT`, `SÜRE` sütunları.
+- `@tabulith/adapter-pdf`: sayfa başlığı sonraki sayfalara taşınıyor.
+- `@tabulith/adapter-pdf`: `YÖNLENDİRME` gibi boş sütunlarda eksik hücre, tarih/numara/süre
+  içeriğine göre hizalanıyor.
+- `@tabulith/adapter-pdf`: bilgi, lejant ve sayfa altbilgisi satırları veri sayılmıyor.
+- `@tabulith/parser-core`: yön sütunu boşsa tip kodundan yön çıkarılıyor.
+- Sentetik `fixtures/golden/operators/turkcell-tr-pdf.pdf` fixture'ı ve Chromium E2E
+  senaryosu eklendi.
+
+### Doğrulama
+
+- Gerçek/anonimleştirilmiş örneklerle yerel doğrulama: Vodafone XLSX 380 kayıt, Turkcell
+  PDF 93 kayıt (sayfa 1-3). Gerçek dosyalar repoya eklenmedi; yalnız sentetik fixture
+  kullanıldı.
+
+### Değişti
+
+- `@tabulith/adapter-pdf` 1.1.0, `@tabulith/parser-core` 1.2.1,
+  `@tabulith/profile-telecom-tr` 1.4.0 ve bağımlı paketler yükseltildi.
+- Uygulama sürümü 1.1.6'ya yükseltildi.
+
 ## 1.1.5 — 2026-12-13
 
 ### Eklendi

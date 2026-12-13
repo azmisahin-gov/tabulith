@@ -1,6 +1,6 @@
 {
   "name": "@tabulith/adapter-pdf",
-  "version": "1.0.2",
+  "version": "1.1.0",
   "description": "Tabulith PDF metin adaptörü: kelime koordinatları, satır gruplama ve sayfa muhasebesi",
   "license": "Apache-2.0",
   "type": "module",

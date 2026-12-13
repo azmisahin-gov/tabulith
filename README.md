@@ -5,7 +5,7 @@ dönüştüren yerel-öncelikli bir PWA ve TypeScript SDK ailesidir.
 
 > **Canlı uygulama:** https://azmisahin-gov.github.io/tabulith/
 >
-> **Sürüm:** 1.1.5
+> **Sürüm:** 1.1.6
 >
 > **Durum:** CSV, XLSX, şifreli XLSX/OOXML (Agile/Standard), XLS (BIFF8), metin tabanlı PDF,
 > taranmış PDF/OCR, ZIP, şifreli PDF ve şifreli ZIP (ZipCrypto/AES) Chromium uçtan uca
@@ -66,6 +66,7 @@ oluşturulur ve yalnız sizin başlattığınız indirme ile kaydedilir.
 - [1.1.3 sürüm notları](docs/release-notes-1.1.3.md)
 - [1.1.4 sürüm notları](docs/release-notes-1.1.4.md)
 - [1.1.5 sürüm notları](docs/release-notes-1.1.5.md)
+- [1.1.6 sürüm notları](docs/release-notes-1.1.6.md)
 - [Veri şeması](docs/data-schema.md)
 - [Desteklenen biçimler](docs/supported-formats.md)
 - [Gizlilik](docs/privacy.md)
@@ -84,8 +85,10 @@ oluşturulur ve yalnız sizin başlattığınız indirme ile kaydedilir.
   `FILEPASS` şifrelemesi desteklenmez.
 - Operatör bazlı profiller sentetiktir; resmî operatör şartnamesi değildir. Gerçek döküm
   için kaynak dokümanıyla doğrulama gerekir.
-- `vodafone-tr-standart` yalnız `Standart_Provisioning` XLSX düzenini ve dosyadaki `01`/`31`
-  tip kodlarını kapsar; başka tip kodları `inceleme` durumuna ayrılır.
+- `vodafone-tr-standart` ve `turkcell-tr-pdf`, bilirkişi operatör kod sözlüğünü kullanır;
+  yön yalnız sözlükte açıkça belirtilen kodlarda kesinleşir, diğerleri `inceleme` durumuna
+  ayrılır. Turkcell PDF’de başlık sonraki sayfalara taşınır; taranmış sayfalar OCR olmadan
+  atlanır.
 - Telefon doğrulaması yalnız Türkiye numara planı içindir; başka ülke numarası için E.164
   üretilmez.
 - Profilde tanımlı saat dilimi kullanıldığında kayıt `inceleme` durumuna ayrılır.
