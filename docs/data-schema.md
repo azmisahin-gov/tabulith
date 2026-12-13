@@ -1,0 +1,80 @@
+# Veri Şeması
+
+Dışa aktarma şeması sürümü: **1.1.0**. Manifest sürümü: **1.1.0**.
+
+## İki katman
+
+1. **SDK iç modeli:** İngilizce tanımlayıcılar (`recordId`, `utcStart`, `recordType`).
+2. **Kullanıcıya verilen model:** Türkçe ASCII `snake_case` alan adları (`kayit_id`,
+   `baslangic_utc`, `kayit_turu`).
+
+Dönüşüm yalnız `@tabulith/record-schema` içindeki `toExportRecord()` üzerinden yapılır.
+Başka paketler alan adlarını kendi başına çevirmez.
+
+## Kayıt örneği
+
+```json
+{
+  "sema_surumu": "1.1.0",
+  "kayit_id": "<64-hex-sha256>",
+  "kaynak": {
+    "dosya_adi": "sentetik.csv",
+    "dosya_sha256": "<64-hex-sha256>",
+    "dosya_bicimi": "csv",
+    "kapsayici_bicim": null,
+    "arsiv_uyesi_adi": null,
+    "arsiv_uyesi_bicimi": null,
+    "arsiv_uyesi_sha256": null,
+    "sayfa_no": null,
+    "sayfa_satir_no": null,
+    "sayfa_adi": null,
+    "sayfa_sirasi": null,
+    "satir_no": null,
+    "mantiksal_kayit_no": 2,
+    "fiziksel_satir_baslangici": 2,
+    "fiziksel_satir_bitisi": 2,
+    "sinir_kutusu_pt": null
+  },
+  "siniflandirma": {
+    "ham_tip_kodu": "SES",
+    "kayit_turu": "sesli",
+    "ham_yon_kodu": "MO",
+    "yon": "giden",
+    "sozluk_kimligi": "telecom-tr-genel",
+    "sozluk_surumu": "1.0.0"
+  },
+  "taraflar": {
+    "arayan_ham": "0555 111 22 33",
+    "aranan_ham": "0555 444 55 66",
+    "arayan_e164": "+905551112233",
+    "aranan_e164": "+905554445566"
+  },
+  "zaman": {
+    "baslangic_ham": "01.02.2026 10:00:00",
+    "baslangic_yerel": "2026-02-01T10:00:00+03:00",
+    "baslangic_utc": "2026-02-01T07:00:00.000Z",
+    "saat_dilimi": "Europe/Istanbul",
+    "saat_dilimi_kaynagi": "profil"
+  },
+  "sure": { "ham": "00:01:05", "saniye": 65 },
+  "ham_veri": { "cikarilan_satir": "...", "hucreler": [] },
+  "kalite": { "durum": "inceleme", "uyari_kodlari": ["TIMEZONE_ASSUMED"] }
+}
+```
+
+## Kurallar
+
+- `null` ile `0` ayrımı korunur. Bilinmeyen süre `null`, açık sıfır `0`.
+- Ham değerler (`arayan_ham`, `baslangic_ham`, `sure.ham`) hiçbir zaman normalize değerle
+  ezilmez.
+- E.164 yalnız doğrulama başarılıysa üretilir.
+- Saat dilimi kesin değilse `baslangic_utc` `null` olur.
+- Bilinmeyen tür `bilinmiyor`, bilinmeyen yön `bilinmiyor` olur.
+- `kayit_id`, dosya özeti ve kaynak konumundan SHA-256 ile üretilir; ham telefon numarası
+  kimlik girdisine yazılmaz.
+
+## Manifest
+
+Manifest Türkçe alan adları kullanır: `bildirim_surumu`, `is_kimligi`, `ozet`,
+`kaynak_birimleri`, `atlanan_ogeler`, `hatalar`, `uyari_kodlari`. `atlanan_ogeler` varsayılan
+olarak yalnız konum, sınıf ve neden kodu taşır; ham metin taşımaz.

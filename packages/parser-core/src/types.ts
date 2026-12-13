@@ -1,0 +1,259 @@
+import type {
+  BoundingBox,
+  Classification,
+  Direction,
+  DurationInfo,
+  FileFormat,
+  InternalRecord,
+  Manifest,
+  Parties,
+  Quality,
+  RawData,
+  RecordType,
+  TimeInfo,
+} from "@tabulith/record-schema";
+
+export interface InputSource {
+  readonly fileName: string;
+  readonly size: number;
+  read(): Promise<Uint8Array>;
+}
+
+export interface ProcessingLimits {
+  maxFileBytes: number;
+  maxFilesPerJob: number;
+  maxTotalJobBytes: number;
+  maxArchiveMembers: number;
+  maxArchiveMemberBytes: number;
+  maxArchiveTotalBytes: number;
+  maxCompressionRatio: number;
+  maxArchiveDepth: number;
+  maxPdfPages: number;
+  maxExcelSheets: number;
+  maxExcelRowsPerSheet: number;
+  maxExcelColumns: number;
+  maxRecords: number;
+  maxJobDurationMs: number;
+  maxOcrPages: number;
+  maxOcrPixels: number;
+}
+
+export interface ProfileColumn {
+  field: ProfileField;
+  aliases: readonly string[];
+}
+
+export type ProfileField =
+  | "startDateTime"
+  | "startDate"
+  | "startTime"
+  | "caller"
+  | "callee"
+  | "rawTypeCode"
+  | "rawDirectionCode"
+  | "duration"
+  | "partyName"
+  | "imei"
+  | "imsi"
+  | "cellId"
+  | "location"
+  | "other";
+
+export interface DictionaryEntry {
+  rawCode: string;
+  recordType?: RecordType;
+  direction?: Direction;
+  description: string;
+}
+
+export interface CodeDictionary {
+  id: string;
+  version: string;
+  entries: readonly DictionaryEntry[];
+}
+
+export interface OperatorProfile {
+  id: string;
+  version: string;
+  organizationLabel: string;
+  countryCode: string | null;
+  timezone: string | null;
+  timezoneSource: "source" | "profile" | "user" | "unknown";
+  dateFormat: string | null;
+  timeFormat: string | null;
+  dateTimeFormat: string | null;
+  durationFormat: "hh:mm:ss" | "mm:ss" | "seconds" | null;
+  delimiter: "," | ";" | "\t" | "|" | null;
+  encodings: readonly string[];
+  headerRow: number | null;
+  columns: readonly ProfileColumn[];
+  footerPatterns: readonly string[];
+  dictionary: CodeDictionary;
+  notes: string | null;
+}
+
+export interface AdapterCapabilities {
+  password: boolean;
+  ocr: boolean;
+  streaming: boolean;
+  worker: boolean;
+  formats: readonly FileFormat[];
+}
+
+export interface ProbeContext {
+  fileName: string;
+  bytes: Uint8Array;
+  limits: ProcessingLimits;
+}
+
+export interface ProbeResult {
+  score: number;
+  format: FileFormat;
+  reasonCodes: readonly string[];
+}
+
+export type UnitKind = "file" | "csv" | "excel_sheet" | "pdf_page" | "archive_member";
+
+export interface UnitDescriptor {
+  kind: UnitKind;
+  name: string;
+  pageNumber: number | null;
+  sheetIndex: number | null;
+  /** Mantıksal kaynak satırı sayısı; fiziksel dosya satırı değildir. */
+  rawLineCount: number;
+}
+
+export type SkipCategory = "header" | "footer" | "empty" | "skipped" | "rejected_candidate";
+
+export interface SkipNotice {
+  unitName: string;
+  location: string;
+  category: SkipCategory;
+  reasonCode: string;
+}
+
+export interface AdapterWarning {
+  unitName: string;
+  location: string | null;
+  code: string;
+}
+
+export interface ProgressInfo {
+  phase: "probing" | "parsing" | "finalizing";
+  processedUnits: number;
+  totalUnits: number | null;
+  processedBytes: number;
+  totalBytes: number;
+}
+
+export interface SourceLocationDraft {
+  containerFormat?: "zip" | null;
+  archiveMemberName?: string | null;
+  archiveMemberFormat?: FileFormat | null;
+  archiveMemberSha256?: string | null;
+  pageNumber?: number | null;
+  pageLineNumber?: number | null;
+  sheetName?: string | null;
+  sheetIndex?: number | null;
+  rowNumber?: number | null;
+  logicalRecordNumber?: number | null;
+  physicalLineStart?: number | null;
+  physicalLineEnd?: number | null;
+  boundingBoxPt?: BoundingBox | null;
+}
+
+export interface RecordDraft {
+  source: SourceLocationDraft;
+  classification: Classification;
+  parties: Parties;
+  time: TimeInfo;
+  duration: DurationInfo;
+  rawData: RawData;
+  quality: Quality;
+}
+
+export type AdapterEvent =
+  | { type: "unit-start"; unit: UnitDescriptor }
+  | { type: "record"; record: RecordDraft }
+  | { type: "skip"; skip: SkipNotice }
+  | { type: "warning"; warning: AdapterWarning }
+  | { type: "progress"; progress: ProgressInfo };
+
+export interface AdapterParseContext {
+  fileName: string;
+  fileSha256: string;
+  fileFormat: FileFormat;
+  bytes: Uint8Array;
+  limits: ProcessingLimits;
+  profile: OperatorProfile | null;
+  signal: AbortSignal;
+}
+
+export interface ParserAdapter {
+  readonly id: string;
+  readonly version: string;
+  readonly supportedFormats: readonly FileFormat[];
+  readonly capabilities: AdapterCapabilities;
+  probe(context: ProbeContext): Promise<ProbeResult>;
+  parse(context: AdapterParseContext): AsyncIterable<AdapterEvent>;
+}
+
+export interface ParserWarningEvent {
+  type: "warning";
+  code: string;
+  message: string;
+  unitName: string | null;
+  location: string | null;
+}
+
+export interface ParserErrorEvent {
+  type: "error";
+  code: string;
+  message: string;
+  suggestion: string;
+  fatal: boolean;
+  unitName: string | null;
+  location: string | null;
+}
+
+export interface ParserProgressEvent {
+  type: "progress";
+  progress: ProgressInfo;
+}
+
+export interface ParserRecordEvent {
+  type: "record";
+  record: InternalRecord;
+}
+
+export interface ParserCompleteEvent {
+  type: "complete";
+  manifest: Manifest;
+}
+
+export type ParserEvent =
+  | ParserRecordEvent
+  | ParserWarningEvent
+  | ParserErrorEvent
+  | ParserProgressEvent
+  | ParserCompleteEvent;
+
+export interface ParserRunOptions {
+  input: InputSource;
+  profile: OperatorProfile | null;
+  limits?: Partial<ProcessingLimits>;
+  signal?: AbortSignal;
+  adapters?: readonly ParserAdapter[];
+  password?: string;
+  appVersion?: string;
+  jobId?: string;
+  now?: () => Date;
+}
+
+export interface ParserRun {
+  events(): AsyncIterable<ParserEvent>;
+}
+
+export interface Parser {
+  createRun(options: ParserRunOptions): Promise<ParserRun>;
+}
