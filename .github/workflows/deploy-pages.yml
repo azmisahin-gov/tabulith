@@ -21,6 +21,10 @@ jobs:
     steps:
       - name: Depoyu al
         uses: actions/checkout@v4
+      - name: Pages'i yapılandır
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
       - name: pnpm kur
         uses: pnpm/action-setup@v4
         with:
