@@ -1,9 +1,12 @@
 import {
   ParserError,
   buildTableRecordDraft,
+  createHeaderPreviewUnit,
   type AdapterCapabilities,
   type AdapterEvent,
   type AdapterParseContext,
+  type AdapterPreviewContext,
+  type HeaderPreviewResult,
   type ParserAdapter,
   type ProbeContext,
   type ProbeResult,
@@ -265,6 +268,61 @@ async function* parse(context: AdapterParseContext): AsyncGenerator<AdapterEvent
   };
 }
 
+async function preview(context: AdapterPreviewContext): Promise<HeaderPreviewResult> {
+  if (!context.profile) {
+    throw new ParserError("COLUMN_MAPPING_MISSING", {
+      detail: "CSV önizlemesi için operatör profili gerekli",
+    });
+  }
+  if (context.signal.aborted) {
+    throw new ParserError("CANCELLED");
+  }
+
+  const decoded = decodeCsvBytes(context.bytes, context.profile.encodings);
+  const delimiter = detectDelimiter(decoded.text, context.profile.delimiter);
+  const tokenized = tokenizeCsv(decoded.text, delimiter.delimiter);
+  const warningCodes = [
+    ...decoded.warningCodes,
+    ...delimiter.warningCodes,
+    ...tokenized.warningCodes,
+  ];
+
+  const scannedRows = tokenized.records.slice(0, context.maxRows);
+  let header: ReturnType<typeof findHeader> | null = null;
+  try {
+    header = findHeader(scannedRows, context.profile);
+  } catch {
+    header = null;
+  }
+
+  if (!header) {
+    warningCodes.push("HEADER_NOT_FOUND");
+  } else {
+    if (header.ambiguousHeader) warningCodes.push("HEADER_AMBIGUOUS");
+    if (header.ambiguousFields.length > 0) warningCodes.push("COLUMN_MAPPING_AMBIGUOUS");
+  }
+
+  const headerRecord = header ? tokenized.records[header.headerIndex] : tokenized.records[0];
+  const headers = (headerRecord?.fields ?? []).slice(0, context.maxColumns);
+  const truncated =
+    tokenized.records.length > context.maxRows ||
+    (headerRecord?.fields.length ?? 0) > context.maxColumns;
+
+  const unit = createHeaderPreviewUnit({
+    kind: "csv",
+    name: context.fileName,
+    pageNumber: null,
+    sheetIndex: null,
+    headerRowIndex: header ? header.headerIndex + 1 : null,
+    headers,
+    columns: header?.columns ?? new Map(),
+    ambiguousFields: header?.ambiguousFields ?? [],
+    truncated,
+  });
+
+  return { format: "csv", units: [unit], warningCodes: [...new Set(warningCodes)] };
+}
+
 export const csvAdapter: ParserAdapter = {
   id: ADAPTER_ID,
   version: ADAPTER_VERSION,
@@ -272,4 +330,5 @@ export const csvAdapter: ParserAdapter = {
   capabilities: CAPABILITIES,
   probe,
   parse,
+  preview,
 };

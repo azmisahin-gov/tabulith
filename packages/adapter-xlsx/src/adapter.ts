@@ -2,6 +2,7 @@ import { read, utils, type CellObject, type WorkBook, type WorkSheet } from "@e9
 import {
   ParserError,
   buildTableRecordDraft,
+  createHeaderPreviewUnit,
   findHeaderRow,
   isBlankCells,
   isFooterCells,
@@ -9,6 +10,9 @@ import {
   type AdapterCapabilities,
   type AdapterEvent,
   type AdapterParseContext,
+  type AdapterPreviewContext,
+  type HeaderPreviewResult,
+  type HeaderPreviewUnit,
   type ParserAdapter,
   type ProbeContext,
   type ProbeResult,
@@ -524,6 +528,136 @@ async function* parse(context: AdapterParseContext): AsyncGenerator<AdapterEvent
   }
 }
 
+function emptySheetPreview(
+  name: string,
+  sheetIndex: number,
+  truncated: boolean,
+): HeaderPreviewUnit {
+  return createHeaderPreviewUnit({
+    kind: "excel_sheet",
+    name,
+    pageNumber: null,
+    sheetIndex,
+    headerRowIndex: null,
+    headers: [],
+    columns: new Map(),
+    ambiguousFields: [],
+    truncated,
+  });
+}
+
+async function preview(context: AdapterPreviewContext): Promise<HeaderPreviewResult> {
+  if (!context.profile) {
+    throw new ParserError("COLUMN_MAPPING_MISSING", {
+      detail: "XLSX/XLS önizlemesi için operatör profili gerekli",
+    });
+  }
+  if (context.signal.aborted) {
+    throw new ParserError("CANCELLED");
+  }
+
+  const detection = detectOoxmlEncryption(context.bytes);
+  let workbookBytes = context.bytes;
+  if (detection.encrypted) {
+    if (detection.kind === "unsupported") {
+      throw new ParserError("ENCRYPTION_UNSUPPORTED", {
+        detail: detection.method ?? "bilinmeyen OOXML şifrelemesi",
+      });
+    }
+    if (context.password === undefined) {
+      throw new ParserError("PASSWORD_REQUIRED");
+    }
+    const decrypted = await decryptOoxml(context.bytes, context.password);
+    workbookBytes = decrypted.bytes;
+  }
+
+  const workbook = readWorkbook(context, workbookBytes);
+  const sheetNames = workbook.SheetNames;
+  if (sheetNames.length === 0) {
+    throw new ParserError("FILE_CORRUPT", { detail: "çalışma kitabında sayfa bulunamadı" });
+  }
+  if (sheetNames.length > context.limits.maxExcelSheets) {
+    throw new ParserError("RESOURCE_LIMIT_EXCEEDED", {
+      detail: `çalışma sayfası sayısı ${sheetNames.length}, sınır ${context.limits.maxExcelSheets}`,
+    });
+  }
+
+  const warningCodes: string[] = [];
+  const units: HeaderPreviewUnit[] = [];
+  const sheetLimit = Math.min(sheetNames.length, context.maxUnits);
+
+  for (let sheetIndex = 0; sheetIndex < sheetLimit; sheetIndex += 1) {
+    if (context.signal.aborted) throw new ParserError("CANCELLED");
+    const sheetName = sheetNames[sheetIndex];
+    if (sheetName === undefined) continue;
+    const sheet = workbook.Sheets[sheetName];
+    if (!sheet) {
+      warningCodes.push("SHEET_EXCLUDED");
+      units.push(emptySheetPreview(sheetName, sheetIndex + 1, false));
+      continue;
+    }
+
+    const reference = sheet["!ref"];
+    if (!reference) {
+      warningCodes.push("HEADER_NOT_FOUND");
+      units.push(emptySheetPreview(sheetName, sheetIndex + 1, false));
+      continue;
+    }
+
+    const range = utils.decode_range(reference);
+    const rowCount = range.e.r - range.s.r + 1;
+    const columnCount = range.e.c - range.s.c + 1;
+    const lastRow = Math.min(range.e.r, range.s.r + context.maxRows - 1);
+    const lastColumn = Math.min(range.e.c, range.s.c + context.maxColumns - 1);
+    const rows: string[][] = [];
+    for (let row = range.s.r; row <= lastRow; row += 1) {
+      const values: string[] = [];
+      for (let column = range.s.c; column <= lastColumn; column += 1) {
+        const address = utils.encode_cell({ r: row, c: column });
+        values.push(displayValue(sheet[address] as CellObject | undefined));
+      }
+      rows.push(values);
+    }
+
+    let header: ReturnType<typeof findHeaderRow> | null = null;
+    try {
+      header = findHeaderRow(rows, context.profile);
+    } catch {
+      header = null;
+    }
+    if (!header) {
+      warningCodes.push("HEADER_NOT_FOUND");
+    } else {
+      if (header.ambiguousHeader) warningCodes.push("HEADER_AMBIGUOUS");
+      if (header.ambiguousFields.length > 0) warningCodes.push("COLUMN_MAPPING_AMBIGUOUS");
+    }
+
+    const headerRow = header ? rows[header.headerIndex] : rows[0];
+    units.push(
+      createHeaderPreviewUnit({
+        kind: "excel_sheet",
+        name: sheetName,
+        pageNumber: null,
+        sheetIndex: sheetIndex + 1,
+        headerRowIndex: header ? header.headerIndex + 1 : null,
+        headers: headerRow ?? [],
+        columns: header?.columns ?? new Map(),
+        ambiguousFields: header?.ambiguousFields ?? [],
+        truncated:
+          rowCount > context.maxRows ||
+          columnCount > context.maxColumns ||
+          sheetNames.length > context.maxUnits,
+      }),
+    );
+  }
+
+  return {
+    format: context.fileFormat,
+    units,
+    warningCodes: [...new Set(warningCodes)],
+  };
+}
+
 export const xlsxAdapter: ParserAdapter = {
   id: ADAPTER_ID,
   version: ADAPTER_VERSION,
@@ -531,4 +665,5 @@ export const xlsxAdapter: ParserAdapter = {
   capabilities: CAPABILITIES,
   probe,
   parse,
+  preview,
 };

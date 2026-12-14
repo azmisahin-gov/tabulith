@@ -1,7 +1,7 @@
 {
   "records": [
     {
-      "sema_surumu": "1.1.0",
+      "sema_surumu": "1.2.0",
       "kayit_id": "eda631a53f5856d95d4ae672aaa17baf7108f746361d8d8cf2b8499c4b761115",
       "kaynak": {
         "dosya_adi": "turkcell-tr.csv",
@@ -122,7 +122,7 @@
       }
     },
     {
-      "sema_surumu": "1.1.0",
+      "sema_surumu": "1.2.0",
       "kayit_id": "e071281c780c4135ccb05995caa875a7b751192ac458acbe82ef129146adea1b",
       "kaynak": {
         "dosya_adi": "turkcell-tr.csv",
@@ -243,7 +243,7 @@
       }
     },
     {
-      "sema_surumu": "1.1.0",
+      "sema_surumu": "1.2.0",
       "kayit_id": "8dfa05c1f48c92cb8a0a4e37b3f5f68257ab2978511b19e6fe0fc2cd78a27816",
       "kaynak": {
         "dosya_adi": "turkcell-tr.csv",
@@ -370,7 +370,7 @@
     "is_kimligi": "00000000-0000-4000-8000-000000000000",
     "uygulama_surumu": "1.0.0",
     "ayristirici_surumu": "1.2.0",
-    "sema_surumu": "1.1.0",
+    "sema_surumu": "1.2.0",
     "olusturulma_zamani_utc": "2026-02-01T00:00:00.000Z",
     "disa_aktarim_dili": "tr-TR",
     "kaynak_dosya": {

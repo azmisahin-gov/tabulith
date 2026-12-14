@@ -15,4 +15,17 @@ const run = await parser.createRun({
 for await (const event of run.events()) {
   // record / progress / warning / error / complete
 }
+
+const preview = await parser.preview({
+  input: bytesInputSource("ornek.xlsx", bytes),
+  profile,
+  maxUnits: 5,
+  maxRows: 20,
+  maxColumns: 50,
+});
+// preview.units[].headers / matchedFields / unmatchedColumns / ambiguousFields
 ```
+
+`preview()` tam kayıt üretmeden CSV, XLSX/XLS, PDF ve ZIP başlıklarını okur. Önizleme
+`maxUnits`, `maxRows` ve `maxColumns` ile sınırlanır; kayıt muhasebesi veya manifest
+üretmez.

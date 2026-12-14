@@ -40,6 +40,7 @@ function draft(overrides: Partial<RecordDraft> = {}): RecordDraft {
       timezoneSource: "profile",
     },
     duration: { raw: "00:00:10", seconds: 10 },
+    dataVolume: null,
     rawData: { extractedLine: "ornek", cells: null },
     quality: { status: "accepted", warningCodes: [] },
     ...overrides,

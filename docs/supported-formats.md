@@ -90,6 +90,16 @@ olarak işaretlenir. Uygulama içi destek matrisi bu dosyayla aynı olmalıdır.
 - Sıkıştırılmamış (store) ve sıkıştırılmış (deflate) XLSX/PDF üyeleri birim testleriyle;
   CSV, XLSX ve PDF üyeleri birlikte Chromium uçtan uca testiyle doğrulanır.
 
+## Başlık önizlemesi
+
+- CSV, XLSX/XLS, PDF ve ZIP için `parser.preview()` tam kayıt üretmeden başlık hücrelerini,
+  eşleşen profil alanlarını, belirsiz alanları ve eşleşmeyen sütunları döndürür.
+- ZIP önizlemesi üyeleri iç adaptörlere devreder; birim türü `arsiv_uyesi` olur.
+- Önizleme `maxUnits`, `maxRows` ve `maxColumns` ile sınırlanır; sınır aşılırsa `truncated`
+  `true` olur.
+- Başlık bulunamazsa `HEADER_NOT_FOUND`, belirsizse `HEADER_AMBIGUOUS` uyarı kodu döner.
+- Önizleme kayıt muhasebesi veya manifest üretmez.
+
 ## Tarayıcı uyumluluğu
 
 Otomatik uçtan uca test Chromium üzerinde çalışır. Chrome, Edge, Firefox, Safari, Android

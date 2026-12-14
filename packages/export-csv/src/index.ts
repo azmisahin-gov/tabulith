@@ -1,4 +1,9 @@
-import type { ExportRecord } from "@tabulith/record-schema";
+import {
+  maskExportRecord,
+  type ExportMaskOptions,
+  type ExportRecord,
+  type MaskedExportRecord,
+} from "@tabulith/record-schema";
 
 export const CSV_COLUMNS = [
   "sema_surumu",
@@ -36,6 +41,10 @@ export const CSV_COLUMNS = [
   "zaman.saat_dilimi_kaynagi",
   "sure.ham",
   "sure.saniye",
+  "veri_miktari.ham",
+  "veri_miktari.bayt",
+  "veri_miktari.birim",
+  "veri_miktari.okunamadi",
   "ham_veri.cikarilan_satir",
   "ham_veri.hucreler",
   "kalite.durum",
@@ -44,12 +53,14 @@ export const CSV_COLUMNS = [
 
 export type CsvDelimiter = "," | ";" | "\t" | "|";
 
-export interface CsvExportOptions {
+export interface CsvExportOptions extends ExportMaskOptions {
   delimiter?: CsvDelimiter;
   includeBom?: boolean;
 }
 
-function getPath(record: ExportRecord, path: string): unknown {
+const MASK_FLAG_COLUMNS = ["numara_maskelendi", "ham_veri_dahil_edildi"] as const;
+
+function getPath(record: MaskedExportRecord, path: string): unknown {
   let current: unknown = record;
   for (const key of path.split(".")) {
     if (typeof current !== "object" || current === null) return null;
@@ -91,13 +102,19 @@ function escapeCell(value: string, delimiter: string): string {
 export function toCsv(records: readonly ExportRecord[], options: CsvExportOptions = {}): string {
   const delimiter = options.delimiter ?? ",";
   const includeBom = options.includeBom ?? false;
+  const includeMaskFlags =
+    options.maskParties === true ||
+    options.includeRawData === false ||
+    options.maskedFieldFlag === true;
+  const columns = includeMaskFlags ? [...CSV_COLUMNS, ...MASK_FLAG_COLUMNS] : [...CSV_COLUMNS];
   const lines: string[] = [];
 
-  lines.push(CSV_COLUMNS.map((column) => escapeCell(column, delimiter)).join(delimiter));
+  lines.push(columns.map((column) => escapeCell(column, delimiter)).join(delimiter));
 
   for (const record of records) {
-    const cells = CSV_COLUMNS.map((column) => {
-      const value = getPath(record, column);
+    const masked = maskExportRecord(record, options);
+    const cells = columns.map((column) => {
+      const value = getPath(masked, column);
       const raw = stringifyValue(column, value);
       const safe = typeof value === "string" ? protectFormula(raw) : raw;
       return escapeCell(safe, delimiter);

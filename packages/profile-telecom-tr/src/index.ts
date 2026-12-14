@@ -1,5 +1,6 @@
 import type { CodeDictionary, OperatorProfile } from "@tabulith/parser-core";
 import {
+  DATA_VOLUME_ALIASES,
   turkTelekomTrProfile,
   turkcellTrPdfProfile,
   turkcellTrProfile,
@@ -124,6 +125,7 @@ export const telecomTrProfile: OperatorProfile = {
       aliases: ["yön", "yon", "yön kodu", "yon kodu", "mo/mt", "mo_mt", "yon bilgisi"],
     },
     { field: "duration", aliases: ["süre", "sure", "süre sn", "sure sn", "süre (sn)", "duration"] },
+    { field: "dataVolume", aliases: DATA_VOLUME_ALIASES },
     { field: "partyName", aliases: ["abone", "abone adı", "abone adi", "isim"] },
     { field: "imei", aliases: ["imei"] },
     { field: "imsi", aliases: ["imsi"] },
@@ -154,6 +156,7 @@ export const telecomTrProfile: OperatorProfile = {
 };
 
 export {
+  DATA_VOLUME_ALIASES,
   turkTelekomTrDictionary,
   turkTelekomTrProfile,
   turkcellTrDictionary,

@@ -3,6 +3,7 @@ import { buildRecordId } from "./hashing.js";
 import {
   classifyCodes,
   normalizePhone,
+  parseDataVolume,
   parseDateTimeFields,
   parseDuration,
   zonedPartsToUtc,
@@ -201,5 +202,43 @@ describe("buildRecordId", () => {
     expect(await buildRecordId({ ...base, occurrence: 0 })).not.toBe(
       await buildRecordId({ ...base, occurrence: 1 }),
     );
+  });
+});
+
+describe("parseDataVolume", () => {
+  it("Türkçe ondalık ve birimleri bayt değerine çevirir", () => {
+    expect(parseDataVolume("1,5 MB")).toEqual({
+      bytes: 1_500_000,
+      unit: "mb",
+      unreadable: false,
+      warningCodes: [],
+    });
+    expect(parseDataVolume("1.024 KB").bytes).toBe(1_024_000);
+    expect(parseDataVolume("1 GiB").bytes).toBe(1_073_741_824);
+  });
+
+  it("açık sıfırı boş değerden ayırır", () => {
+    expect(parseDataVolume("0 MB")).toEqual({
+      bytes: 0,
+      unit: "mb",
+      unreadable: false,
+      warningCodes: [],
+    });
+    expect(parseDataVolume("")).toEqual({
+      bytes: null,
+      unit: null,
+      unreadable: false,
+      warningCodes: [],
+    });
+  });
+
+  it("okunamayan değeri sıfır yapmaz", () => {
+    expect(parseDataVolume("okunamaz")).toEqual({
+      bytes: null,
+      unit: null,
+      unreadable: true,
+      warningCodes: ["DATA_VOLUME_UNREADABLE"],
+    });
+    expect(parseDataVolume("12 XB").warningCodes).toContain("DATA_VOLUME_UNREADABLE");
   });
 });

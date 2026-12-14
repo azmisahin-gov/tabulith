@@ -18,6 +18,9 @@ import {
   type AdapterCapabilities,
   type AdapterEvent,
   type AdapterParseContext,
+  type AdapterPreviewContext,
+  type HeaderPreviewResult,
+  type HeaderPreviewUnit,
   type ParserAdapter,
   type ProbeContext,
   type ProbeResult,
@@ -411,6 +414,171 @@ async function probe(context: ProbeContext): Promise<ProbeResult> {
   return { score: 0, format: "zip", reasonCodes: ["NO_SIGNATURE"] };
 }
 
+async function previewArchive(
+  context: AdapterPreviewContext,
+  bytes: Uint8Array,
+  depth: number,
+  prefix: string | null,
+  innerAdapters: readonly ParserAdapter[],
+): Promise<HeaderPreviewResult> {
+  const reader = new ZipReader(new Uint8ArrayReader(bytes), {
+    useWebWorkers: false,
+    filenameValidation: "tolerant",
+  });
+  let entries: Entry[];
+  try {
+    entries = await reader.getEntries();
+  } catch (error) {
+    const mapped = mapZipError(error, context.password !== undefined);
+    if (mapped) throw mapped;
+    throw new ParserError("FILE_CORRUPT", { detail: errorMessage(error) });
+  }
+
+  const warningCodes: string[] = [];
+  const units: HeaderPreviewUnit[] = [];
+
+  try {
+    const files = entries.filter((entry) => !entry.directory);
+    if (files.length > context.limits.maxArchiveMembers) {
+      throw new ParserError("RESOURCE_LIMIT_EXCEEDED", {
+        detail: `arşiv üye sayısı ${files.length}, sınır ${context.limits.maxArchiveMembers}`,
+      });
+    }
+    if (files.some((entry) => entry.encrypted) && context.password === undefined) {
+      throw new ParserError("PASSWORD_REQUIRED");
+    }
+
+    let totalBytes = 0;
+    for (let index = 0; index < files.length && units.length < context.maxUnits; index += 1) {
+      if (context.signal.aborted) throw new ParserError("CANCELLED");
+      const entry = files[index];
+      if (!entry) continue;
+      const memberPath = prefix ? `${prefix}!/${entry.filename}` : entry.filename;
+
+      if (entry.symlink || isUnsafeMemberPath(entry.filename)) {
+        warningCodes.push("ARCHIVE_UNSAFE_PATH");
+        continue;
+      }
+      if (entry.uncompressedSize > context.limits.maxArchiveMemberBytes) {
+        warningCodes.push("ARCHIVE_MEMBER_SKIPPED");
+        continue;
+      }
+      if (
+        entry.compressedSize > 0 &&
+        entry.uncompressedSize / entry.compressedSize > context.limits.maxCompressionRatio
+      ) {
+        warningCodes.push("ARCHIVE_MEMBER_SKIPPED");
+        continue;
+      }
+
+      let memberBytes: Uint8Array;
+      try {
+        memberBytes = await entry.getData(new Uint8ArrayWriter(), {
+          useWebWorkers: false,
+          checkCrc32: true,
+          ...(context.password !== undefined ? { password: context.password } : {}),
+        });
+      } catch (error) {
+        const mapped = mapZipError(error, context.password !== undefined);
+        if (mapped) throw mapped;
+        warningCodes.push("ARCHIVE_MEMBER_PARSE_ERROR");
+        continue;
+      }
+
+      if (memberBytes.byteLength > context.limits.maxArchiveMemberBytes) {
+        warningCodes.push("ARCHIVE_MEMBER_SKIPPED");
+        continue;
+      }
+      totalBytes += memberBytes.byteLength;
+      if (totalBytes > context.limits.maxArchiveTotalBytes) {
+        throw new ParserError("RESOURCE_LIMIT_EXCEEDED", {
+          detail: `arşiv açılmış toplam boyut ${totalBytes}, sınır ${context.limits.maxArchiveTotalBytes}`,
+        });
+      }
+
+      const memberSha256 = await sha256Hex(memberBytes);
+
+      if (startsWith(memberBytes, ZIP_SIGNATURE) && !isOoxmlZipContainer(memberBytes)) {
+        if (depth + 1 > context.limits.maxArchiveDepth) {
+          warningCodes.push("ARCHIVE_NESTED_UNSUPPORTED");
+          continue;
+        }
+        const nested = await previewArchive(
+          {
+            ...context,
+            fileName: entry.filename,
+            fileFormat: "zip",
+            fileSha256: memberSha256,
+            bytes: memberBytes,
+            maxUnits: context.maxUnits - units.length,
+          },
+          memberBytes,
+          depth + 1,
+          memberPath,
+          innerAdapters,
+        );
+        warningCodes.push(...nested.warningCodes);
+        for (const unit of nested.units) {
+          if (units.length >= context.maxUnits) break;
+          units.push({ ...unit, kind: "archive_member" });
+        }
+        continue;
+      }
+
+      const detected = await detectInnerAdapter(
+        context,
+        entry.filename,
+        memberBytes,
+        innerAdapters,
+      );
+      if (!detected) {
+        warningCodes.push("ARCHIVE_MEMBER_UNSUPPORTED");
+        continue;
+      }
+      if (!detected.adapter.preview) {
+        warningCodes.push("PREVIEW_UNSUPPORTED");
+        continue;
+      }
+
+      const innerContext: AdapterPreviewContext = {
+        ...context,
+        fileName: entry.filename,
+        fileFormat: detected.format,
+        fileSha256: memberSha256,
+        bytes: memberBytes,
+        maxUnits: context.maxUnits - units.length,
+      };
+
+      try {
+        const result = await detected.adapter.preview(innerContext);
+        warningCodes.push(...result.warningCodes);
+        for (const unit of result.units) {
+          if (units.length >= context.maxUnits) break;
+          const unitName = unit.kind === "csv" ? memberPath : `${memberPath} / ${unit.name}`;
+          units.push({ ...unit, kind: "archive_member", name: unitName });
+        }
+      } catch (error) {
+        if (error instanceof ParserError) {
+          if (
+            error.code === "CANCELLED" ||
+            error.code === "PASSWORD_REQUIRED" ||
+            error.code === "WRONG_PASSWORD" ||
+            error.code === "ENCRYPTION_UNSUPPORTED" ||
+            error.code === "RESOURCE_LIMIT_EXCEEDED"
+          ) {
+            throw error;
+          }
+        }
+        warningCodes.push("ARCHIVE_MEMBER_PARSE_ERROR");
+      }
+    }
+  } finally {
+    await reader.close();
+  }
+
+  return { format: "zip", units, warningCodes: [...new Set(warningCodes)] };
+}
+
 export function createZipAdapter(options: ZipAdapterOptions = {}): ParserAdapter {
   const innerAdapters = options.innerAdapters ?? DEFAULT_INNER_ADAPTERS;
   return {
@@ -429,6 +597,19 @@ export function createZipAdapter(options: ZipAdapterOptions = {}): ParserAdapter
         throw new ParserError("CANCELLED");
       }
       yield* parseArchive(context, context.bytes, 0, null, innerAdapters);
+    },
+    preview(context: AdapterPreviewContext): Promise<HeaderPreviewResult> {
+      if (!context.profile) {
+        return Promise.reject(
+          new ParserError("COLUMN_MAPPING_MISSING", {
+            detail: "ZIP içindeki kayıt tabloları için operatör profili gerekli",
+          }),
+        );
+      }
+      if (context.signal.aborted) {
+        return Promise.reject(new ParserError("CANCELLED"));
+      }
+      return previewArchive(context, context.bytes, 0, null, innerAdapters);
     },
   };
 }

@@ -9,6 +9,9 @@ import {
   type AdapterCapabilities,
   type AdapterEvent,
   type AdapterParseContext,
+  type AdapterPreviewContext,
+  type HeaderPreviewResult,
+  type HeaderPreviewUnit,
   type ParserAdapter,
   type ProbeContext,
   type ProbeResult,
@@ -92,6 +95,8 @@ interface PdfHeaderColumn {
   x0: number;
   x1: number;
   center: number;
+  cellStart: number;
+  cellEnd: number;
 }
 
 interface PdfHeader {
@@ -99,6 +104,7 @@ interface PdfHeader {
   columns: PdfHeaderColumn[];
   columnMap: Map<ProfileField, number>;
   ambiguous: boolean;
+  ambiguousFields: ProfileField[];
 }
 
 function startsWith(bytes: Uint8Array, signature: readonly number[]): boolean {
@@ -221,8 +227,16 @@ function headerMatch(
 ): {
   columns: PdfHeaderColumn[];
   ambiguous: boolean;
+  ambiguousFields: ProfileField[];
 } | null {
-  const matches: { field: ProfileField; x0: number; x1: number }[] = [];
+  const matches: {
+    field: ProfileField;
+    x0: number;
+    x1: number;
+    cellStart: number;
+    cellEnd: number;
+  }[] = [];
+  const ambiguousFields = new Set<ProfileField>();
   let index = 0;
 
   while (index < line.cells.length) {
@@ -241,6 +255,7 @@ function headerMatch(
           best = { field: column.field, length, ambiguous: false };
         } else if (length === best.length && column.field !== best.field) {
           best.ambiguous = true;
+          ambiguousFields.add(column.field);
         }
       }
     }
@@ -249,8 +264,15 @@ function headerMatch(
       const first = line.cells[index];
       const last = line.cells[index + best.length - 1];
       if (first && last) {
-        matches.push({ field: best.field, x0: first.x0, x1: last.x1 });
+        matches.push({
+          field: best.field,
+          x0: first.x0,
+          x1: last.x1,
+          cellStart: index,
+          cellEnd: index + best.length - 1,
+        });
       }
+      if (best.ambiguous) ambiguousFields.add(best.field);
       index += best.length;
     } else {
       index += 1;
@@ -259,7 +281,10 @@ function headerMatch(
 
   const seen = new Set<ProfileField>();
   const unique = matches.filter((match) => {
-    if (seen.has(match.field)) return false;
+    if (seen.has(match.field)) {
+      ambiguousFields.add(match.field);
+      return false;
+    }
     seen.add(match.field);
     return true;
   });
@@ -267,13 +292,16 @@ function headerMatch(
 
   unique.sort((left, right) => left.x0 - right.x0);
   return {
-    ambiguous: matches.length !== unique.length,
+    ambiguous: matches.length !== unique.length || ambiguousFields.size > 0,
+    ambiguousFields: [...ambiguousFields],
     columns: unique.map((match, columnIndex) => ({
       field: match.field,
       index: columnIndex,
       x0: match.x0,
       x1: match.x1,
       center: (match.x0 + match.x1) / 2,
+      cellStart: match.cellStart,
+      cellEnd: match.cellEnd,
     })),
   };
 }
@@ -292,6 +320,7 @@ function findHeader(
       columns: matched.columns,
       columnMap: new Map(matched.columns.map((column) => [column.field, column.index])),
       ambiguous: matched.ambiguous,
+      ambiguousFields: matched.ambiguousFields,
     };
   }
 
@@ -322,6 +351,7 @@ function findHeader(
     columns: best.matched.columns,
     columnMap: new Map(best.matched.columns.map((column) => [column.field, column.index])),
     ambiguous: tie || best.matched.ambiguous,
+    ambiguousFields: best.matched.ambiguousFields,
   };
 }
 
@@ -517,6 +547,166 @@ async function probe(context: ProbeContext): Promise<ProbeResult> {
   return { score: 0, format: "pdf", reasonCodes: ["NO_SIGNATURE"] };
 }
 
+function loadDocument(context: AdapterParseContext, options: PdfAdapterOptions) {
+  return getDocument({
+    data: context.bytes.slice(),
+    useSystemFonts: false,
+    disableFontFace: true,
+    useWorkerFetch: false,
+    ...(options.standardFontDataUrl !== undefined
+      ? { standardFontDataUrl: options.standardFontDataUrl }
+      : {}),
+    ...(options.cMapUrl !== undefined ? { cMapUrl: options.cMapUrl, cMapPacked: true } : {}),
+    ...(context.password !== undefined ? { password: context.password } : {}),
+  });
+}
+
+function emptyPagePreview(pageNumber: number, truncated: boolean): HeaderPreviewUnit {
+  return {
+    kind: "pdf_page",
+    name: `sayfa ${pageNumber}`,
+    pageNumber,
+    sheetIndex: null,
+    headerRowIndex: null,
+    headers: [],
+    columns: [],
+    matchedFields: [],
+    ambiguousFields: [],
+    unmatchedColumns: [],
+    truncated,
+  };
+}
+
+async function previewDocument(
+  context: AdapterPreviewContext,
+  pdf: PDFDocumentProxy,
+): Promise<HeaderPreviewResult> {
+  if (!context.profile) {
+    throw new ParserError("COLUMN_MAPPING_MISSING", {
+      detail: "PDF önizlemesi için operatör profili gerekli",
+    });
+  }
+  if (pdf.numPages > context.limits.maxPdfPages) {
+    throw new ParserError("RESOURCE_LIMIT_EXCEEDED", {
+      detail: `sayfa sayısı ${pdf.numPages}, sınır ${context.limits.maxPdfPages}`,
+    });
+  }
+
+  const warningCodes: string[] = [];
+  const units: HeaderPreviewUnit[] = [];
+  const pageLimit = Math.min(pdf.numPages, context.maxUnits);
+
+  for (let pageNumber = 1; pageNumber <= pageLimit; pageNumber += 1) {
+    if (context.signal.aborted) throw new ParserError("CANCELLED");
+    const page = await pdf.getPage(pageNumber);
+    const content = await page.getTextContent();
+    const items = (content.items as unknown as PdfTextItem[]).filter(
+      (item) => typeof item.str === "string",
+    );
+    const words = items.flatMap((item, itemIndex) => splitItem(item, itemIndex));
+    const lines = groupLines(words);
+    const truncated = pdf.numPages > context.maxUnits || lines.length > context.maxRows;
+
+    if (lines.length === 0) {
+      warningCodes.push("HEADER_NOT_FOUND");
+      units.push(emptyPagePreview(pageNumber, truncated));
+      continue;
+    }
+
+    const header = findHeader(lines.slice(0, context.maxRows), context.profile);
+    if (!header) {
+      warningCodes.push("HEADER_NOT_FOUND");
+      const firstLine = lines[0];
+      const headers = (firstLine?.cells ?? [])
+        .slice(0, context.maxColumns)
+        .map((cell) => cell.text);
+      units.push({
+        kind: "pdf_page",
+        name: `sayfa ${pageNumber}`,
+        pageNumber,
+        sheetIndex: null,
+        headerRowIndex: null,
+        headers,
+        columns: headers.map((text, index) => ({
+          index,
+          header: text.trim() === "" ? null : text,
+          field: null,
+          ambiguous: false,
+        })),
+        matchedFields: [],
+        ambiguousFields: [],
+        unmatchedColumns: headers.filter((text) => text.trim() !== ""),
+        truncated,
+      });
+      continue;
+    }
+
+    if (header.ambiguous) warningCodes.push("HEADER_AMBIGUOUS");
+    const line = lines[header.lineIndex];
+    const cells = (line?.cells ?? []).slice(0, context.maxColumns);
+    const fieldByCell = new Map<number, ProfileField>();
+    for (const column of header.columns) {
+      for (let cellIndex = column.cellStart; cellIndex <= column.cellEnd; cellIndex += 1) {
+        fieldByCell.set(cellIndex, column.field);
+      }
+    }
+
+    const headers = cells.map((cell) => cell.text);
+    const matchedFields = [...new Set(header.columns.map((column) => column.field))];
+    units.push({
+      kind: "pdf_page",
+      name: `sayfa ${pageNumber}`,
+      pageNumber,
+      sheetIndex: null,
+      headerRowIndex: header.lineIndex + 1,
+      headers,
+      columns: cells.map((cell, index) => {
+        const field = fieldByCell.get(index) ?? null;
+        return {
+          index,
+          header: cell.text.trim() === "" ? null : cell.text,
+          field,
+          ambiguous: field !== null && header.ambiguousFields.includes(field),
+        };
+      }),
+      matchedFields,
+      ambiguousFields: header.ambiguousFields,
+      unmatchedColumns: cells
+        .filter((_, index) => !fieldByCell.has(index))
+        .map((cell) => cell.text)
+        .filter((text) => text.trim() !== ""),
+      truncated: truncated || (line?.cells.length ?? 0) > context.maxColumns,
+    });
+  }
+
+  return { format: "pdf", units, warningCodes: [...new Set(warningCodes)] };
+}
+
+async function previewWithTask(
+  context: AdapterPreviewContext,
+  loadingTask: ReturnType<typeof getDocument>,
+): Promise<HeaderPreviewResult> {
+  let pdf: PDFDocumentProxy;
+  try {
+    pdf = await loadingTask.promise;
+  } catch (error) {
+    if (isPasswordException(error)) {
+      if (context.password === undefined) {
+        throw new ParserError("PASSWORD_REQUIRED");
+      }
+      throw new ParserError("WRONG_PASSWORD");
+    }
+    throw new ParserError("FILE_CORRUPT", {
+      ...(error instanceof Error ? { detail: error.message } : {}),
+    });
+  }
+  try {
+    return await previewDocument(context, pdf);
+  } finally {
+    await loadingTask.destroy();
+  }
+}
+
 export function createPdfAdapter(options: PdfAdapterOptions = {}): ParserAdapter {
   if (options.workerSrc) {
     GlobalWorkerOptions.workerSrc = options.workerSrc;
@@ -532,18 +722,12 @@ export function createPdfAdapter(options: PdfAdapterOptions = {}): ParserAdapter
     },
     probe,
     async *parse(context: AdapterParseContext): AsyncGenerator<AdapterEvent, void, unknown> {
-      const loadingTask = getDocument({
-        data: context.bytes.slice(),
-        useSystemFonts: false,
-        disableFontFace: true,
-        useWorkerFetch: false,
-        ...(options.standardFontDataUrl !== undefined
-          ? { standardFontDataUrl: options.standardFontDataUrl }
-          : {}),
-        ...(options.cMapUrl !== undefined ? { cMapUrl: options.cMapUrl, cMapPacked: true } : {}),
-        ...(context.password !== undefined ? { password: context.password } : {}),
-      });
+      const loadingTask = loadDocument(context, options);
       yield* parseWithTask(context, loadingTask, options.ocr);
+    },
+    async preview(context: AdapterPreviewContext): Promise<HeaderPreviewResult> {
+      const loadingTask = loadDocument(context, options);
+      return previewWithTask(context, loadingTask);
     },
   };
 }
@@ -754,6 +938,7 @@ async function* parseDocument(
         columns: previousHeader.columns,
         columnMap: previousHeader.columnMap,
         ambiguous: previousHeader.ambiguous,
+        ambiguousFields: previousHeader.ambiguousFields,
       };
     }
     if (header && header.lineIndex >= 0) {

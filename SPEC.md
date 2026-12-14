@@ -659,7 +659,7 @@ Her JSONL satırı aşağıdaki yapıda tek bir kayıt nesnesi taşır. Ana alan
 
 ```json
 {
-  "sema_surumu": "1.1.0",
+  "sema_surumu": "1.2.0",
   "kayit_id": "sha256-tabanli-kararli-kimlik",
   "kaynak": {
     "dosya_adi": "sentetik-ornek.pdf",
@@ -709,6 +709,12 @@ Her JSONL satırı aşağıdaki yapıda tek bir kayıt nesnesi taşır. Ana alan
     "ham": null,
     "saniye": null
   },
+  "veri_miktari": {
+    "ham": "<ham-veri-miktari>",
+    "bayt": null,
+    "birim": null,
+    "okunamadi": false
+  },
   "ham_veri": {
     "cikarilan_satir": "<okunan-ham-satir>",
     "hucreler": null
@@ -733,6 +739,7 @@ Her JSONL satırı aşağıdaki yapıda tek bir kayıt nesnesi taşır. Ana alan
 | `taraflar`      | object | Ham ve doğrulanmış iletişim numaraları               |
 | `zaman`         | object | Ham/yerel/UTC zaman ve saat dilimi kaynağı           |
 | `sure`          | object | Ham süre ve saniye karşılığı                         |
+| `veri_miktari`  | object | Veri oturumu miktarı; uygulanamazsa alan yoktur      |
 | `ham_veri`      | object | Kaynaktan çıkarılan ham metin/hücreler               |
 | `kalite`        | object | Kabul/inceleme durumu ve uyarılar                    |
 
@@ -795,6 +802,17 @@ Her JSONL satırı aşağıdaki yapıda tek bir kayıt nesnesi taşır. Ana alan
 | -------- | ------------ | ----------------------------------------------- |
 | `ham`    | string/null  | Kaynaktaki özgün süre                           |
 | `saniye` | integer/null | Saniye; açık sıfır `0`, eksik/bilinmeyen `null` |
+
+#### `veri_miktari`
+
+| Alan        | Tür          | Anlam                                                          |
+| ----------- | ------------ | -------------------------------------------------------------- |
+| `ham`       | string/null  | Kaynaktaki özgün veri miktarı                                  |
+| `bayt`      | integer/null | Birimden bağımsız normalize bayt değeri                        |
+| `birim`     | string/null  | Tanınan birim (`bayt`, `kb`, `mb`, `gb`, `tb`, `kib`, `mib` …) |
+| `okunamadi` | boolean      | Ham değer bayt değerine dönüştürülemediyse `true`              |
+
+`veri_miktari` yalnız veri oturumlarında veya kaynakta veri miktarı sütunu bulunduğunda yazılır. Diğer kayıtlarda alan hiç bulunmaz; bu "uygulanamaz" anlamına gelir. Boş hücre `ham: null`, `bayt: null`, `okunamadi: false` üretir. Kaynakta açık `0` değeri `bayt: 0` olur. Okunamayan değer `0` yapılmaz; `bayt: null`, `okunamadi: true` ve `DATA_VOLUME_UNREADABLE` uyarısı üretilir. Birim belirtilmemiş sayısal değer bayt kabul edilir. Türkçe yazımda nokta binlik, virgül ondalık ayırıcıdır; `kb`/`mb`/`gb`/`tb` ondalık (1000), `kib`/`mib`/`gib`/`tib` ikili (1024) çarpan kullanır.
 
 #### `ham_veri`
 
@@ -859,6 +877,8 @@ Bu bileşenlerden oluşturulan normalleştirilmiş kimlik girdisi SHA-256 ile ö
 - Ayırıcı açıkça `,` veya kullanıcının seçtiği değer olur.
 - Hücrelerde formül enjeksiyonuna yol açabilecek `=`, `+`, `-`, `@` başlangıçlı içerik güvenli dışa aktarma politikasına göre kaçışlanmalı/korunmalıdır. Ham değer değiştirilmeden JSONL'de tutulur; CSV'deki güvenli görüntüleme dönüşümü ayrı belgelenir.
 - Kullanıcıya gösterilen kolon adları Türkçe olur. Programlama amacıyla SDK üzerinden alınan iç nesne alanları İngilizce kalabilir.
+- Dışa aktarma isteğe bağlı maskeleme sunmalıdır: `maskParties` taraf ham/E.164 alanlarını maskeler; `includeRawData` verilmezse `maskParties` açıkken ham satır/hücreler de çıkarılır. Ham veriyi açıkça isteyen kullanıcı `includeRawData: true` vermelidir. Maskeleme durumu `numara_maskelendi` ve `ham_veri_dahil_edildi` alanlarıyla makine tarafından okunabilir olmalıdır.
+- Maskeleme varsayılan olarak kapalıdır; ham veri içeren çıktı için kullanıcıya açık uyarı gösterilir.
 
 ### 21.3 `manifest.json`
 
@@ -870,7 +890,7 @@ Her dosya/iş için ayrı manifest oluşturulur. Manifest alan adları da Türk�
   "is_kimligi": "<uuid>",
   "uygulama_surumu": "<semver>",
   "ayristirici_surumu": "<semver>",
-  "sema_surumu": "1.1.0",
+  "sema_surumu": "1.2.0",
   "olusturulma_zamani_utc": "<ISO-8601-UTC>",
   "disa_aktarim_dili": "tr-TR",
   "kaynak_dosya": {
@@ -910,6 +930,17 @@ Her dosya/iş için ayrı manifest oluşturulur. Manifest alan adları da Türk�
 ```
 
 Manifest içinde abone numarası, kullanıcı adı, arama kriteri gibi kaynak üstverisi varsayılan olarak saklanmaz. Yalnız teknik işleme/izlenebilirlik bilgileri tutulur. Atlanan satırın ham metni kişisel veri içerebileceği için `atlanan_ogeler` varsayılan olarak konum + sınıf + neden kodu taşır; ham metin içeriğini eklemek için ayrı, açık kullanıcı tercihi gerekir.
+
+### 21.4 Başlık ve sütun önizlemesi
+
+Ayrıştırıcı, tam kayıt üretmeden kaynak birimlerinin başlık bilgisini döndürebilmelidir. CSV, XLSX/XLS, PDF ve ZIP için ortak tipli önizleme API'si sunulur. Her kaynak birimi için en az şunlar döner:
+
+- kaynak birim türü ve adı (dosya, çalışma sayfası, PDF sayfası, arşiv üyesi);
+- başlık satırı sırası; bulunamazsa `null`;
+- başlık hücreleri;
+- eşleşen profil alanları, belirsiz alanlar ve eşleşmeyen sütunlar.
+
+Önizleme `maxUnits`, `maxRows` ve `maxColumns` ile sınırlandırılır ve kısaltıldığını `truncated` ile bildirir. Başlık bulunamazsa `HEADER_NOT_FOUND`, belirsizse `HEADER_AMBIGUOUS` uyarı kodu korunur. Önizleme kayıt muhasebesi, manifest veya dışa aktarma dosyası üretmez; kaynak veriyi değiştirmez ve hiçbir uzak servise göndermez.
 
 # BÖLÜM F — NUMARA, ZAMAN, KOD SÖZLÜĞÜ VE KAYIT MANTIĞI
 

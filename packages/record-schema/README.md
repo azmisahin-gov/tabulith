@@ -5,5 +5,7 @@ Tabulith kayıt modelinin, Türkçe dışa aktarma şemasının, uyarı kataloğ
 - SDK iç modeli İngilizce tanımlayıcılar kullanır.
 - JSONL/CSV çıktısı Türkçe ASCII `snake_case` alan adları kullanır.
 - İki katman arasındaki dönüşüm yalnız `toExportRecord()` üzerinden yapılır.
+- `maskExportRecord()` dışa aktarma öncesi taraf ve ham veri maskelemesini tek noktada yapar.
+- `veri_miktari` isteğe bağlıdır; uygulanamaz kayıtlarda alan yazılmaz.
 
-Şema sürümü: `1.1.0`.
+Şema sürümü: `1.2.0`.

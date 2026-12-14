@@ -13,7 +13,8 @@ operatör adı veya sütun sırası sabit kodlanmaz.
 - `durationFormat`: `hh:mm:ss`, `mm:ss` veya `seconds`.
 - `delimiter`, `encodings`: CSV ayırıcısı ve izin verilen kodlamalar.
 - `headerRow`: başlık satırı (1 tabanlı) veya `null` (ilk 10 satırda aranır).
-- `columns`: alan → alternatif başlık listesi.
+- `columns`: alan → alternatif başlık listesi. `dataVolume` veri oturumu miktarı sütununu
+  temsil eder.
 - `footerPatterns`: altbilgi/lejant başlangıçları.
 - `dictionary`: sürümlü kod sözlüğü.
 - `validFrom`, `validTo`: profilin geçerlilik tarih aralığı; bilinmiyorsa `null`.
@@ -38,6 +39,7 @@ Genel Türk telekom profili şunları tanımlar:
 - `dd.MM.yyyy`, `HH:mm:ss`, `dd.MM.yyyy HH:mm:ss`.
 - `hh:mm:ss` süre biçimi.
 - Türkçe ve ASCII sütun başlığı alternatifleri.
+- `veri miktarı`, `veri hacmi`, `tüketim` ve birimli varyantları `dataVolume` alanına eşler.
 - SES/SMS/MMS/VERİ ve MO/MT/GELEN/GİDEN kodları.
 
 Bu profil resmî bir operatör şartnamesi değildir. Yeni operatör profili eklenirken sütun

@@ -5,7 +5,7 @@ dönüştüren yerel-öncelikli bir PWA ve TypeScript SDK ailesidir.
 
 > **Canlı uygulama:** https://azmisahin-gov.github.io/tabulith/
 >
-> **Sürüm:** 1.1.6
+> **Sürüm:** 1.2.0
 >
 > **Durum:** CSV, XLSX, şifreli XLSX/OOXML (Agile/Standard), XLS (BIFF8), metin tabanlı PDF,
 > taranmış PDF/OCR, ZIP, şifreli PDF ve şifreli ZIP (ZipCrypto/AES) Chromium uçtan uca
@@ -40,20 +40,20 @@ oluşturulur ve yalnız sizin başlattığınız indirme ile kaydedilir.
 
 ## Paketler
 
-| Paket                          | Görev                                                               |
-| ------------------------------ | ------------------------------------------------------------------- |
-| `@tabulith/record-schema`      | Türkçe kayıt/manifest tipleri, uyarı kataloğu, dönüşüm ve doğrulama |
-| `@tabulith/parser-core`        | Adaptör orkestrasyonu, olay akışı, iptal, muhasebe, manifest        |
-| `@tabulith/adapter-csv`        | CSV kodlama, ayırıcı ve mantıksal satır ayrıştırma                  |
-| `@tabulith/adapter-xlsx`       | XLSX/XLS (BIFF) çalışma sayfaları, şifreli OOXML, formül önbelleği  |
-| `@tabulith/adapter-pdf`        | PDF.js metin katmanı, kelime koordinatları, sayfa muhasebesi, OCR   |
-| `@tabulith/adapter-ocr`        | Tesseract.js motoru, dil paketi manifesti ve SHA-256 doğrulaması    |
-| `@tabulith/adapter-zip`        | Güvenli ZIP açma, kota, ZipCrypto/AES ve iç içe arşiv               |
-| `@tabulith/profile-telecom-tr` | Genel ve operatör bazlı sentetik Türk telekom profilleri            |
-| `@tabulith/validation`         | Kayıt, manifest ve sayım doğrulaması                                |
-| `@tabulith/export-jsonl`       | Türkçe alan adlarıyla JSONL                                         |
-| `@tabulith/export-csv`         | Türkçe sütun başlıklarıyla güvenli CSV                              |
-| `@tabulith/worker-protocol`    | UI ↔ Web Worker mesaj sözleşmesi                                    |
+| Paket                          | Görev                                                              |
+| ------------------------------ | ------------------------------------------------------------------ |
+| `@tabulith/record-schema`      | Türkçe kayıt/manifest tipleri, maskeleme, katalog ve doğrulama     |
+| `@tabulith/parser-core`        | Adaptör orkestrasyonu, olay akışı, önizleme, iptal ve manifest     |
+| `@tabulith/adapter-csv`        | CSV kodlama, ayırıcı ve mantıksal satır ayrıştırma                 |
+| `@tabulith/adapter-xlsx`       | XLSX/XLS (BIFF) çalışma sayfaları, şifreli OOXML, formül önbelleği |
+| `@tabulith/adapter-pdf`        | PDF.js metin katmanı, kelime koordinatları, sayfa muhasebesi, OCR  |
+| `@tabulith/adapter-ocr`        | Tesseract.js motoru, dil paketi manifesti ve SHA-256 doğrulaması   |
+| `@tabulith/adapter-zip`        | Güvenli ZIP açma, kota, ZipCrypto/AES ve iç içe arşiv              |
+| `@tabulith/profile-telecom-tr` | Genel ve operatör bazlı sentetik Türk telekom profilleri           |
+| `@tabulith/validation`         | Kayıt, manifest ve sayım doğrulaması                               |
+| `@tabulith/export-jsonl`       | Türkçe alan adlarıyla JSONL ve isteğe bağlı maskeleme              |
+| `@tabulith/export-csv`         | Türkçe sütun başlıklarıyla güvenli CSV ve isteğe bağlı maskeleme   |
+| `@tabulith/worker-protocol`    | UI ↔ Web Worker mesaj sözleşmesi                                   |
 
 ## Belgeler
 
@@ -67,6 +67,7 @@ oluşturulur ve yalnız sizin başlattığınız indirme ile kaydedilir.
 - [1.1.4 sürüm notları](docs/release-notes-1.1.4.md)
 - [1.1.5 sürüm notları](docs/release-notes-1.1.5.md)
 - [1.1.6 sürüm notları](docs/release-notes-1.1.6.md)
+- [1.2.0 sürüm notları](docs/release-notes-1.2.0.md)
 - [Veri şeması](docs/data-schema.md)
 - [Desteklenen biçimler](docs/supported-formats.md)
 - [Gizlilik](docs/privacy.md)

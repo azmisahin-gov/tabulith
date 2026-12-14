@@ -7,14 +7,16 @@ import {
   type ZipWriterAddDataOptions,
 } from "@zip.js/zip.js";
 import {
+  ParserError,
   bytesInputSource,
   createParser,
+  type ParserAdapter,
   type ParserEvent,
   type ProcessingLimits,
 } from "@tabulith/parser-core";
 import { telecomTrProfile } from "@tabulith/profile-telecom-tr";
 import { toExportRecord, type ExportRecord, type Manifest } from "@tabulith/record-schema";
-import { zipAdapter } from "./adapter.js";
+import { createZipAdapter, zipAdapter } from "./adapter.js";
 
 interface Member {
   name: string;
@@ -255,5 +257,240 @@ describe("ZIP adaptörü", () => {
         (event) => event.type === "warning" && event.code === "ARCHIVE_MEMBER_PARSE_ERROR",
       ),
     ).toBe(true);
+  });
+});
+
+interface PreviewOptions {
+  profile?: typeof telecomTrProfile | null;
+  limits?: Partial<ProcessingLimits>;
+  password?: string;
+  maxUnits?: number;
+  signal?: AbortSignal;
+  adapters?: readonly ParserAdapter[];
+}
+
+async function previewZip(bytes: Uint8Array, options: PreviewOptions = {}) {
+  const parser = createParser({ adapters: options.adapters ?? [zipAdapter] });
+  return parser.preview({
+    input: bytesInputSource("arsiv.zip", bytes),
+    profile: options.profile === undefined ? telecomTrProfile : options.profile,
+    ...(options.limits !== undefined ? { limits: options.limits } : {}),
+    ...(options.password !== undefined ? { password: options.password } : {}),
+    ...(options.maxUnits !== undefined ? { maxUnits: options.maxUnits } : {}),
+    ...(options.signal !== undefined ? { signal: options.signal } : {}),
+  });
+}
+
+describe("ZIP başlık önizlemesi", () => {
+  it("CSV üyesinin başlık hücrelerini arşiv üyesi birimi olarak döndürür", async () => {
+    const archive = await makeZip([{ name: "kayitlar/temel.csv", bytes: csvFixture() }]);
+    const result = await previewZip(archive);
+    const unit = result.units[0];
+    expect(unit?.kind).toBe("archive_member");
+    expect(unit?.name).toBe("kayitlar/temel.csv");
+    expect(unit?.headers).toContain("Arayan");
+    expect(unit?.matchedFields).toContain("caller");
+    expect(result.warningCodes).not.toContain("HEADER_NOT_FOUND");
+  });
+
+  it("çalışma sayfası üyesinde birim adını üye ve sayfa adıyla birleştirir", async () => {
+    const archive = await makeZip([{ name: "kitap.xlsx", bytes: xlsxFixture() }]);
+    const result = await previewZip(archive);
+    expect(result.units.length).toBeGreaterThan(0);
+    expect(result.units[0]?.kind).toBe("archive_member");
+    expect(result.units[0]?.name).toMatch(/^kitap\.xlsx \/ /);
+  });
+
+  it("yol kaçışı içeren üyeyi önizlemede işlemez", async () => {
+    const archive = await makeZip([{ name: "../kacis.csv", bytes: csvFixture() }]);
+    const result = await previewZip(archive);
+    expect(result.units).toHaveLength(0);
+    expect(result.warningCodes).toContain("ARCHIVE_UNSAFE_PATH");
+  });
+
+  it("desteklenmeyen üyeyi önizlemede raporlar", async () => {
+    const archive = await makeZip([
+      { name: "bilinmeyen.bin", bytes: new Uint8Array([0, 1, 2, 3, 0, 255]) },
+    ]);
+    const result = await previewZip(archive);
+    expect(result.units).toHaveLength(0);
+    expect(result.warningCodes).toContain("ARCHIVE_MEMBER_UNSUPPORTED");
+  });
+
+  it("iç içe arşiv üyesini önizler", async () => {
+    const inner = await makeZip([{ name: "temel.csv", bytes: csvFixture() }]);
+    const outer = await makeZip([{ name: "ic.zip", bytes: inner }]);
+    const result = await previewZip(outer);
+    expect(result.units[0]?.kind).toBe("archive_member");
+    expect(result.units[0]?.name).toBe("ic.zip!/temel.csv");
+    expect(result.units[0]?.headers).toContain("Arayan");
+  });
+
+  it("iç içe arşiv derinlik sınırını uygular", async () => {
+    const inner = await makeZip([{ name: "temel.csv", bytes: csvFixture() }]);
+    const outer = await makeZip([{ name: "ic.zip", bytes: inner }]);
+    const result = await previewZip(outer, { limits: { maxArchiveDepth: 0 } });
+    expect(result.units).toHaveLength(0);
+    expect(result.warningCodes).toContain("ARCHIVE_NESTED_UNSUPPORTED");
+  });
+
+  it("birim sayısı sınırını uygular", async () => {
+    const archive = await makeZip([
+      { name: "a.csv", bytes: csvFixture() },
+      { name: "b.csv", bytes: csvFixture() },
+    ]);
+    const result = await previewZip(archive, { maxUnits: 1 });
+    expect(result.units).toHaveLength(1);
+  });
+
+  it("üye sayısı sınırını uygular", async () => {
+    const archive = await makeZip([
+      { name: "a.csv", bytes: csvFixture() },
+      { name: "b.csv", bytes: csvFixture() },
+    ]);
+    await expect(previewZip(archive, { limits: { maxArchiveMembers: 1 } })).rejects.toThrow(
+      /sınır/i,
+    );
+  });
+
+  it("üye boyutu sınırını uygular", async () => {
+    const archive = await makeZip([{ name: "a.csv", bytes: csvFixture() }]);
+    const result = await previewZip(archive, { limits: { maxArchiveMemberBytes: 10 } });
+    expect(result.warningCodes).toContain("ARCHIVE_MEMBER_SKIPPED");
+  });
+
+  it("sıkıştırma oranı sınırını uygular", async () => {
+    const archive = await makeZip([{ name: "a.csv", bytes: csvFixture() }]);
+    const result = await previewZip(archive, { limits: { maxCompressionRatio: 1 } });
+    expect(result.warningCodes).toContain("ARCHIVE_MEMBER_SKIPPED");
+  });
+
+  it("açılmış toplam boyut sınırını uygular", async () => {
+    const archive = await makeZip([{ name: "a.csv", bytes: csvFixture() }]);
+    await expect(previewZip(archive, { limits: { maxArchiveTotalBytes: 1 } })).rejects.toThrow(
+      /sınır/i,
+    );
+  });
+
+  it("şifreli arşivde eksik parolayı reddeder", async () => {
+    const archive = await makeZip([
+      { name: "temel.csv", bytes: csvFixture(), options: { password: "gizli-parola" } },
+    ]);
+    await expect(previewZip(archive)).rejects.toThrow(/parola/i);
+  });
+
+  it("profil yoksa önizlemeyi reddeder", async () => {
+    const archive = await makeZip([{ name: "a.csv", bytes: csvFixture() }]);
+    await expect(previewZip(archive, { profile: null })).rejects.toThrow(/profil/i);
+  });
+
+  it("iptal edilmiş sinyalde önizlemeyi reddeder", async () => {
+    const archive = await makeZip([{ name: "a.csv", bytes: csvFixture() }]);
+    const controller = new AbortController();
+    controller.abort();
+    await expect(previewZip(archive, { signal: controller.signal })).rejects.toThrow(/iptal/i);
+  });
+
+  it("iç adaptör önizleme desteklemiyorsa raporlar", async () => {
+    const noPreviewAdapter: ParserAdapter = {
+      id: "no-preview",
+      version: "1.0.0",
+      supportedFormats: ["csv"],
+      capabilities: {
+        password: false,
+        ocr: false,
+        streaming: true,
+        worker: true,
+        formats: ["csv"],
+      },
+      probe: async () => ({ score: 90, format: "csv", reasonCodes: ["TEST"] }),
+      async *parse() {},
+    };
+    const archive = await makeZip([{ name: "a.csv", bytes: csvFixture() }]);
+    const result = await previewZip(archive, {
+      adapters: [createZipAdapter({ innerAdapters: [noPreviewAdapter] })],
+    });
+    expect(result.warningCodes).toContain("PREVIEW_UNSUPPORTED");
+  });
+
+  it("iç adaptör hatasını üye ayrıştırma hatası olarak raporlar", async () => {
+    const throwingAdapter: ParserAdapter = {
+      id: "throwing",
+      version: "1.0.0",
+      supportedFormats: ["csv"],
+      capabilities: {
+        password: false,
+        ocr: false,
+        streaming: true,
+        worker: true,
+        formats: ["csv"],
+      },
+      probe: async () => ({ score: 90, format: "csv", reasonCodes: ["TEST"] }),
+      async *parse() {},
+      preview: async () => {
+        throw new ParserError("PARSE_ERROR");
+      },
+    };
+    const archive = await makeZip([{ name: "a.csv", bytes: csvFixture() }]);
+    const result = await previewZip(archive, {
+      adapters: [createZipAdapter({ innerAdapters: [throwingAdapter] })],
+    });
+    expect(result.warningCodes).toContain("ARCHIVE_MEMBER_PARSE_ERROR");
+  });
+
+  it("iç adaptörün ölümcül hatasını yukarı taşır", async () => {
+    const fatalAdapter: ParserAdapter = {
+      id: "fatal",
+      version: "1.0.0",
+      supportedFormats: ["csv"],
+      capabilities: {
+        password: false,
+        ocr: false,
+        streaming: true,
+        worker: true,
+        formats: ["csv"],
+      },
+      probe: async () => ({ score: 90, format: "csv", reasonCodes: ["TEST"] }),
+      async *parse() {},
+      preview: async () => {
+        throw new ParserError("RESOURCE_LIMIT_EXCEEDED");
+      },
+    };
+    const archive = await makeZip([{ name: "a.csv", bytes: csvFixture() }]);
+    await expect(
+      previewZip(archive, { adapters: [createZipAdapter({ innerAdapters: [fatalAdapter] })] }),
+    ).rejects.toThrow(/kaynak sınırı/i);
+  });
+
+  it("ilk üyeden sonra iptal edilen sinyali dikkate alır", async () => {
+    const controller = new AbortController();
+    const abortingAdapter: ParserAdapter = {
+      id: "aborting",
+      version: "1.0.0",
+      supportedFormats: ["csv"],
+      capabilities: {
+        password: false,
+        ocr: false,
+        streaming: true,
+        worker: true,
+        formats: ["csv"],
+      },
+      probe: async () => ({ score: 90, format: "csv", reasonCodes: ["TEST"] }),
+      async *parse() {},
+      preview: async () => {
+        controller.abort();
+        return { format: "csv", units: [], warningCodes: [] };
+      },
+    };
+    const archive = await makeZip([
+      { name: "a.csv", bytes: csvFixture() },
+      { name: "b.csv", bytes: csvFixture() },
+    ]);
+    await expect(
+      previewZip(archive, {
+        adapters: [createZipAdapter({ innerAdapters: [abortingAdapter] })],
+        signal: controller.signal,
+      }),
+    ).rejects.toThrow(/iptal/i);
   });
 });

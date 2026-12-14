@@ -69,3 +69,57 @@ describe("toJsonl", () => {
     expect(bytes[0]).not.toBe(0xef);
   });
 });
+
+describe("toJsonl maskeleme", () => {
+  it("maskParties açıkken ham numaraları çıktıya yazmaz", () => {
+    const output = toJsonl([sample(0)], { maskParties: true });
+    const record = JSON.parse(output.trim());
+    expect(record.taraflar.arayan_ham).toBe("***");
+    expect(record.taraflar.arayan_e164).toBe("***");
+    expect(output).not.toContain("0555 111 22 33");
+    expect(record.numara_maskelendi).toBe(true);
+    expect(record).not.toHaveProperty("ham_veri");
+  });
+
+  it("maskParties açıkken ham satırdaki numarayı da çıkarır", () => {
+    const record = {
+      ...sample(0),
+      ham_veri: { cikarilan_satir: "0555 111 22 33;0555 444 55 66", hucreler: null },
+    };
+    const output = toJsonl([record], { maskParties: true });
+    expect(output).not.toContain("0555 111 22 33");
+    expect(output).not.toContain("0555 444 55 66");
+  });
+
+  it("maskParties ile açık includeRawData true ham veriyi korur", () => {
+    const record = {
+      ...sample(0),
+      ham_veri: { cikarilan_satir: "0555 111 22 33", hucreler: null },
+    };
+    const output = toJsonl([record], { maskParties: true, includeRawData: true });
+    expect(output).toContain("0555 111 22 33");
+    expect(JSON.parse(output.trim()).numara_maskelendi).toBe(true);
+  });
+
+  it("includeRawData false iken ham_veri alanını çıkarır", () => {
+    const record = { ...sample(0), ham_veri: { cikarilan_satir: "gizli", hucreler: null } };
+    const output = toJsonl([record], { includeRawData: false });
+    const parsed = JSON.parse(output.trim());
+    expect(parsed).not.toHaveProperty("ham_veri");
+    expect(parsed.ham_veri_dahil_edildi).toBe(false);
+    expect(output).not.toContain("gizli");
+  });
+
+  it("maskedFieldFlag true iken durum alanlarını yazar", () => {
+    const record = JSON.parse(toJsonl([sample(0)], { maskedFieldFlag: true }).trim());
+    expect(record.numara_maskelendi).toBe(false);
+    expect(record.ham_veri_dahil_edildi).toBe(true);
+  });
+
+  it("varsayılan çıktı ham veriyi korur", () => {
+    const record = JSON.parse(toJsonl([sample(0)]).trim());
+    expect(record.ham_veri).toBeDefined();
+    expect(record.numara_maskelendi).toBeUndefined();
+    expect(record.ham_veri_dahil_edildi).toBeUndefined();
+  });
+});

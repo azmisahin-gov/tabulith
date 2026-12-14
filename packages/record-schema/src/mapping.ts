@@ -1,7 +1,9 @@
 import type {
   Cell,
+  DataVolumeInfo,
   Direction,
   ExportCell,
+  ExportDataVolume,
   ExportDirection,
   ExportQualityStatus,
   ExportRecord,
@@ -54,6 +56,15 @@ function mapCell(cell: Cell): ExportCell {
   };
 }
 
+function mapDataVolume(info: DataVolumeInfo): ExportDataVolume {
+  return {
+    ham: info.raw,
+    bayt: info.bytes,
+    birim: info.unit,
+    okunamadi: info.unreadable ?? false,
+  };
+}
+
 function mapCellValueType(valueType: Cell["valueType"]): ExportCell["deger_turu"] {
   switch (valueType) {
     case "text":
@@ -78,7 +89,7 @@ function mapCellValueType(valueType: Cell["valueType"]): ExportCell["deger_turu"
  * Başka paketler alan adlarını kendi başına çevirmemelidir.
  */
 export function toExportRecord(record: InternalRecord): ExportRecord {
-  return {
+  const exported: ExportRecord = {
     sema_surumu: record.schemaVersion,
     kayit_id: record.recordId,
     kaynak: {
@@ -133,6 +144,10 @@ export function toExportRecord(record: InternalRecord): ExportRecord {
       uyari_kodlari: [...record.quality.warningCodes],
     },
   };
+  if (record.dataVolume !== null) {
+    exported.veri_miktari = mapDataVolume(record.dataVolume);
+  }
+  return exported;
 }
 
 export function mapRecordTypeToExport(value: RecordType): ExportRecordType {

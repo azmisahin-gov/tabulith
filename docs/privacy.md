@@ -37,6 +37,18 @@ JSONL/CSV/manifest telefon numarası ve iletişim verisi içerebilir. İndirme �
 kullanıcıya hassas veri uyarısı gösterilir. Çıktının saklanması ve paylaşılması kullanıcının
 sorumluluğundadır.
 
+`@tabulith/export-jsonl` ve `@tabulith/export-csv` isteğe bağlı maskeleme sunar:
+
+- `maskParties: true` taraf ham ve E.164 alanlarını `***` yapar; `includeRawData`
+  verilmezse ham satır ve hücreleri de çıkarır.
+- `includeRawData: false` ham satır ve hücreleri çıktıdan çıkarır. Ham veriyi açıkça
+  isteyen kullanıcı `includeRawData: true` vermelidir.
+- Maskeleme veya ham veri çıkarma açıkken `numara_maskelendi` ve `ham_veri_dahil_edildi`
+  durum alanları çıktıya yazılır.
+
+Maskeleme varsayılan olarak kapalıdır; ham veri içeren çıktı için kullanıcıya açık uyarı
+gösterilmelidir.
+
 ## Hash
 
 SHA-256 bütünlük denetimi içindir. Dosyanın kaynağını, tarih boyunca değişmediğini veya

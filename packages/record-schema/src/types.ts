@@ -1,4 +1,4 @@
-export const SCHEMA_VERSION = "1.1.0";
+export const SCHEMA_VERSION = "1.2.0";
 export const MANIFEST_VERSION = "1.1.0";
 export const EXPORT_LANGUAGE = "tr-TR";
 
@@ -91,6 +91,13 @@ export interface DurationInfo {
   seconds: number | null;
 }
 
+export interface DataVolumeInfo {
+  raw: string | null;
+  bytes: number | null;
+  unit: string | null;
+  unreadable?: boolean;
+}
+
 export interface Cell {
   index: number;
   address: string | null;
@@ -119,6 +126,7 @@ export interface InternalRecord {
   parties: Parties;
   time: TimeInfo;
   duration: DurationInfo;
+  dataVolume: DataVolumeInfo | null;
   rawData: RawData;
   quality: Quality;
 }
@@ -185,6 +193,13 @@ export interface ExportDuration {
   saniye: number | null;
 }
 
+export interface ExportDataVolume {
+  ham: string | null;
+  bayt: number | null;
+  birim: string | null;
+  okunamadi: boolean;
+}
+
 export interface ExportCell {
   indeks: number;
   adres: string | null;
@@ -213,6 +228,8 @@ export interface ExportRecord {
   taraflar: ExportParties;
   zaman: ExportTime;
   sure: ExportDuration;
+  /** Yalnız veri oturumlarında veya kaynakta veri miktarı sütunu varsa bulunur. */
+  veri_miktari?: ExportDataVolume | null;
   ham_veri: ExportRawData;
   kalite: ExportQuality;
 }

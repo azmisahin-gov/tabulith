@@ -20,6 +20,7 @@ import { inspectFileName, mimeMatchesFormat } from "./file-safety.js";
 import { buildRecordId, sha256Hex } from "./hashing.js";
 import { resolveLimits } from "./limits.js";
 import { buildManifest } from "./manifest.js";
+import { previewSource } from "./preview.js";
 import type {
   AdapterEvent,
   AdapterParseContext,
@@ -156,6 +157,9 @@ export function createParser(options: { adapters: readonly ParserAdapter[] }): P
   return {
     async createRun(runOptions: ParserRunOptions): Promise<ParserRun> {
       return createRun(adapters, runOptions);
+    },
+    preview(previewOptions) {
+      return previewSource(adapters, previewOptions);
     },
   };
 }
@@ -571,6 +575,7 @@ async function handleAdapterEvent(
         parties: event.record.parties,
         time: event.record.time,
         duration: event.record.duration,
+        dataVolume: event.record.dataVolume,
         rawData: event.record.rawData,
         quality: {
           status: quality.status,
