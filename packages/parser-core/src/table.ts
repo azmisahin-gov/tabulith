@@ -1,5 +1,11 @@
 import type { Cell } from "@tabulith/record-schema";
-import { classifyCodes, normalizePhone, parseDateTimeFields, parseDuration } from "./normalize.js";
+import {
+  classifyCodes,
+  normalizePhone,
+  parseDataVolume,
+  parseDateTimeFields,
+  parseDuration,
+} from "./normalize.js";
 import type { OperatorProfile, ProfileField, RecordDraft, SourceLocationDraft } from "./types.js";
 import { ParserError } from "./errors.js";
 
@@ -221,6 +227,7 @@ export function buildTableRecordDraft(input: TableRecordInput): RecordDraft {
   const typeRaw = valueFor(cells, columns, "rawTypeCode");
   const directionRaw = valueFor(cells, columns, "rawDirectionCode");
   const durationRaw = valueFor(cells, columns, "duration");
+  const dataVolumeRaw = valueFor(cells, columns, "dataVolume");
 
   const caller = normalizePhone(callerRaw, profile.countryCode);
   const callee = normalizePhone(calleeRaw, profile.countryCode);
@@ -231,6 +238,16 @@ export function buildTableRecordDraft(input: TableRecordInput): RecordDraft {
   const duration = parseDuration(durationRaw, profile.durationFormat);
   // Yön sütunu boşsa tip kodu yön bilgisini de taşıyor olabilir (ör. 01/14/18).
   const classification = classifyCodes(typeRaw, directionRaw ?? typeRaw, profile.dictionary);
+  const dataVolumeResult = parseDataVolume(dataVolumeRaw);
+  const dataVolume =
+    dataVolumeRaw === null && classification.recordType !== "data"
+      ? null
+      : {
+          raw: dataVolumeRaw,
+          bytes: dataVolumeResult.bytes,
+          unit: dataVolumeResult.unit,
+          unreadable: dataVolumeResult.unreadable,
+        };
 
   const warnings = [
     ...(input.baseWarnings ?? []),
@@ -238,6 +255,7 @@ export function buildTableRecordDraft(input: TableRecordInput): RecordDraft {
     ...callee.warningCodes,
     ...time.warningCodes,
     ...duration.warningCodes,
+    ...dataVolumeResult.warningCodes,
     ...classification.warningCodes,
     ...(input.extraWarnings ?? []),
   ];
@@ -281,6 +299,7 @@ export function buildTableRecordDraft(input: TableRecordInput): RecordDraft {
       raw: durationRaw,
       seconds: duration.seconds,
     },
+    dataVolume,
     rawData: {
       extractedLine: input.extractedLine,
       cells:

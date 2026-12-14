@@ -1,6 +1,6 @@
 # Veri Şeması
 
-Dışa aktarma şeması sürümü: **1.1.0**. Manifest sürümü: **1.1.0**.
+Dışa aktarma şeması sürümü: **1.2.0**. Manifest sürümü: **1.1.0**.
 
 ## İki katman
 
@@ -15,7 +15,7 @@ Başka paketler alan adlarını kendi başına çevirmez.
 
 ```json
 {
-  "sema_surumu": "1.1.0",
+  "sema_surumu": "1.2.0",
   "kayit_id": "<64-hex-sha256>",
   "kaynak": {
     "dosya_adi": "sentetik.csv",
@@ -57,6 +57,7 @@ Başka paketler alan adlarını kendi başına çevirmez.
     "saat_dilimi_kaynagi": "profil"
   },
   "sure": { "ham": "00:01:05", "saniye": 65 },
+  "veri_miktari": { "ham": "1,5 MB", "bayt": 1500000, "birim": "mb", "okunamadi": false },
   "ham_veri": { "cikarilan_satir": "...", "hucreler": [] },
   "kalite": { "durum": "inceleme", "uyari_kodlari": ["TIMEZONE_ASSUMED"] }
 }
@@ -80,11 +81,33 @@ açılmış üye özeti `arsiv_uyesi_sha256` alanında tutulur.
 çıkarılan satır `ham_veri.cikarilan_satir` alanında tutulur. Excel hücresinde `formul` ve
 `hesaplanmis_deger` ayrı alanlardır; formül hiçbir zaman çalıştırılmaz.
 
+## Veri miktarı
+
+`veri_miktari` yalnız veri oturumlarında veya kaynakta veri miktarı sütunu bulunduğunda
+yazılır. Diğer kayıtlarda alan hiç bulunmaz; bu "uygulanamaz" anlamına gelir.
+
+| Alan        | Tür          | Anlam                                                          |
+| ----------- | ------------ | -------------------------------------------------------------- |
+| `ham`       | string/null  | Kaynaktaki özgün veri miktarı                                  |
+| `bayt`      | integer/null | Birimden bağımsız normalize bayt değeri                        |
+| `birim`     | string/null  | Tanınan birim (`bayt`, `kb`, `mb`, `gb`, `tb`, `kib`, `mib` …) |
+| `okunamadi` | boolean      | Ham değer bayt değerine dönüştürülemediyse `true`              |
+
+- Boş hücre `ham: null`, `bayt: null`, `okunamadi: false` üretir.
+- Kaynakta açık `0` değeri `bayt: 0` olur; `null` ile karıştırılmaz.
+- Okunamayan değer `0` yapılmaz; `bayt: null`, `okunamadi: true` ve
+  `DATA_VOLUME_UNREADABLE` uyarısı üretilir.
+- Birim belirtilmemiş sayısal değer bayt kabul edilir. Türkçe yazımda nokta binlik,
+  virgül ondalık ayırıcıdır.
+- `kb`/`mb`/`gb`/`tb` ondalık (1000), `kib`/`mib`/`gib`/`tib` ikili (1024) çarpan kullanır.
+
 ## Kurallar
 
 - `null` ile `0` ayrımı korunur. Bilinmeyen süre `null`, açık sıfır `0`.
-- Ham değerler (`arayan_ham`, `baslangic_ham`, `sure.ham`) hiçbir zaman normalize değerle
-  ezilmez.
+- Ham değerler (`arayan_ham`, `baslangic_ham`, `sure.ham`, `veri_miktari.ham`) hiçbir zaman
+  normalize değerle ezilmez.
+- Uygulanamaz `veri_miktari` alanı yazılmaz; boş, sıfır ve okunamayan değerler ayrı
+  gösterilir.
 - E.164 yalnız doğrulama başarılıysa üretilir.
 - Saat dilimi kesin değilse `baslangic_utc` `null` olur.
 - Bilinmeyen tür `bilinmiyor`, bilinmeyen yön `bilinmiyor` olur.

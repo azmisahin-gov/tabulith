@@ -4,10 +4,12 @@ Bu dizindeki bütün dosyalar sentetiktir. Gerçek operatör dökümü, gerçek 
 veya kişisel veri içermez. Altın test dosyaları beklenen kayıt ve sayım sonuçlarıyla
 birlikte kullanılır.
 
-- `golden/csv/`: CSV altın test girdileri ve beklenen JSON.
+- `golden/csv/`: CSV altın test girdileri ve beklenen JSON; `veri-oturumu.csv` veri
+  miktarı alanını doğrular.
 - `golden/operators/`: Vodafone/Turkcell/Türk Telekom sentetik profilleri için CSV ve
   beklenen JSON çiftleri.
-- `golden/xlsx/`: XLSX altın test girdisi ve Agile/Standard şifreli XLSX örnekleri.
+- `golden/xlsx/`: XLSX altın test girdisi, `veri-oturumu.xlsx` veri miktarı fixture'ı ve
+  Agile/Standard şifreli XLSX örnekleri.
 - `golden/xls/`: BIFF8 XLS altın test girdisi.
 - `golden/pdf/`: Metin katmanlı PDF ve parola korumalı sentetik PDF.
 - `golden/zip/`: CSV üyesi içeren ZIP, XLSX/PDF üyeleri içeren `karma.zip` ve AES

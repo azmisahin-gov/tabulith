@@ -9,4 +9,5 @@ export * from "./table.js";
 export * from "./accounting.js";
 export * from "./manifest.js";
 export * from "./zip-container.js";
+export * from "./preview.js";
 export * from "./parser.js";

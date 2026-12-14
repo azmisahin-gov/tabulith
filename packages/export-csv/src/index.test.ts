@@ -83,4 +83,57 @@ describe("toCsv", () => {
     expect(toCsv([sample()], { includeBom: true }).startsWith("\uFEFF")).toBe(true);
     expect(toCsv([sample()]).startsWith("\uFEFF")).toBe(false);
   });
+
+  it("veri miktarı sütunlarını Türkçe adlarla yazar", () => {
+    const csv = toCsv([
+      sample({
+        veri_miktari: { ham: "1,5 MB", bayt: 1_500_000, birim: "mb", okunamadi: false },
+      }),
+    ]);
+    expect(csv.split("\r\n")[0]).toContain("veri_miktari.bayt");
+    expect(csv).toContain("1500000");
+  });
+});
+
+describe("toCsv maskeleme", () => {
+  it("maskParties açıkken ham numaraları çıktıya yazmaz", () => {
+    const csv = toCsv([sample()], { maskParties: true });
+    expect(csv).not.toContain("0555 111 22 33");
+    expect(csv).not.toContain("+905551112233");
+    expect(csv.split("\r\n")[0]).toContain("numara_maskelendi");
+    expect(csv.split("\r\n")[1]).toContain("true");
+  });
+
+  it("maskParties açıkken ham satırdaki numarayı da çıkarır", () => {
+    const record = {
+      ...sample(),
+      ham_veri: { cikarilan_satir: "0555 111 22 33;0555 444 55 66", hucreler: null },
+    };
+    const csv = toCsv([record], { maskParties: true });
+    expect(csv).not.toContain("0555 111 22 33");
+    expect(csv).not.toContain("0555 444 55 66");
+  });
+
+  it("maskParties ile açık includeRawData true ham veriyi korur", () => {
+    const record = {
+      ...sample(),
+      ham_veri: { cikarilan_satir: "0555 111 22 33", hucreler: null },
+    };
+    const csv = toCsv([record], { maskParties: true, includeRawData: true });
+    expect(csv).toContain("0555 111 22 33");
+    expect(csv.split("\r\n")[0]).toContain("numara_maskelendi");
+  });
+
+  it("includeRawData false iken ham veri alanını boşaltır", () => {
+    const csv = toCsv([sample()], { includeRawData: false });
+    expect(csv.split("\r\n")[0]).toContain("ham_veri_dahil_edildi");
+    expect(csv).not.toContain("cmd|");
+    expect(csv).not.toContain("=cmd");
+  });
+
+  it("maskeleme seçenekleri verilmezse ham veriyi korur", () => {
+    const csv = toCsv([sample()]);
+    expect(csv).toContain("=cmd|' /C calc'!A0");
+    expect(csv.split("\r\n")[0]).not.toContain("numara_maskelendi");
+  });
 });

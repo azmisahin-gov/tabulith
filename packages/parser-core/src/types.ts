@@ -1,6 +1,7 @@
 import type {
   BoundingBox,
   Classification,
+  DataVolumeInfo,
   Direction,
   DurationInfo,
   FileFormat,
@@ -53,6 +54,7 @@ export type ProfileField =
   | "rawTypeCode"
   | "rawDirectionCode"
   | "duration"
+  | "dataVolume"
   | "partyName"
   | "imei"
   | "imsi"
@@ -183,6 +185,7 @@ export interface RecordDraft {
   parties: Parties;
   time: TimeInfo;
   duration: DurationInfo;
+  dataVolume: DataVolumeInfo | null;
   rawData: RawData;
   quality: Quality;
 }
@@ -208,6 +211,41 @@ export interface AdapterParseContext {
   password?: string;
 }
 
+export interface HeaderPreviewColumn {
+  index: number;
+  header: string | null;
+  field: ProfileField | null;
+  ambiguous: boolean;
+}
+
+export interface HeaderPreviewUnit {
+  kind: UnitKind;
+  name: string;
+  pageNumber: number | null;
+  sheetIndex: number | null;
+  /** Kaynak birimi içindeki başlık satırı sırası; 1 tabanlı, bulunamazsa null. */
+  headerRowIndex: number | null;
+  headers: string[];
+  columns: HeaderPreviewColumn[];
+  matchedFields: ProfileField[];
+  ambiguousFields: ProfileField[];
+  unmatchedColumns: string[];
+  /** Kaynak birimi önizleme sınırları nedeniyle kısaltıldıysa true. */
+  truncated: boolean;
+}
+
+export interface HeaderPreviewResult {
+  format: FileFormat;
+  units: HeaderPreviewUnit[];
+  warningCodes: string[];
+}
+
+export interface AdapterPreviewContext extends AdapterParseContext {
+  maxUnits: number;
+  maxRows: number;
+  maxColumns: number;
+}
+
 export interface ParserAdapter {
   readonly id: string;
   readonly version: string;
@@ -215,6 +253,7 @@ export interface ParserAdapter {
   readonly capabilities: AdapterCapabilities;
   probe(context: ProbeContext): Promise<ProbeResult>;
   parse(context: AdapterParseContext): AsyncIterable<AdapterEvent>;
+  preview?(context: AdapterPreviewContext): Promise<HeaderPreviewResult>;
 }
 
 export interface ParserWarningEvent {
@@ -285,6 +324,19 @@ export interface ParserRun {
   events(): AsyncIterable<ParserEvent>;
 }
 
+export interface ParserPreviewOptions {
+  input: InputSource;
+  profile: OperatorProfile | null;
+  limits?: Partial<ProcessingLimits>;
+  signal?: AbortSignal;
+  adapters?: readonly ParserAdapter[];
+  password?: string;
+  maxUnits?: number;
+  maxRows?: number;
+  maxColumns?: number;
+}
+
 export interface Parser {
   createRun(options: ParserRunOptions): Promise<ParserRun>;
+  preview(options: ParserPreviewOptions): Promise<HeaderPreviewResult>;
 }

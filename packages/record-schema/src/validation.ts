@@ -125,6 +125,26 @@ function checkExactKeys(
   }
 }
 
+function checkExactKeysWithOptional(
+  value: Record<string, unknown>,
+  requiredKeys: readonly string[],
+  optionalKeys: readonly string[],
+  path: string,
+  issues: ValidationIssue[],
+): void {
+  for (const key of requiredKeys) {
+    if (!(key in value)) {
+      issues.push({ path: path === "" ? key : `${path}.${key}`, message: "alan eksik" });
+    }
+  }
+  const allowed = new Set([...requiredKeys, ...optionalKeys]);
+  for (const key of Object.keys(value)) {
+    if (!allowed.has(key)) {
+      issues.push({ path: path === "" ? key : `${path}.${key}`, message: "bilinmeyen alan" });
+    }
+  }
+}
+
 function checkCell(value: unknown, path: string, issues: ValidationIssue[]): void {
   if (!checkObject(value, path, issues)) return;
   checkExactKeys(
@@ -217,7 +237,7 @@ export function validateExportRecord(value: unknown): ValidationResult<ExportRec
   if (!checkObject(value, "kayit", issues)) {
     return { ok: false, issues };
   }
-  checkExactKeys(
+  checkExactKeysWithOptional(
     value,
     [
       "sema_surumu",
@@ -230,6 +250,7 @@ export function validateExportRecord(value: unknown): ValidationResult<ExportRec
       "ham_veri",
       "kalite",
     ],
+    ["veri_miktari"],
     "kayit",
     issues,
   );
@@ -306,6 +327,28 @@ export function validateExportRecord(value: unknown): ValidationResult<ExportRec
     checkExactKeys(duration, ["ham", "saniye"], "kayit.sure", issues);
     checkStringOrNull(duration["ham"], "kayit.sure.ham", issues);
     checkIntegerOrNull(duration["saniye"], "kayit.sure.saniye", issues);
+  }
+
+  if ("veri_miktari" in value && value["veri_miktari"] !== null) {
+    const dataVolume = value["veri_miktari"];
+    if (checkObject(dataVolume, "kayit.veri_miktari", issues)) {
+      checkExactKeys(
+        dataVolume,
+        ["ham", "bayt", "birim", "okunamadi"],
+        "kayit.veri_miktari",
+        issues,
+      );
+      checkStringOrNull(dataVolume["ham"], "kayit.veri_miktari.ham", issues);
+      checkStringOrNull(dataVolume["birim"], "kayit.veri_miktari.birim", issues);
+      checkBoolean(dataVolume["okunamadi"], "kayit.veri_miktari.okunamadi", issues);
+      const bytes = dataVolume["bayt"];
+      if (bytes !== null && (typeof bytes !== "number" || !Number.isInteger(bytes) || bytes < 0)) {
+        issues.push({
+          path: "kayit.veri_miktari.bayt",
+          message: "negatif olmayan tam sayı veya null olmalı",
+        });
+      }
+    }
   }
 
   const rawData = value["ham_veri"];

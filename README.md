@@ -40,20 +40,20 @@ oluşturulur ve yalnız sizin başlattığınız indirme ile kaydedilir.
 
 ## Paketler
 
-| Paket                          | Görev                                                               |
-| ------------------------------ | ------------------------------------------------------------------- |
-| `@tabulith/record-schema`      | Türkçe kayıt/manifest tipleri, uyarı kataloğu, dönüşüm ve doğrulama |
-| `@tabulith/parser-core`        | Adaptör orkestrasyonu, olay akışı, iptal, muhasebe, manifest        |
-| `@tabulith/adapter-csv`        | CSV kodlama, ayırıcı ve mantıksal satır ayrıştırma                  |
-| `@tabulith/adapter-xlsx`       | XLSX/XLS (BIFF) çalışma sayfaları, şifreli OOXML, formül önbelleği  |
-| `@tabulith/adapter-pdf`        | PDF.js metin katmanı, kelime koordinatları, sayfa muhasebesi, OCR   |
-| `@tabulith/adapter-ocr`        | Tesseract.js motoru, dil paketi manifesti ve SHA-256 doğrulaması    |
-| `@tabulith/adapter-zip`        | Güvenli ZIP açma, kota, ZipCrypto/AES ve iç içe arşiv               |
-| `@tabulith/profile-telecom-tr` | Genel ve operatör bazlı sentetik Türk telekom profilleri            |
-| `@tabulith/validation`         | Kayıt, manifest ve sayım doğrulaması                                |
-| `@tabulith/export-jsonl`       | Türkçe alan adlarıyla JSONL                                         |
-| `@tabulith/export-csv`         | Türkçe sütun başlıklarıyla güvenli CSV                              |
-| `@tabulith/worker-protocol`    | UI ↔ Web Worker mesaj sözleşmesi                                    |
+| Paket                          | Görev                                                              |
+| ------------------------------ | ------------------------------------------------------------------ |
+| `@tabulith/record-schema`      | Türkçe kayıt/manifest tipleri, maskeleme, katalog ve doğrulama     |
+| `@tabulith/parser-core`        | Adaptör orkestrasyonu, olay akışı, önizleme, iptal ve manifest     |
+| `@tabulith/adapter-csv`        | CSV kodlama, ayırıcı ve mantıksal satır ayrıştırma                 |
+| `@tabulith/adapter-xlsx`       | XLSX/XLS (BIFF) çalışma sayfaları, şifreli OOXML, formül önbelleği |
+| `@tabulith/adapter-pdf`        | PDF.js metin katmanı, kelime koordinatları, sayfa muhasebesi, OCR  |
+| `@tabulith/adapter-ocr`        | Tesseract.js motoru, dil paketi manifesti ve SHA-256 doğrulaması   |
+| `@tabulith/adapter-zip`        | Güvenli ZIP açma, kota, ZipCrypto/AES ve iç içe arşiv              |
+| `@tabulith/profile-telecom-tr` | Genel ve operatör bazlı sentetik Türk telekom profilleri           |
+| `@tabulith/validation`         | Kayıt, manifest ve sayım doğrulaması                               |
+| `@tabulith/export-jsonl`       | Türkçe alan adlarıyla JSONL ve isteğe bağlı maskeleme              |
+| `@tabulith/export-csv`         | Türkçe sütun başlıklarıyla güvenli CSV ve isteğe bağlı maskeleme   |
+| `@tabulith/worker-protocol`    | UI ↔ Web Worker mesaj sözleşmesi                                   |
 
 ## Belgeler
 

@@ -435,3 +435,48 @@ describe("Şifreli OOXML/XLSX", () => {
     expect(result.reasonCodes).toContain("EXTENSION_ONLY");
   });
 });
+
+describe("XLSX veri miktarı ve başlık önizlemesi", () => {
+  it("veri oturumunda ham değeri ve bayt karşılığını ayrı tutar", async () => {
+    const { records } = await runXlsx(fixtureBytes("veri-oturumu.xlsx"), "veri-oturumu.xlsx");
+    expect(records).toHaveLength(2);
+    expect(records[0]?.veri_miktari).toEqual({
+      ham: "2,25 MB",
+      bayt: 2_250_000,
+      birim: "mb",
+      okunamadi: false,
+    });
+    expect(records[1]?.veri_miktari).toEqual({
+      ham: "0 MB",
+      bayt: 0,
+      birim: "mb",
+      okunamadi: false,
+    });
+  });
+
+  it("başlık önizlemesi gerçek hücreleri ve sütun eşlemesini döndürür", async () => {
+    const bytes = toBytes(workbookWithSheet(basicSheet()), "xlsx");
+    const parser = createParser({ adapters: [xlsxAdapter] });
+    const result = await parser.preview({
+      input: bytesInputSource("kayitlar.xlsx", bytes),
+      profile: telecomTrProfile,
+    });
+    const unit = result.units[0];
+    expect(unit?.kind).toBe("excel_sheet");
+    expect(unit?.name).toBe("Kayitlar");
+    expect(unit?.headers).toEqual(HEADER);
+    expect(unit?.headerRowIndex).toBe(1);
+    expect(unit?.matchedFields).toEqual(
+      expect.arrayContaining([
+        "startDateTime",
+        "caller",
+        "callee",
+        "rawTypeCode",
+        "rawDirectionCode",
+        "duration",
+      ]),
+    );
+    expect(unit?.unmatchedColumns).toEqual([]);
+    expect(result.warningCodes).not.toContain("HEADER_NOT_FOUND");
+  });
+});

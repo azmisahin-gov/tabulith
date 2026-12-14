@@ -1,7 +1,7 @@
 {
   "records": [
     {
-      "sema_surumu": "1.1.0",
+      "sema_surumu": "1.2.0",
       "kayit_id": "47c65841f8d1cda3acbc0240b9f24564218e200592537615f70fa9ad60445601",
       "kaynak": {
         "dosya_adi": "temel.csv",
@@ -122,7 +122,7 @@
       }
     },
     {
-      "sema_surumu": "1.1.0",
+      "sema_surumu": "1.2.0",
       "kayit_id": "1d13c666578970a253eef7f91d30a2fd8576089657d0f25049eaa668b245651a",
       "kaynak": {
         "dosya_adi": "temel.csv",
@@ -248,7 +248,7 @@
     "is_kimligi": "00000000-0000-4000-8000-000000000000",
     "uygulama_surumu": "1.0.0",
     "ayristirici_surumu": "1.2.0",
-    "sema_surumu": "1.1.0",
+    "sema_surumu": "1.2.0",
     "olusturulma_zamani_utc": "2026-02-01T00:00:00.000Z",
     "disa_aktarim_dili": "tr-TR",
     "kaynak_dosya": {

@@ -2,6 +2,28 @@
 
 Bütün önemli değişiklikler bu dosyada tutulur. Sürüm numaraları SemVer 2.0.0 izler.
 
+## Yayımlanmamış
+
+### Eklendi
+
+- `@tabulith/record-schema`: isteğe bağlı `veri_miktari` alanı ve `ExportMaskOptions`
+  maskeleme modeli eklendi. Dışa aktarma şeması `1.2.0` sürümüne yükseltildi.
+- `@tabulith/parser-core`: veri miktarı normalizasyonu, `DATA_VOLUME_UNREADABLE` uyarısı
+  ve `preview()` başlık/sütun önizleme API'si eklendi.
+- `@tabulith/profile-telecom-tr`: profillere `dataVolume` sütun takma adları eklendi.
+- `@tabulith/adapter-csv`, `@tabulith/adapter-xlsx`, `@tabulith/adapter-pdf` ve
+  `@tabulith/adapter-zip`: tam ayrıştırma yapmadan başlık hücrelerini, eşleşen alanları ve
+  eşleşmeyen sütunları döndüren önizleme desteği eklendi.
+- `@tabulith/export-csv` ve `@tabulith/export-jsonl`: `maskParties`, `includeRawData` ve
+  `maskedFieldFlag` seçenekleri eklendi. Maskeleme durumu makine tarafından okunabilir
+  alanlarla bildirilir.
+- Veri miktarı sütunları CSV çıktısına ve JSONL kayıtlarına Türkçe adlarla eklendi.
+
+### Belgeler
+
+- Veri şeması, SDK API referansı, desteklenen biçimler, gizlilik ve ana şartname veri
+  miktarı, maskeleme ve başlık önizlemesiyle güncellendi.
+
 ## 1.1.6 — 2026-12-13
 
 ### Eklendi

@@ -172,6 +172,69 @@ describe("CSV altın testi", () => {
     expect(records[0]?.siniflandirma.kayit_turu).toBe("sesli");
     expect(records[0]?.sure.saniye).toBe(30);
   });
+
+  it("veri oturumunda ham değeri ve bayt karşılığını ayrı tutar", async () => {
+    const { records } = await runCsv(fixture("veri-oturumu.csv"), "veri-oturumu.csv");
+    expect(records).toHaveLength(4);
+    expect(records[0]?.veri_miktari).toEqual({
+      ham: "1,5 MB",
+      bayt: 1_500_000,
+      birim: "mb",
+      okunamadi: false,
+    });
+    expect(records[1]?.veri_miktari).toEqual({
+      ham: "0 MB",
+      bayt: 0,
+      birim: "mb",
+      okunamadi: false,
+    });
+    expect(records[2]?.veri_miktari).toEqual({
+      ham: "okunamaz",
+      bayt: null,
+      birim: null,
+      okunamadi: true,
+    });
+    expect(records[2]?.kalite.uyari_kodlari).toContain("DATA_VOLUME_UNREADABLE");
+    expect(records[3]?.veri_miktari).toBeUndefined();
+  });
+});
+
+describe("CSV başlık önizlemesi", () => {
+  it("gerçek başlık hücrelerini ve eşleşmeyen sütunları döndürür", async () => {
+    const parser = createParser({ adapters: [csvAdapter] });
+    const result = await parser.preview({
+      input: bytesInputSource("temel.csv", fixture("temel.csv")),
+      profile: telecomTrProfile,
+    });
+    const unit = result.units[0];
+    expect(unit?.headers).toEqual(["Tarih", "Saat", "Arayan", "Aranan", "Yön", "Tür", "Süre"]);
+    expect(unit?.headerRowIndex).toBe(1);
+    expect(unit?.matchedFields).toEqual(expect.arrayContaining(["caller", "callee"]));
+    expect(unit?.unmatchedColumns).toEqual([]);
+    expect(result.warningCodes).not.toContain("HEADER_NOT_FOUND");
+  });
+
+  it("başlık bulunamazsa HEADER_NOT_FOUND döndürür", async () => {
+    const parser = createParser({ adapters: [csvAdapter] });
+    const result = await parser.preview({
+      input: bytesInputSource("bilinmeyen.csv", new TextEncoder().encode("a;b;c\n1;2;3\n")),
+      profile: telecomTrProfile,
+    });
+    expect(result.warningCodes).toContain("HEADER_NOT_FOUND");
+    expect(result.units[0]?.headerRowIndex).toBeNull();
+    expect(result.units[0]?.matchedFields).toEqual([]);
+  });
+
+  it("önizleme sınırı aşıldığında truncated işaretler", async () => {
+    const parser = createParser({ adapters: [csvAdapter] });
+    const result = await parser.preview({
+      input: bytesInputSource("temel.csv", fixture("temel.csv")),
+      profile: telecomTrProfile,
+      maxColumns: 2,
+    });
+    expect(result.units[0]?.truncated).toBe(true);
+    expect(result.units[0]?.headers).toHaveLength(2);
+  });
 });
 
 describe("CSV inceleme davranışı", () => {

@@ -33,6 +33,10 @@ export const WARNING_CATALOG = {
     message: "Beklenen sütun başlıkları bulunamadı.",
     suggestion: "Dosya düzenini ve seçilen profili kontrol edin.",
   },
+  PREVIEW_UNSUPPORTED: {
+    message: "Seçilen adaptör başlık önizlemesini desteklemiyor.",
+    suggestion: "Başlık önizlemesi destekleyen bir adaptör veya biçim kullanın.",
+  },
   COLUMN_MISSING: {
     message: "Profilde tanımlı bir sütun kaynakta bulunamadı.",
     suggestion: "Profil sütun eşlemesini veya kaynak dosyayı kontrol edin.",
@@ -88,6 +92,11 @@ export const WARNING_CATALOG = {
   DURATION_AMBIGUOUS: {
     message: "Süre biçimi belirsiz; MM:SS veya HH:MM:SS olduğu kesinleşmedi.",
     suggestion: "Süre biçimini profilde açıkça tanımlayın.",
+  },
+  DATA_VOLUME_UNREADABLE: {
+    message: "Veri miktarı değeri bayt değerine dönüştürülemedi.",
+    suggestion:
+      "Ham değeri ve birimini kontrol edin; okunamayan veri miktarı sıfır olarak yazılmaz.",
   },
   SOURCE_ORDER_NOT_CHRONOLOGICAL: {
     message: "Kaynak sırasındaki tarihler kronolojik değil; sıralama değiştirilmedi.",
@@ -266,6 +275,10 @@ export const ERROR_CATALOG = {
   INVALID_RECORD: {
     message: "Üretilen kayıt şemaya uymuyor.",
     suggestion: "Bu bir yazılım hatasıdır; destek kaydı açın.",
+  },
+  PREVIEW_UNSUPPORTED: {
+    message: "Seçilen adaptör başlık önizlemesini desteklemiyor.",
+    suggestion: "Başlık önizlemesi destekleyen bir adaptör veya biçim kullanın.",
   },
   ACCOUNTING_MISMATCH: {
     message: "Kaynak satırı muhasebesi tutmuyor; açıklanamayan satır kaybı var.",

@@ -432,6 +432,95 @@ export function parseDuration(
   return { seconds: minutes * 60 + seconds, warningCodes: [] };
 }
 
+export interface DataVolumeParseResult {
+  bytes: number | null;
+  unit: string | null;
+  unreadable: boolean;
+  warningCodes: string[];
+}
+
+const DATA_VOLUME_UNITS: Record<string, { factor: number; unit: string }> = {
+  b: { factor: 1, unit: "bayt" },
+  bayt: { factor: 1, unit: "bayt" },
+  byte: { factor: 1, unit: "bayt" },
+  bytes: { factor: 1, unit: "bayt" },
+  k: { factor: 1_000, unit: "kb" },
+  kb: { factor: 1_000, unit: "kb" },
+  kib: { factor: 1_024, unit: "kib" },
+  m: { factor: 1_000_000, unit: "mb" },
+  mb: { factor: 1_000_000, unit: "mb" },
+  mib: { factor: 1_048_576, unit: "mib" },
+  g: { factor: 1_000_000_000, unit: "gb" },
+  gb: { factor: 1_000_000_000, unit: "gb" },
+  gib: { factor: 1_073_741_824, unit: "gib" },
+  t: { factor: 1_000_000_000_000, unit: "tb" },
+  tb: { factor: 1_000_000_000_000, unit: "tb" },
+  tib: { factor: 1_099_511_627_776, unit: "tib" },
+};
+
+function normalizeDataVolumeNumber(token: string): string | null {
+  const compact = token.replace(/\s/g, "");
+  if (!/^\d[\d.,]*$/.test(compact)) return null;
+
+  if (compact.includes(",")) {
+    return compact.replace(/\./g, "").replace(",", ".");
+  }
+
+  const parts = compact.split(".");
+  if (parts.length > 2) {
+    return parts.slice(1).every((part) => part.length === 3) ? parts.join("") : null;
+  }
+  if (parts.length === 2) {
+    const [integerPart, fractionPart] = parts;
+    if (!integerPart || !fractionPart) return null;
+    // Türkçe yazımda nokta binlik ayırıcıdır; üç haneli kuyruk binlik kabul edilir.
+    if (fractionPart.length === 3) return integerPart + fractionPart;
+  }
+  return compact;
+}
+
+/**
+ * Veri miktarını bayt değerine çevirir. Ham değer korunur; okunamayan değer
+ * sıfır yapılmaz, `unreadable` ve uyarı kodu üretilir.
+ */
+export function parseDataVolume(raw: string | null): DataVolumeParseResult {
+  if (raw === null || raw.trim() === "") {
+    return { bytes: null, unit: null, unreadable: false, warningCodes: [] };
+  }
+
+  const match = /^([0-9][0-9.,\s]*)\s*([^\d\s.,]*)$/u.exec(raw.trim());
+  if (!match) {
+    return { bytes: null, unit: null, unreadable: true, warningCodes: ["DATA_VOLUME_UNREADABLE"] };
+  }
+
+  const numberToken = match[1] ?? "";
+  const unitToken = (match[2] ?? "").replace(/\s/g, "").toLowerCase();
+  const normalizedNumber = normalizeDataVolumeNumber(numberToken);
+  const unit = unitToken === "" ? DATA_VOLUME_UNITS["bayt"] : DATA_VOLUME_UNITS[unitToken];
+
+  if (normalizedNumber === null || !unit) {
+    return {
+      bytes: null,
+      unit: unitToken === "" ? null : unitToken,
+      unreadable: true,
+      warningCodes: ["DATA_VOLUME_UNREADABLE"],
+    };
+  }
+
+  const value = Number(normalizedNumber);
+  const bytes = Math.round(value * unit.factor);
+  if (!Number.isFinite(value) || !Number.isSafeInteger(bytes) || bytes < 0) {
+    return {
+      bytes: null,
+      unit: unit.unit,
+      unreadable: true,
+      warningCodes: ["DATA_VOLUME_UNREADABLE"],
+    };
+  }
+
+  return { bytes, unit: unit.unit, unreadable: false, warningCodes: [] };
+}
+
 export interface ClassificationResult {
   recordType: RecordType;
   direction: Direction;

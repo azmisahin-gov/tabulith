@@ -54,6 +54,7 @@ function sampleRecord(): InternalRecord {
       timezoneSource: "profile",
     },
     duration: { raw: "00:01:05", seconds: 65 },
+    dataVolume: null,
     rawData: { extractedLine: "ornek", cells: null },
     quality: { status: "accepted", warningCodes: ["TIMEZONE_ASSUMED"] },
   };
@@ -118,6 +119,21 @@ describe("toExportRecord", () => {
       record.time.timezoneSource = value;
       expect(toExportRecord(record).zaman.saat_dilimi_kaynagi).toBe(expected);
     }
+  });
+
+  it("veri miktarını Türkçe alanlara çevirir, uygulanamazda alanı yazmaz", () => {
+    const record = sampleRecord();
+    expect(toExportRecord(record).veri_miktari).toBeUndefined();
+
+    record.dataVolume = { raw: "1,5 MB", bytes: 1_500_000, unit: "mb", unreadable: false };
+    const exported = toExportRecord(record);
+    expect(exported.veri_miktari).toEqual({
+      ham: "1,5 MB",
+      bayt: 1_500_000,
+      birim: "mb",
+      okunamadi: false,
+    });
+    expect(validateExportRecord(exported).ok).toBe(true);
   });
 
   it("tüm hücre değer türlerini Türkçe değerlere çevirir", () => {

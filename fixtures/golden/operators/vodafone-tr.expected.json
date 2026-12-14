@@ -1,7 +1,7 @@
 {
   "records": [
     {
-      "sema_surumu": "1.1.0",
+      "sema_surumu": "1.2.0",
       "kayit_id": "36143ea82f7adbf727449fc38a9836b816b86152a5a583e3e3a8f3ed83ab4cc1",
       "kaynak": {
         "dosya_adi": "vodafone-tr.csv",
@@ -122,7 +122,7 @@
       }
     },
     {
-      "sema_surumu": "1.1.0",
+      "sema_surumu": "1.2.0",
       "kayit_id": "2d2f3d090bc4c12de57595e427df7c02829fb77507997f47cfdf5726be743ce0",
       "kaynak": {
         "dosya_adi": "vodafone-tr.csv",
@@ -243,7 +243,7 @@
       }
     },
     {
-      "sema_surumu": "1.1.0",
+      "sema_surumu": "1.2.0",
       "kayit_id": "ed2f4ff2152de0e09ad616ed7e8d06df80a404fdcfa20a8add8a19570ab8dec8",
       "kaynak": {
         "dosya_adi": "vodafone-tr.csv",
@@ -365,7 +365,7 @@
       }
     },
     {
-      "sema_surumu": "1.1.0",
+      "sema_surumu": "1.2.0",
       "kayit_id": "e2c23ea8ec2e03280de275eaa9074088164fba74597006f4de069220abd4ab43",
       "kaynak": {
         "dosya_adi": "vodafone-tr.csv",
@@ -491,7 +491,7 @@
     "is_kimligi": "00000000-0000-4000-8000-000000000000",
     "uygulama_surumu": "1.0.0",
     "ayristirici_surumu": "1.2.0",
-    "sema_surumu": "1.1.0",
+    "sema_surumu": "1.2.0",
     "olusturulma_zamani_utc": "2026-02-01T00:00:00.000Z",
     "disa_aktarim_dili": "tr-TR",
     "kaynak_dosya": {

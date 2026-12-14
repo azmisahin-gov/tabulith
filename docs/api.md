@@ -90,6 +90,36 @@ paket sürümü ve uygulama sürümü ayrı kavramlardır; manifestte `sema_suru
 piksel sınırları `limits` ile daraltılabilir. Bu değerler test edilmiş üst sınır olarak
 duyurulmaz.
 
+### Başlık ve sütun önizleme
+
+`parser.preview()` tam kayıt üretmeden kaynak birimlerinin başlık hücrelerini ve profil
+eşlemesini döndürür. CSV, XLSX/XLS, PDF ve ZIP adaptörlerinde desteklenir.
+
+```ts
+const preview = await parser.preview({
+  input: bytesInputSource("kayitlar.xlsx", bytes),
+  profile: telecomTrProfile,
+  maxUnits: 5,
+  maxRows: 20,
+  maxColumns: 50,
+});
+
+for (const unit of preview.units) {
+  console.log(unit.kind, unit.name, unit.headerRowIndex, unit.headers);
+  console.log(unit.matchedFields, unit.unmatchedColumns, unit.ambiguousFields);
+}
+```
+
+- `headerRowIndex` kaynak birimi içinde 1 tabanlıdır; başlık bulunamazsa `null` olur.
+- `columns[]` her başlık hücresi için `header`, `field` ve `ambiguous` taşır.
+- `matchedFields`, `ambiguousFields` ve `unmatchedColumns` profil eşlemesini özetler.
+- `truncated`, `maxUnits`/`maxRows`/`maxColumns` sınırı nedeniyle önizlemenin kısaldığını
+  belirtir.
+- Başlık bulunamazsa `HEADER_NOT_FOUND`, belirsizse `HEADER_AMBIGUOUS` uyarı kodu döner.
+- Önizleme yalnız başlığı okur; kayıt sayımı veya tam ayrıştırma yapmaz. Bellek kullanımı
+  `maxRows × maxColumns × maxUnits` ile sınırlıdır.
+- ZIP önizlemesi üyeleri iç adaptörlere devreder ve birim türünü `arsiv_uyesi` yapar.
+
 ## Profil ve sözlük
 
 `OperatorProfile`, sütun takma adlarını, tarih/saat/süre biçimlerini, kod sözlüğünü ve
@@ -116,10 +146,29 @@ import { toCsv } from "@tabulith/export-csv";
 const records = collectedRecords.map(toExportRecord);
 const jsonl = toJsonl(records);
 const csv = toCsv(records, { includeBom: true });
+
+const maskedJsonl = toJsonl(records, { maskParties: true, includeRawData: false });
+const maskedCsv = toCsv(records, { maskParties: true, includeRawData: false });
 ```
 
 JSONL ve CSV alan adları Türkçe ASCII `snake_case` biçimindedir. CSV'de formül
 enjeksiyonuna yol açabilecek hücreler korunur; JSONL ham değerleri değiştirmez.
+
+Maskeleme seçenekleri:
+
+| Seçenek           | Varsayılan | Etki                                                            |
+| ----------------- | ---------- | --------------------------------------------------------------- |
+| `maskParties`     | `false`    | Taraf ham ve E.164 alanlarını `***` ile değiştirir              |
+| `includeRawData`  | koşullu    | `false` ise `ham_veri` alanı çıktıya yazılmaz                   |
+| `maskedFieldFlag` | `false`    | `numara_maskelendi` ve `ham_veri_dahil_edildi` alanlarını yazar |
+
+`includeRawData` verilmezse `maskParties` açıkken `false`, aksi halde `true` kabul edilir.
+Böylece `maskParties: true` tek başına ham satırdaki telefon numaralarını da çıkarır. Ham
+veriyi açıkça isteyen kullanıcı `includeRawData: true` vermelidir. `maskParties: true` veya
+`includeRawData: false` kullanıldığında durum alanı otomatik olarak çıktıya eklenir;
+`maskedFieldFlag: true` bu alanları maskeleme olmasa da yazar.
+Veri miktarı alanları (`veri_miktari.ham`, `veri_miktari.bayt`, `veri_miktari.birim`,
+`veri_miktari.okunamadi`) CSV sütunlarında ve JSONL kayıtlarında Türkçe adlarla yer alır.
 
 ## Doğrulama
 

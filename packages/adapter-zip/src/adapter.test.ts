@@ -257,3 +257,20 @@ describe("ZIP adaptörü", () => {
     ).toBe(true);
   });
 });
+
+describe("ZIP başlık önizlemesi", () => {
+  it("CSV üyesinin başlık hücrelerini arşiv üyesi birimi olarak döndürür", async () => {
+    const archive = await makeZip([{ name: "kayitlar/temel.csv", bytes: csvFixture() }]);
+    const parser = createParser({ adapters: [zipAdapter] });
+    const result = await parser.preview({
+      input: bytesInputSource("arsiv.zip", archive),
+      profile: telecomTrProfile,
+    });
+    const unit = result.units[0];
+    expect(unit?.kind).toBe("archive_member");
+    expect(unit?.name).toBe("kayitlar/temel.csv");
+    expect(unit?.headers).toContain("Arayan");
+    expect(unit?.matchedFields).toContain("caller");
+    expect(result.warningCodes).not.toContain("HEADER_NOT_FOUND");
+  });
+});

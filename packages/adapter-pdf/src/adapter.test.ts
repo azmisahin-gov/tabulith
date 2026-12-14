@@ -468,3 +468,32 @@ describe("PDF OCR yedeği", () => {
     ).toHaveLength(1);
   });
 });
+
+describe("PDF başlık önizlemesi", () => {
+  it("gerçek başlık hücrelerini ve sütun eşlemesini döndürür", async () => {
+    const bytes = await makePdf({
+      pages: [[row("01.02.2026 10:00:00", "05551112233", "05554445566", "SES", "MO", "00:00:10")]],
+    });
+    const parser = createParser({ adapters: [testPdfAdapter] });
+    const result = await parser.preview({
+      input: bytesInputSource("kayitlar.pdf", bytes),
+      profile: telecomTrProfile,
+    });
+    const unit = result.units[0];
+    expect(unit?.kind).toBe("pdf_page");
+    expect(unit?.headers).toEqual(HEADER);
+    expect(unit?.headerRowIndex).toBe(1);
+    expect(unit?.matchedFields).toEqual(
+      expect.arrayContaining([
+        "startDateTime",
+        "caller",
+        "callee",
+        "rawTypeCode",
+        "rawDirectionCode",
+        "duration",
+      ]),
+    );
+    expect(unit?.unmatchedColumns).toEqual([]);
+    expect(result.warningCodes).not.toContain("HEADER_NOT_FOUND");
+  });
+});
