@@ -1,5 +1,22 @@
 # @tabulith/adapter-zip
 
+## 1.1.0
+
+### Minor Changes
+
+- 4a55bf2: Veri oturumları için isteğe bağlı `veri_miktari` alanı, XLSX/PDF/ZIP/CSV başlık ve sütun
+  önizleme API'si ve CSV/JSONL dışa aktarma maskeleme seçenekleri eklendi. Dışa aktarma şeması
+  `1.2.0` sürümüne yükseltildi.
+
+### Patch Changes
+
+- Updated dependencies [4a55bf2]
+  - @tabulith/record-schema@1.1.0
+  - @tabulith/parser-core@1.3.0
+  - @tabulith/adapter-csv@1.1.0
+  - @tabulith/adapter-xlsx@1.2.0
+  - @tabulith/adapter-pdf@1.2.0
+
 ## 1.0.4
 
 ### Patch Changes

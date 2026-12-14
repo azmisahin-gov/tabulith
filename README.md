@@ -5,7 +5,7 @@ dönüştüren yerel-öncelikli bir PWA ve TypeScript SDK ailesidir.
 
 > **Canlı uygulama:** https://azmisahin-gov.github.io/tabulith/
 >
-> **Sürüm:** 1.1.6
+> **Sürüm:** 1.2.0
 >
 > **Durum:** CSV, XLSX, şifreli XLSX/OOXML (Agile/Standard), XLS (BIFF8), metin tabanlı PDF,
 > taranmış PDF/OCR, ZIP, şifreli PDF ve şifreli ZIP (ZipCrypto/AES) Chromium uçtan uca
@@ -67,6 +67,7 @@ oluşturulur ve yalnız sizin başlattığınız indirme ile kaydedilir.
 - [1.1.4 sürüm notları](docs/release-notes-1.1.4.md)
 - [1.1.5 sürüm notları](docs/release-notes-1.1.5.md)
 - [1.1.6 sürüm notları](docs/release-notes-1.1.6.md)
+- [1.2.0 sürüm notları](docs/release-notes-1.2.0.md)
 - [Veri şeması](docs/data-schema.md)
 - [Desteklenen biçimler](docs/supported-formats.md)
 - [Gizlilik](docs/privacy.md)

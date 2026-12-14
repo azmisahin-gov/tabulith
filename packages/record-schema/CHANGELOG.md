@@ -1,5 +1,13 @@
 # @tabulith/record-schema
 
+## 1.1.0
+
+### Minor Changes
+
+- 4a55bf2: Veri oturumları için isteğe bağlı `veri_miktari` alanı, XLSX/PDF/ZIP/CSV başlık ve sütun
+  önizleme API'si ve CSV/JSONL dışa aktarma maskeleme seçenekleri eklendi. Dışa aktarma şeması
+  `1.2.0` sürümüne yükseltildi.
+
 ## 1.0.2
 
 ### Patch Changes

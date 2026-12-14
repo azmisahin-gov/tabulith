@@ -2,7 +2,7 @@
 
 Bütün önemli değişiklikler bu dosyada tutulur. Sürüm numaraları SemVer 2.0.0 izler.
 
-## Yayımlanmamış
+## 1.2.0 — 2026-12-14
 
 ### Eklendi
 
