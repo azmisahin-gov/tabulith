@@ -6,8 +6,7 @@ birlikte kullanılır.
 
 - `golden/csv/`: CSV altın test girdileri ve beklenen JSON; `veri-oturumu.csv` veri
   miktarı alanını doğrular.
-- `golden/operators/`: Vodafone/Turkcell/Türk Telekom sentetik profilleri için CSV ve
-  beklenen JSON çiftleri.
+- Operatör adı taşıyan sentetik profiller ve fixture'ları 2.0.0 sürümünde kaldırıldı.
 - `golden/xlsx/`: XLSX altın test girdisi, `veri-oturumu.xlsx` veri miktarı fixture'ı ve
   Agile/Standard şifreli XLSX örnekleri.
 - `golden/xls/`: BIFF8 XLS altın test girdisi.

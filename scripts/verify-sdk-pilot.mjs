@@ -35,8 +35,8 @@ try {
   mkdirSync(consumerDirectory, { recursive: true });
   cpSync(join(root, "examples", "sdk-pilot", "index.mjs"), join(consumerDirectory, "index.mjs"));
   cpSync(
-    join(root, "fixtures", "golden", "operators", "vodafone-tr.csv"),
-    join(consumerDirectory, "vodafone-tr.csv"),
+    join(root, "fixtures", "golden", "csv", "temel.csv"),
+    join(consumerDirectory, "temel.csv"),
   );
   cpSync(
     join(root, "fixtures", "golden", "xlsx", "sifreli-agile.xlsx"),

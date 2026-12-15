@@ -3,8 +3,13 @@ import { fileURLToPath } from "node:url";
 import { createCanvas } from "@napi-rs/canvas";
 import { PDFDocument, StandardFonts, type PDFPage } from "pdf-lib";
 import { describe, expect, it } from "vitest";
-import { bytesInputSource, createParser, type ParserEvent } from "@tabulith/parser-core";
-import { telecomTrProfile, turkcellTrPdfProfile } from "@tabulith/profile-telecom-tr";
+import {
+  bytesInputSource,
+  createParser,
+  type OperatorProfile,
+  type ParserEvent,
+} from "@tabulith/parser-core";
+import { telecomTrProfile } from "@tabulith/profile-telecom-tr";
 import { toExportRecord, type ExportRecord, type Manifest } from "@tabulith/record-schema";
 import { createTesseractOcrEngine, type OcrEngine } from "@tabulith/adapter-ocr";
 import { createPdfAdapter } from "./adapter.js";
@@ -15,6 +20,56 @@ const STANDARD_FONT_DATA_URL = fileURLToPath(
   new URL("../node_modules/pdfjs-dist/standard_fonts/", import.meta.url),
 );
 const testPdfAdapter = createPdfAdapter({ standardFontDataUrl: STANDARD_FONT_DATA_URL });
+
+/** Yalnız bu testte kullanılan sentetik PDF tablo düzeni; ürün profili değildir. */
+const TEST_PDF_PROFILE: OperatorProfile = {
+  id: "test-pdf-tablo",
+  version: "1.0.0",
+  organizationLabel: "Test PDF tablosu",
+  countryCode: "TR",
+  timezone: "Europe/Istanbul",
+  timezoneSource: "profile",
+  dateFormat: "dd/MM/yyyy",
+  timeFormat: "HH:mm:ss",
+  dateTimeFormat: "dd/MM/yyyy HH:mm:ss",
+  durationFormat: "seconds",
+  delimiter: null,
+  encodings: ["utf-8", "windows-1254"],
+  headerRow: null,
+  columns: [
+    {
+      field: "startDateTime",
+      aliases: ["tarih/saat", "tarih saat", "tarih-zaman", "tarih zaman"],
+    },
+    { field: "caller", aliases: ["arayan", "arayan numara", "arayan no"] },
+    { field: "callee", aliases: ["aranan", "aranan numara", "aranan no"] },
+    { field: "rawTypeCode", aliases: ["tip", "tür", "tur"] },
+    {
+      field: "rawDirectionCode",
+      aliases: ["yönlendirme", "yonlendirme", "tip", "tür", "tur"],
+    },
+    { field: "duration", aliases: ["süre", "sure"] },
+    { field: "dataVolume", aliases: ["veri miktarı", "veri miktari"] },
+  ],
+  footerPatterns: ["toplam", "total", "lejant", "kolonunda", "göstermektedir", "belirtmektedir"],
+  dictionary: {
+    id: "test-pdf-tablo",
+    version: "1.0.0",
+    entries: [
+      { rawCode: "14", recordType: "voice", direction: "outgoing", description: "Sesli arama" },
+      { rawCode: "16", recordType: "voice", direction: "outgoing", description: "Sesli arama" },
+      { rawCode: "18", recordType: "voice", direction: "incoming", description: "Gelen arama" },
+      { rawCode: "90", recordType: "sms", description: "SMS" },
+    ],
+  },
+  notes: "Yalnız test amaçlı sentetik düzen; ürün profili değildir.",
+  validFrom: null,
+  validTo: null,
+  testedFormats: ["pdf"],
+  worksheetLayout: "Test PDF metin tablosu.",
+  reportedCountScope: "Test fixture'ında bildirilen toplam karşılaştırılmaz.",
+  goldenTestIds: [],
+};
 
 function drawRow(
   page: PDFPage,
@@ -275,7 +330,7 @@ async function makeScannedPdf(): Promise<Uint8Array> {
 const TURKCELL_HEADER_X = [84, 211, 348, 416, 466, 520];
 const TURKCELL_VALUE_X = [84, 211, 348, 416, 433, 520];
 
-async function makeTurkcellPdf(pages: readonly (readonly string[])[]): Promise<Uint8Array> {
+async function makePdfTable(pages: readonly (readonly string[])[]): Promise<Uint8Array> {
   const document = await PDFDocument.create();
   const font = await document.embedFont(StandardFonts.Helvetica);
   pages.forEach((rows, pageIndex) => {
@@ -308,9 +363,9 @@ async function makeTurkcellPdf(pages: readonly (readonly string[])[]): Promise<U
   return document.save();
 }
 
-describe("PDF operatör metin tablosu", () => {
+describe("PDF metin tablosu", () => {
   it("başlık yalnız ilk sayfada olsa da sonraki sayfaları okur", async () => {
-    const bytes = await makeTurkcellPdf([
+    const bytes = await makePdfTable([
       [
         "14\t05550000001\t05550000002\t\t15/01/2024 10:00:00\t120",
         "16\t05550000001\t05550000002\t\t15/01/2024 10:05:00\t60",
@@ -323,8 +378,8 @@ describe("PDF operatör metin tablosu", () => {
     const adapter = createPdfAdapter({ standardFontDataUrl: STANDARD_FONT_DATA_URL });
     const parser = createParser({ adapters: [adapter] });
     const run = await parser.createRun({
-      input: bytesInputSource("turkcell-tr-pdf.pdf", bytes),
-      profile: turkcellTrPdfProfile,
+      input: bytesInputSource("test-pdf-tablo.pdf", bytes),
+      profile: TEST_PDF_PROFILE,
       now: () => new Date("2026-02-01T00:00:00.000Z"),
     });
     const records: ExportRecord[] = [];

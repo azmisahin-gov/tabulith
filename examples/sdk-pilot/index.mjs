@@ -3,7 +3,7 @@ import { csvAdapter } from "@tabulith/adapter-csv";
 import { xlsxAdapter } from "@tabulith/adapter-xlsx";
 import { toJsonl } from "@tabulith/export-jsonl";
 import { bytesInputSource, createParser } from "@tabulith/parser-core";
-import { telecomTrProfile, vodafoneTrProfile } from "@tabulith/profile-telecom-tr";
+import { telecomTrProfile } from "@tabulith/profile-telecom-tr";
 import { toExportRecord } from "@tabulith/record-schema";
 import { assertValidRun } from "@tabulith/validation";
 
@@ -30,10 +30,10 @@ async function runParser(adapter, profile, fileName, bytes, password) {
   return { records, manifest };
 }
 
-const csvBytes = new Uint8Array(readFileSync(new URL("./vodafone-tr.csv", import.meta.url)));
-const csvRun = await runParser(csvAdapter, vodafoneTrProfile, "vodafone-tr.csv", csvBytes);
-if (csvRun.records.length !== 4) {
-  throw new Error(`Vodafone CSV için 4 kayıt bekleniyordu, ${csvRun.records.length} bulundu.`);
+const csvBytes = new Uint8Array(readFileSync(new URL("./temel.csv", import.meta.url)));
+const csvRun = await runParser(csvAdapter, telecomTrProfile, "temel.csv", csvBytes);
+if (csvRun.records.length !== 2) {
+  throw new Error(`Genel CSV için 2 kayıt bekleniyordu, ${csvRun.records.length} bulundu.`);
 }
 assertValidRun(csvRun.records, csvRun.manifest);
 
@@ -54,8 +54,8 @@ if (!xlsxRun.manifest.kaynak_dosya.sifreli) {
 assertValidRun(xlsxRun.records, xlsxRun.manifest);
 
 const jsonl = toJsonl([...csvRun.records, ...xlsxRun.records]);
-if (jsonl.trimEnd().split("\n").length !== 6) {
-  throw new Error("JSONL çıktısı altı kayıt içermiyor.");
+if (jsonl.trimEnd().split("\n").length !== 4) {
+  throw new Error("JSONL çıktısı dört kayıt içermiyor.");
 }
 
 console.log(

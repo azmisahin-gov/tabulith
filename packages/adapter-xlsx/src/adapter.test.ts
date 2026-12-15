@@ -5,14 +5,64 @@ import {
   bytesInputSource,
   createParser,
   DEFAULT_LIMITS,
+  type OperatorProfile,
   type ParserEvent,
 } from "@tabulith/parser-core";
-import { telecomTrProfile, vodafoneTrStandartProfile } from "@tabulith/profile-telecom-tr";
+import { telecomTrProfile } from "@tabulith/profile-telecom-tr";
 import { toExportRecord, type ExportRecord, type Manifest } from "@tabulith/record-schema";
 import { xlsxAdapter } from "./adapter.js";
 
 const HEADER = ["Tarih Saat", "Arayan", "Aranan", "Tür", "Yön", "Süre"];
 const FIXTURE_PASSWORD = "Tabulith-Test-2026";
+
+/** Yalnız bu testte kullanılan sentetik XLSX düzeni; ürün profili değildir. */
+const TEST_XLSX_PROFILE: OperatorProfile = {
+  id: "test-xlsx-standart",
+  version: "1.0.0",
+  organizationLabel: "Test XLSX Standart_Provisioning",
+  countryCode: "TR",
+  timezone: "Europe/Istanbul",
+  timezoneSource: "profile",
+  dateFormat: "dd/MM/yyyy",
+  timeFormat: "HH:mm:ss",
+  dateTimeFormat: "dd/MM/yyyy HH:mm:ss",
+  durationFormat: "seconds",
+  delimiter: null,
+  encodings: ["utf-8", "windows-1254"],
+  headerRow: 3,
+  columns: [
+    {
+      field: "startDateTime",
+      aliases: ["tarih-zaman", "tarih zaman", "tarih/saat", "tarih saat"],
+    },
+    { field: "caller", aliases: ["arayan", "arayan numara", "arayan no"] },
+    { field: "callee", aliases: ["aranan", "aranan numara", "aranan no"] },
+    { field: "rawTypeCode", aliases: ["tip", "tür", "tur"] },
+    { field: "rawDirectionCode", aliases: ["tip", "tür", "tur"] },
+    { field: "duration", aliases: ["süre", "sure"] },
+    { field: "dataVolume", aliases: ["veri miktarı", "veri miktari"] },
+  ],
+  footerPatterns: ["toplam", "total", "lejant", "çıkışlı arama", "çıkışlı sms"],
+  dictionary: {
+    id: "test-xlsx-standart",
+    version: "1.0.0",
+    entries: [
+      { rawCode: "01", recordType: "voice", direction: "outgoing", description: "Çıkışlı arama" },
+      { rawCode: "31", recordType: "sms", direction: "outgoing", description: "Çıkışlı SMS" },
+      { rawCode: "14", recordType: "voice", direction: "outgoing", description: "Sesli arama" },
+      { rawCode: "18", recordType: "voice", direction: "incoming", description: "Gelen arama" },
+      { rawCode: "90", recordType: "sms", description: "SMS" },
+    ],
+  },
+  notes: "Yalnız test amaçlı sentetik düzen; ürün profili değildir.",
+  validFrom: null,
+  validTo: null,
+  testedFormats: ["xlsx"],
+  worksheetLayout:
+    "Test sayfası; 1-2. satırlar metadata, 3. satır başlık, veri 4. satırdan başlar.",
+  reportedCountScope: "Test fixture'ında bildirilen toplam karşılaştırılmaz.",
+  goldenTestIds: [],
+};
 
 function fixtureBytes(name: string): Uint8Array {
   return new Uint8Array(
@@ -238,7 +288,7 @@ describe("XLSX altın davranışı", () => {
     }
   });
 
-  it("Vodafone Standart_Provisioning düzenini ve tip kodlarını okur", async () => {
+  it("Standart_Provisioning düzenini ve sayısal tip kodlarını okur", async () => {
     const sheet = utils.aoa_to_sheet([
       ["ARAMA NO :", "05550000000"],
       ["TARİH ARALIĞI :", "01/01/2024", "31/01/2024"],
@@ -248,14 +298,14 @@ describe("XLSX altın davranışı", () => {
       [3, "14", "05550000001", "05550000002", "15/01/2024 10:10:00", 30],
       [4, "18", "05550000002", "05550000001", "15/01/2024 10:15:00", 20],
       [5, "90", "05550000001", "05550000002", "15/01/2024 10:20:00", 0],
-      ["01:VODAFONE ÇIKIŞLI ARAMA"],
-      ["31:VODAFONE ÇIKIŞLI SMS"],
+      ["01:ÇIKIŞLI ARAMA"],
+      ["31:ÇIKIŞLI SMS"],
     ]);
     const bytes = toBytes(workbookWithSheet(sheet, "Standart_Provisioning"), "xlsx");
     const parser = createParser({ adapters: [xlsxAdapter] });
     const run = await parser.createRun({
-      input: bytesInputSource("ornek-vodafone.xlsx", bytes),
-      profile: vodafoneTrStandartProfile,
+      input: bytesInputSource("ornek-standart.xlsx", bytes),
+      profile: TEST_XLSX_PROFILE,
       now: () => new Date("2026-02-01T00:00:00.000Z"),
     });
     const records: ExportRecord[] = [];

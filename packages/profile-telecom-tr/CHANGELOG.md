@@ -1,5 +1,14 @@
 # @tabulith/profile-telecom-tr
 
+## 2.0.0
+
+### Major Changes
+
+- Operatör adı taşıyan sentetik profiller kaldırıldı: `vodafone-tr`, `vodafone-tr-standart`,
+  `turkcell-tr`, `turkcell-tr-pdf` ve `turk-telekom-tr`. Bu profiller resmî kaynak dokümanla
+  doğrulanmamış, yalnız sentetik fixture ile test edilmişti. `telecomTrProfiles` artık yalnız
+  operatör bağımsız `telecom-tr-genel` profilini döndürür.
+
 ## 1.5.0
 
 ### Minor Changes

@@ -55,8 +55,8 @@ E2E_BASE_URL=http://localhost:12000/ pnpm e2e:smoke
 - Gerçek operatör dökümü, gerçek telefon numarası, e-posta veya özel anahtar konmaz.
 - Sentetik numaralar `0555` veya `+90555` aralığını kullanır.
 - Altın test beklenen kayıt, uyarı, kaynak konumu ve sayım bilgilerini içerir.
-- Operatör fixture'ları `fixtures/golden/operators/` altında, her profil için CSV ve
-  `.expected.json` çifti olarak tutulur.
+- Operatör adı taşıyan profiller ve fixture'ları, gerçek kaynak dokümanla doğrulanmadığı
+  için 2.0.0 sürümünde kaldırıldı.
 - Şifreli XLSX fixture'ları sentetik parolayla üretilir; parola test kodunda açıkça
   tanımlanır ve dosya içine, manifeste veya günlüklere yazılmaz.
 

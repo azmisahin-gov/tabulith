@@ -129,11 +129,12 @@ bulunmayan tür veya yön değeri tahmin edilmez; `unknown` ve uyarı üretilir.
 ```ts
 import { telecomTrProfiles, findTelecomTrProfile } from "@tabulith/profile-telecom-tr";
 
-const profile = findTelecomTrProfile("vodafone-tr");
+const profile = findTelecomTrProfile("telecom-tr-genel");
 const all = telecomTrProfiles;
 ```
 
-`telecomTrProfiles` genel profili ve beş sentetik operatör profilini birlikte verir.
+`telecomTrProfiles` yalnız operatör bağımsız genel teknik eşlemeyi verir. Operatör adı taşıyan
+sentetik profiller resmî kaynak dokümanla doğrulanmadığı için 2.0.0 sürümünde kaldırıldı.
 `findTelecomTrProfile` bilinmeyen kimlik için `null` döndürür; uygulama katmanı bu durumu
 `PROFILE_UNKNOWN` hatasına dönüştürür.
 
