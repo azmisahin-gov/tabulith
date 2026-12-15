@@ -5,7 +5,7 @@ dönüştüren yerel-öncelikli bir PWA ve TypeScript SDK ailesidir.
 
 > **Canlı uygulama:** https://azmisahin-gov.github.io/tabulith/
 >
-> **Sürüm:** 2.0.0
+> **Sürüm:** 3.0.0
 >
 > **Durum:** CSV, XLSX, şifreli XLSX/OOXML (Agile/Standard), XLS (BIFF8), metin tabanlı PDF,
 > taranmış PDF/OCR, ZIP, şifreli PDF ve şifreli ZIP (ZipCrypto/AES) Chromium uçtan uca
@@ -40,20 +40,20 @@ oluşturulur ve yalnız sizin başlattığınız indirme ile kaydedilir.
 
 ## Paketler
 
-| Paket                          | Görev                                                              |
-| ------------------------------ | ------------------------------------------------------------------ |
-| `@tabulith/record-schema`      | Türkçe kayıt/manifest tipleri, maskeleme, katalog ve doğrulama     |
-| `@tabulith/parser-core`        | Adaptör orkestrasyonu, olay akışı, önizleme, iptal ve manifest     |
-| `@tabulith/adapter-csv`        | CSV kodlama, ayırıcı ve mantıksal satır ayrıştırma                 |
-| `@tabulith/adapter-xlsx`       | XLSX/XLS (BIFF) çalışma sayfaları, şifreli OOXML, formül önbelleği |
-| `@tabulith/adapter-pdf`        | PDF.js metin katmanı, kelime koordinatları, sayfa muhasebesi, OCR  |
-| `@tabulith/adapter-ocr`        | Tesseract.js motoru, dil paketi manifesti ve SHA-256 doğrulaması   |
-| `@tabulith/adapter-zip`        | Güvenli ZIP açma, kota, ZipCrypto/AES ve iç içe arşiv              |
-| `@tabulith/profile-telecom-tr` | Genel Türk telekom profili; operatör profilleri kaldırıldı         |
-| `@tabulith/validation`         | Kayıt, manifest ve sayım doğrulaması                               |
-| `@tabulith/export-jsonl`       | Türkçe alan adlarıyla JSONL ve isteğe bağlı maskeleme              |
-| `@tabulith/export-csv`         | Türkçe sütun başlıklarıyla güvenli CSV ve isteğe bağlı maskeleme   |
-| `@tabulith/worker-protocol`    | UI ↔ Web Worker mesaj sözleşmesi                                   |
+| Paket                       | Görev                                                              |
+| --------------------------- | ------------------------------------------------------------------ |
+| `@tabulith/record-schema`   | Türkçe kayıt/manifest tipleri, maskeleme, katalog ve doğrulama     |
+| `@tabulith/parser-core`     | Adaptör orkestrasyonu, olay akışı, önizleme, iptal ve manifest     |
+| `@tabulith/adapter-csv`     | CSV kodlama, ayırıcı ve mantıksal satır ayrıştırma                 |
+| `@tabulith/adapter-xlsx`    | XLSX/XLS (BIFF) çalışma sayfaları, şifreli OOXML, formül önbelleği |
+| `@tabulith/adapter-pdf`     | PDF.js metin katmanı, kelime koordinatları, sayfa muhasebesi, OCR  |
+| `@tabulith/adapter-ocr`     | Tesseract.js motoru, dil paketi manifesti ve SHA-256 doğrulaması   |
+| `@tabulith/adapter-zip`     | Güvenli ZIP açma, kota, ZipCrypto/AES ve iç içe arşiv              |
+| `@tabulith/test-profile`    | Yalnız testler için private sentetik profil; yayımlanmaz           |
+| `@tabulith/validation`      | Kayıt, manifest ve sayım doğrulaması                               |
+| `@tabulith/export-jsonl`    | Türkçe alan adlarıyla JSONL ve isteğe bağlı maskeleme              |
+| `@tabulith/export-csv`      | Türkçe sütun başlıklarıyla güvenli CSV ve isteğe bağlı maskeleme   |
+| `@tabulith/worker-protocol` | UI ↔ Web Worker mesaj sözleşmesi                                   |
 
 ## Belgeler
 
@@ -84,9 +84,9 @@ oluşturulur ve yalnız sizin başlattığınız indirme ile kaydedilir.
   açık uyarıyla atlanır.
 - Şifreli XLSX/OOXML Agile ve Standard kombinasyonları desteklenir; CryptoAPI/RC4 ve BIFF
   `FILEPASS` şifrelemesi desteklenmez.
-- Operatör adı taşıyan profiller resmî kaynak dokümanla doğrulanmadığı için 2.0.0 sürümünde
-  kaldırıldı. Yalnız operatör bağımsız `telecom-tr-genel` teknik eşlemesi sunulur; sütun ve
-  kodlar kaynak dokümanla doğrulanmalıdır.
+- Doğrulanmamış operatör ve genel profiller 3.0.0 sürümünde yayımlanan SDK’dan kaldırıldı.
+  `@tabulith/test-profile` yalnız testlerde kullanılan private bir fixture’dır; ürün profili
+  değildir. Gerçek döküm için doğrulanmış profil tüketici tarafından sağlanmalıdır.
 - Telefon doğrulaması yalnız Türkiye numara planı içindir; başka ülke numarası için E.164
   üretilmez.
 - Profilde tanımlı saat dilimi kullanıldığında kayıt `inceleme` durumuna ayrılır.

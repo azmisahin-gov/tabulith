@@ -11,7 +11,7 @@
     "@tabulith/adapter-csv": "^1.0.0",
     "@tabulith/export-jsonl": "^1.0.0",
     "@tabulith/parser-core": "^1.0.0",
-    "@tabulith/profile-telecom-tr": "^1.0.0",
+    "@tabulith/test-profile": "^1.0.0",
     "@tabulith/record-schema": "^1.0.0",
     "@tabulith/validation": "^1.0.0"
   }

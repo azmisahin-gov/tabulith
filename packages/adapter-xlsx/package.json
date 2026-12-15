@@ -54,5 +54,8 @@
     "xlsx",
     "xls",
     "spreadsheet"
-  ]
+  ],
+  "devDependencies": {
+    "@tabulith/test-profile": "workspace:*"
+  }
 }

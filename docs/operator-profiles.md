@@ -31,47 +31,27 @@ yön `bilinmiyor` olur ve kayıt `inceleme` durumuna ayrılır.
 `MO`/`MT` tek başına abone hattını kanıtlamaz. Bu eşleme yalnız profil sözleşmesinde açıkça
 tanımlandığı için kullanılır.
 
-## `telecom-tr-genel`
+## Yayımlanan profil yok
 
-Genel Türk telekom profili şunları tanımlar:
+3.0.0 sürümünde yayımlanan SDK hiçbir operatör veya genel profil içermez. Önceki
+`telecom-tr-genel` profili de kaldırıldı; çünkü resmî kaynak dokümanla doğrulanmamıştı.
 
-- `Europe/Istanbul`, profil kaynaklı saat dilimi.
-- `dd.MM.yyyy`, `HH:mm:ss`, `dd.MM.yyyy HH:mm:ss`.
-- `hh:mm:ss` süre biçimi.
-- Türkçe ve ASCII sütun başlığı alternatifleri.
-- `veri miktarı`, `veri hacmi`, `tüketim` ve birimli varyantları `dataVolume` alanına eşler.
-- SES/SMS/MMS/VERİ ve MO/MT/GELEN/GİDEN kodları.
+- `@tabulith/test-profile` **private** bir test fixture’ıdır; yayımlanmaz.
+- Adaptör testleri ve geliştirici demosu bu test profilini kullanır.
+- Ürün uygulamaları gerçek dosya işleme için doğrulanmış bir profil sağlamalıdır.
+- Profil yoksa adaptörler `COLUMN_MAPPING_MISSING` hatası üretir; sahte başarı üretilmez.
 
-Bu profil resmî bir operatör şartnamesi değildir. Sütun eşlemesi ve kod sözlüğü gerçek
-kaynak dokümanla doğrulanmalıdır.
-
-## Operatör profilleri neden kaldırıldı?
-
-2.0.0 sürümünde operatör adı taşıyan profiller kaldırıldı:
-
-- `vodafone-tr`
-- `vodafone-tr-standart`
-- `turkcell-tr`
-- `turkcell-tr-pdf`
-- `turk-telekom-tr`
-
-Bu profiller resmî operatör şartnamesi değildi; yalnız sentetik fixture ile doğrulanmış
-örnek eşlemelerdi. Gerçek kaynak dokümanla doğrulanmadıkları için ürün ve SDK yüzeyinde
-tutulmaları doğrulanmış operatör desteği izlenimi veriyordu.
-
-Yeni operatör profili ekleme koşulu:
+## Operatör profili ekleme koşulu
 
 1. Gerçek döküm ve yetkili kaynak doküman.
 2. Sütun adları, tarih/saat biçimi ve kod sözlüğünün belgeyle doğrulanması.
-3. Sentetik olmayan veri içermeyen test fixture'ı ve altın test.
-4. Sürüm ve değişiklik kaydı.
+3. Sentetik olmayan veri içermeyen test fixture’ı ve altın test.
+4. Ayrı, yayımlanabilir profil paketi ve sürüm kaydı.
 
 ## Uygulama ve SDK kullanımı
 
-Web uygulaması ve SDK tüketicileri `telecomTrProfiles` dizisinde yalnız genel teknik eşlemeyi
-bulur. Seçilen profil kimliği worker'a iletilir ve `findTelecomTrProfile()` ile çözülür;
-bilinmeyen kimlik `PROFILE_UNKNOWN` hatası üretir.
-
+SDK tüketicisi `OperatorProfile` nesnesini kendisi oluşturup `createRun({ profile })`
+çağrısına verir. `findTelecomTrProfile` benzeri yerleşik bir kayıt defteri 3.0.0’da yoktur.
 OCR ile üretilen metinlerde tip ve yön alanları yalnız seçili profilin sözlüğüyle kesinleşir.
-Sözlükte bulunmayan veya OCR'da karışan kodlar `bilinmiyor` olur; kayıt inceleme durumuna
+Sözlükte bulunmayan veya OCR’da karışan kodlar `bilinmiyor` olur; kayıt inceleme durumuna
 ayrılır.

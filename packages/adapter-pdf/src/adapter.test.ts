@@ -9,7 +9,7 @@ import {
   type OperatorProfile,
   type ParserEvent,
 } from "@tabulith/parser-core";
-import { telecomTrProfile } from "@tabulith/profile-telecom-tr";
+import { testProfile } from "@tabulith/test-profile";
 import { toExportRecord, type ExportRecord, type Manifest } from "@tabulith/record-schema";
 import { createTesseractOcrEngine, type OcrEngine } from "@tabulith/adapter-ocr";
 import { createPdfAdapter } from "./adapter.js";
@@ -139,7 +139,7 @@ async function runPdf(
   const parser = createParser({ adapters: [testPdfAdapter] });
   const run = await parser.createRun({
     input: bytesInputSource(fileName, bytes),
-    profile: telecomTrProfile,
+    profile: testProfile,
     now: () => new Date("2026-02-01T00:00:00.000Z"),
     jobId: "00000000-0000-4000-8000-000000000000",
     ...(password !== undefined ? { password } : {}),
@@ -254,7 +254,7 @@ describe("PDF metin adaptörü", () => {
     const parser = createParser({ adapters: [testPdfAdapter] });
     const run = await parser.createRun({
       input: bytesInputSource("sifreli.pdf", bytes),
-      profile: telecomTrProfile,
+      profile: testProfile,
       password: "yanlis",
     });
     const events: ParserEvent[] = [];
@@ -271,7 +271,7 @@ describe("PDF metin adaptörü", () => {
     const parser = createParser({ adapters: [testPdfAdapter] });
     const run = await parser.createRun({
       input: bytesInputSource("sifreli.pdf", bytes),
-      profile: telecomTrProfile,
+      profile: testProfile,
     });
     const events: ParserEvent[] = [];
     for await (const event of run.events()) events.push(event);
@@ -445,7 +445,7 @@ describe("PDF OCR yedeği", () => {
       const parser = createParser({ adapters: [adapter] });
       const run = await parser.createRun({
         input: bytesInputSource("taranmis.pdf", bytes),
-        profile: telecomTrProfile,
+        profile: testProfile,
         now: () => new Date("2026-02-01T00:00:00.000Z"),
         jobId: "00000000-0000-4000-8000-000000000001",
       });
@@ -511,7 +511,7 @@ describe("PDF OCR yedeği", () => {
     const parser = createParser({ adapters: [adapter] });
     const run = await parser.createRun({
       input: bytesInputSource("bos.pdf", bytes),
-      profile: telecomTrProfile,
+      profile: testProfile,
       limits: { maxOcrPages: 2 },
     });
     const events: ParserEvent[] = [];
@@ -532,7 +532,7 @@ describe("PDF başlık önizlemesi", () => {
     const parser = createParser({ adapters: [testPdfAdapter] });
     const result = await parser.preview({
       input: bytesInputSource("kayitlar.pdf", bytes),
-      profile: telecomTrProfile,
+      profile: testProfile,
     });
     const unit = result.units[0];
     expect(unit?.kind).toBe("pdf_page");

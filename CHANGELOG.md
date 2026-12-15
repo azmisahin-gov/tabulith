@@ -2,6 +2,23 @@
 
 Bütün önemli değişiklikler bu dosyada tutulur. Sürüm numaraları SemVer 2.0.0 izler.
 
+## 3.0.0 — 2026-12-15
+
+### Kaldırıldı
+
+- Yayımlanan SDK’dan profil paketi tamamen kaldırıldı. `telecom-tr-genel` dâhil hiçbir
+  operatör veya genel profil yayımlanmıyor.
+- `@tabulith/profile-telecom-tr` yerine yalnız testlerde kullanılan **private**
+  `@tabulith/test-profile` fixture’ı eklendi; SDK sürüm tarball’larına dâhil edilmez.
+
+### Değişti
+
+- SDK tüketicisi gerçek kaynak dokümanla doğrulanmış `OperatorProfile` nesnesini kendisi
+  sağlar. Profil yoksa adaptörler `COLUMN_MAPPING_MISSING` hatası üretir.
+- Geliştirici web demosu yalnız private test profilini kullanır ve bunu açıkça belirtir.
+- Adaptör testleri ve altın testler test profiline göre güncellendi.
+- Sürüm 3.0.0.
+
 ## 2.0.0 — 2026-12-15
 
 ### Kaldırıldı

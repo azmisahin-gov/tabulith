@@ -8,7 +8,7 @@ import {
   type OperatorProfile,
   type ParserEvent,
 } from "@tabulith/parser-core";
-import { telecomTrProfile } from "@tabulith/profile-telecom-tr";
+import { testProfile } from "@tabulith/test-profile";
 import { toExportRecord, type ExportRecord, type Manifest } from "@tabulith/record-schema";
 import { xlsxAdapter } from "./adapter.js";
 
@@ -103,7 +103,7 @@ async function runXlsxRaw(
   const parser = createParser({ adapters: [xlsxAdapter] });
   const run = await parser.createRun({
     input: bytesInputSource(fileName, bytes),
-    profile: telecomTrProfile,
+    profile: testProfile,
     now: () => new Date("2026-02-01T00:00:00.000Z"),
     jobId: "00000000-0000-4000-8000-000000000000",
     ...(password !== undefined ? { password } : {}),
@@ -277,7 +277,7 @@ describe("XLSX altın davranışı", () => {
       const parser = createParser({ adapters: [xlsxAdapter] });
       const run = await parser.createRun({
         input: bytesInputSource("kayitlar.xlsx", bytes),
-        profile: telecomTrProfile,
+        profile: testProfile,
         limits,
       });
       const events: ParserEvent[] = [];
@@ -358,7 +358,7 @@ describe("XLSX altın davranışı", () => {
     const parser = createParser({ adapters: [xlsxAdapter] });
     const run = await parser.createRun({
       input: bytesInputSource("bozuk.xls", bytes),
-      profile: telecomTrProfile,
+      profile: testProfile,
     });
     const events: ParserEvent[] = [];
     for await (const event of run.events()) events.push(event);
@@ -509,7 +509,7 @@ describe("XLSX veri miktarı ve başlık önizlemesi", () => {
     const parser = createParser({ adapters: [xlsxAdapter] });
     const result = await parser.preview({
       input: bytesInputSource("kayitlar.xlsx", bytes),
-      profile: telecomTrProfile,
+      profile: testProfile,
     });
     const unit = result.units[0];
     expect(unit?.kind).toBe("excel_sheet");

@@ -11,8 +11,8 @@ import { DATA_VOLUME_ALIASES } from "./operators.js";
  * Operatör adı taşıyan profiller resmî kaynak dokümanla doğrulanmadığı için
  * 2.0.0 sürümünde kaldırıldı.
  */
-export const telecomTrDictionary: CodeDictionary = {
-  id: "telecom-tr-genel",
+export const testDictionary: CodeDictionary = {
+  id: "test-genel",
   version: "1.0.0",
   entries: [
     { rawCode: "SES", recordType: "voice", description: "Sesli arama" },
@@ -50,10 +50,10 @@ export const telecomTrDictionary: CodeDictionary = {
   ],
 };
 
-export const telecomTrProfile: OperatorProfile = {
-  id: "telecom-tr-genel",
+export const testProfile: OperatorProfile = {
+  id: "test-genel",
   version: "1.0.0",
-  organizationLabel: "Türkiye telekom genel",
+  organizationLabel: "Test genel eşleme",
   countryCode: "TR",
   timezone: "Europe/Istanbul",
   timezoneSource: "profile",
@@ -139,9 +139,8 @@ export const telecomTrProfile: OperatorProfile = {
     "açıklama",
     "aciklama",
   ],
-  dictionary: telecomTrDictionary,
-  notes:
-    "MO/MT eşlemesi bu profilin açık sözleşmesidir; başka bir kaynak için doğrulanmadan kullanılmamalıdır.",
+  dictionary: testDictionary,
+  notes: "Yalnız SDK testleri için sentetik eşleme; ürün profili değildir ve yayınlanmaz.",
   validFrom: null,
   validTo: null,
   testedFormats: ["csv", "xlsx", "xls", "pdf"],
@@ -157,8 +156,8 @@ export { DATA_VOLUME_ALIASES } from "./operators.js";
  * Ürün yalnız operatör bağımsız genel teknik eşlemeyi sunar.
  * Operatör adı taşıyan profiller doğrulanmadığı için kaldırıldı.
  */
-export const telecomTrProfiles: readonly OperatorProfile[] = [telecomTrProfile];
+export const testProfiles: readonly OperatorProfile[] = [testProfile];
 
-export function findTelecomTrProfile(id: string | null | undefined): OperatorProfile | null {
-  return telecomTrProfiles.find((profile) => profile.id === id) ?? null;
+export function findTestProfile(id: string | null | undefined): OperatorProfile | null {
+  return testProfiles.find((profile) => profile.id === id) ?? null;
 }

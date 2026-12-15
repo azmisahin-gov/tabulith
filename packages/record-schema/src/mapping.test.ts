@@ -37,7 +37,7 @@ function sampleRecord(): InternalRecord {
       recordType: "voice",
       rawDirectionCode: "MO",
       direction: "outgoing",
-      dictionaryId: "telecom-tr-genel",
+      dictionaryId: "test-genel",
       dictionaryVersion: "1.0.0",
     },
     parties: {

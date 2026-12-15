@@ -65,12 +65,12 @@ importers:
       '@tabulith/parser-core':
         specifier: workspace:*
         version: link:../../packages/parser-core
-      '@tabulith/profile-telecom-tr':
-        specifier: workspace:*
-        version: link:../../packages/profile-telecom-tr
       '@tabulith/record-schema':
         specifier: workspace:*
         version: link:../../packages/record-schema
+      '@tabulith/test-profile':
+        specifier: workspace:*
+        version: link:../../packages/test-profile
       '@tabulith/validation':
         specifier: workspace:*
         version: link:../../packages/validation
@@ -117,6 +117,10 @@ importers:
       '@tabulith/record-schema':
         specifier: workspace:*
         version: link:../record-schema
+    devDependencies:
+      '@tabulith/test-profile':
+        specifier: workspace:*
+        version: link:../test-profile
 
   packages/adapter-ocr:
     dependencies:
@@ -155,6 +159,9 @@ importers:
       '@napi-rs/canvas':
         specifier: ^1.2.1
         version: 1.2.1
+      '@tabulith/test-profile':
+        specifier: workspace:*
+        version: link:../test-profile
       '@tesseract.js-data/eng':
         specifier: ^1.0.0
         version: 1.0.0
@@ -179,6 +186,10 @@ importers:
       '@tabulith/record-schema':
         specifier: workspace:*
         version: link:../record-schema
+    devDependencies:
+      '@tabulith/test-profile':
+        specifier: workspace:*
+        version: link:../test-profile
 
   packages/adapter-zip:
     dependencies:
@@ -201,9 +212,9 @@ importers:
         specifier: ^2.25.1
         version: 2.25.1
     devDependencies:
-      '@tabulith/profile-telecom-tr':
+      '@tabulith/test-profile':
         specifier: workspace:*
-        version: link:../profile-telecom-tr
+        version: link:../test-profile
 
   packages/export-csv:
     dependencies:
@@ -223,7 +234,9 @@ importers:
         specifier: workspace:*
         version: link:../record-schema
 
-  packages/profile-telecom-tr:
+  packages/record-schema: {}
+
+  packages/test-profile:
     dependencies:
       '@tabulith/parser-core':
         specifier: workspace:*
@@ -238,8 +251,6 @@ importers:
       '@tabulith/validation':
         specifier: workspace:*
         version: link:../validation
-
-  packages/record-schema: {}
 
   packages/validation:
     dependencies:

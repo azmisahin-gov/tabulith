@@ -1,7 +1,7 @@
 import { csvAdapter } from "@tabulith/adapter-csv";
 import { toJsonl } from "@tabulith/export-jsonl";
 import { bytesInputSource, createParser } from "@tabulith/parser-core";
-import { telecomTrProfile } from "@tabulith/profile-telecom-tr";
+import { testProfile } from "@tabulith/test-profile";
 import { toExportRecord } from "@tabulith/record-schema";
 import { assertValidRun } from "@tabulith/validation";
 
@@ -15,7 +15,7 @@ const csv = [
 const parser = createParser({ adapters: [csvAdapter] });
 const run = await parser.createRun({
   input: bytesInputSource("ornek.csv", new TextEncoder().encode(csv)),
-  profile: telecomTrProfile,
+  profile: testProfile,
   appVersion: "1.0.0",
 });
 

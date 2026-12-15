@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { bytesInputSource, createParser, type ParserEvent } from "@tabulith/parser-core";
-import { telecomTrProfile } from "@tabulith/profile-telecom-tr";
+import { testProfile } from "@tabulith/test-profile";
 import { toExportRecord, type ExportRecord, type Manifest } from "@tabulith/record-schema";
 import { validateRun } from "@tabulith/validation";
 import { csvAdapter } from "./adapter.js";
@@ -34,7 +34,7 @@ async function runCsv(bytes: Uint8Array, fileName = "temel.csv"): Promise<RunRes
   const parser = createParser({ adapters: [csvAdapter] });
   const run = await parser.createRun({
     input: bytesInputSource(fileName, bytes),
-    profile: telecomTrProfile,
+    profile: testProfile,
     now: () => new Date("2026-02-01T00:00:00.000Z"),
     jobId: "00000000-0000-4000-8000-000000000000",
   });
@@ -204,7 +204,7 @@ describe("CSV başlık önizlemesi", () => {
     const parser = createParser({ adapters: [csvAdapter] });
     const result = await parser.preview({
       input: bytesInputSource("temel.csv", fixture("temel.csv")),
-      profile: telecomTrProfile,
+      profile: testProfile,
     });
     const unit = result.units[0];
     expect(unit?.headers).toEqual(["Tarih", "Saat", "Arayan", "Aranan", "Yön", "Tür", "Süre"]);
@@ -218,7 +218,7 @@ describe("CSV başlık önizlemesi", () => {
     const parser = createParser({ adapters: [csvAdapter] });
     const result = await parser.preview({
       input: bytesInputSource("bilinmeyen.csv", new TextEncoder().encode("a;b;c\n1;2;3\n")),
-      profile: telecomTrProfile,
+      profile: testProfile,
     });
     expect(result.warningCodes).toContain("HEADER_NOT_FOUND");
     expect(result.units[0]?.headerRowIndex).toBeNull();
@@ -229,7 +229,7 @@ describe("CSV başlık önizlemesi", () => {
     const parser = createParser({ adapters: [csvAdapter] });
     const result = await parser.preview({
       input: bytesInputSource("temel.csv", fixture("temel.csv")),
-      profile: telecomTrProfile,
+      profile: testProfile,
       maxColumns: 2,
     });
     expect(result.units[0]?.truncated).toBe(true);
@@ -256,7 +256,7 @@ describe("CSV inceleme davranışı", () => {
     const parser = createParser({ adapters: [csvAdapter] });
     const run = await parser.createRun({
       input: bytesInputSource("bilinmeyen-baslik.csv", new TextEncoder().encode(csv)),
-      profile: telecomTrProfile,
+      profile: testProfile,
     });
     const errors: string[] = [];
     for await (const event of run.events()) {
@@ -271,7 +271,7 @@ describe("CSV inceleme davranışı", () => {
     const parser = createParser({ adapters: [csvAdapter] });
     const run = await parser.createRun({
       input: bytesInputSource("temel.csv", fixture("temel.csv")),
-      profile: telecomTrProfile,
+      profile: testProfile,
       signal: controller.signal,
     });
     const events: ParserEvent[] = [];

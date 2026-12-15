@@ -26,7 +26,7 @@
         "kayit_turu": "sesli",
         "ham_yon_kodu": "MO",
         "yon": "giden",
-        "sozluk_kimligi": "telecom-tr-genel",
+        "sozluk_kimligi": "test-genel",
         "sozluk_surumu": "1.0.0"
       },
       "taraflar": {
@@ -147,7 +147,7 @@
         "kayit_turu": "sms",
         "ham_yon_kodu": "MT",
         "yon": "gelen",
-        "sozluk_kimligi": "telecom-tr-genel",
+        "sozluk_kimligi": "test-genel",
         "sozluk_surumu": "1.0.0"
       },
       "taraflar": {
@@ -260,7 +260,7 @@
       "sifreleme_yontemi": null
     },
     "profil": {
-      "profil_kimligi": "telecom-tr-genel",
+      "profil_kimligi": "test-genel",
       "profil_surumu": "1.0.0"
     },
     "calisma_ortami": {
