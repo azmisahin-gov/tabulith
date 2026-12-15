@@ -32,7 +32,8 @@
   "devDependencies": {
     "@napi-rs/canvas": "^1.2.1",
     "@tesseract.js-data/eng": "^1.0.0",
-    "pdf-lib": "^1.17.1"
+    "pdf-lib": "^1.17.1",
+    "@tabulith/test-profile": "workspace:*"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",

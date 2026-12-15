@@ -14,7 +14,7 @@ import {
   type ParserEvent,
   type ProcessingLimits,
 } from "@tabulith/parser-core";
-import { telecomTrProfile } from "@tabulith/profile-telecom-tr";
+import { testProfile } from "@tabulith/test-profile";
 import { toExportRecord, type ExportRecord, type Manifest } from "@tabulith/record-schema";
 import { createZipAdapter, zipAdapter } from "./adapter.js";
 
@@ -67,7 +67,7 @@ async function runZip(
   const parser = createParser({ adapters: [zipAdapter] });
   const run = await parser.createRun({
     input: bytesInputSource(options.fileName ?? "arsiv.zip", bytes),
-    profile: telecomTrProfile,
+    profile: testProfile,
     now: () => new Date("2026-02-01T00:00:00.000Z"),
     jobId: "00000000-0000-4000-8000-000000000000",
     ...(options.password !== undefined ? { password: options.password } : {}),
@@ -261,7 +261,7 @@ describe("ZIP adaptörü", () => {
 });
 
 interface PreviewOptions {
-  profile?: typeof telecomTrProfile | null;
+  profile?: typeof testProfile | null;
   limits?: Partial<ProcessingLimits>;
   password?: string;
   maxUnits?: number;
@@ -273,7 +273,7 @@ async function previewZip(bytes: Uint8Array, options: PreviewOptions = {}) {
   const parser = createParser({ adapters: options.adapters ?? [zipAdapter] });
   return parser.preview({
     input: bytesInputSource("arsiv.zip", bytes),
-    profile: options.profile === undefined ? telecomTrProfile : options.profile,
+    profile: options.profile === undefined ? testProfile : options.profile,
     ...(options.limits !== undefined ? { limits: options.limits } : {}),
     ...(options.password !== undefined ? { password: options.password } : {}),
     ...(options.maxUnits !== undefined ? { maxUnits: options.maxUnits } : {}),

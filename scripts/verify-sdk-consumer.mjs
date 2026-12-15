@@ -8,7 +8,7 @@ const packages = [
   "record-schema",
   "parser-core",
   "adapter-csv",
-  "profile-telecom-tr",
+  "test-profile",
   "validation",
   "export-jsonl",
 ];

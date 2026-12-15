@@ -6,7 +6,8 @@ birlikte kullanılır.
 
 - `golden/csv/`: CSV altın test girdileri ve beklenen JSON; `veri-oturumu.csv` veri
   miktarı alanını doğrular.
-- Operatör adı taşıyan sentetik profiller ve fixture'ları 2.0.0 sürümünde kaldırıldı.
+- Operatör ve genel profiller 3.0.0 sürümünde yayımlanan SDK’dan kaldırıldı. Testler
+  `@tabulith/test-profile` private fixture’ını kullanır.
 - `golden/xlsx/`: XLSX altın test girdisi, `veri-oturumu.xlsx` veri miktarı fixture'ı ve
   Agile/Standard şifreli XLSX örnekleri.
 - `golden/xls/`: BIFF8 XLS altın test girdisi.

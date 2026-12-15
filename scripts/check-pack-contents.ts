@@ -10,7 +10,6 @@ const packages = [
   "adapter-pdf",
   "adapter-ocr",
   "adapter-zip",
-  "profile-telecom-tr",
   "validation",
   "export-jsonl",
   "export-csv",

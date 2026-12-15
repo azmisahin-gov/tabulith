@@ -127,16 +127,18 @@ altbilgi kalıplarını taşır. Profil yoksa adaptörler sütun eşlemesi yapam
 bulunmayan tür veya yön değeri tahmin edilmez; `unknown` ve uyarı üretilir.
 
 ```ts
-import { telecomTrProfiles, findTelecomTrProfile } from "@tabulith/profile-telecom-tr";
+import type { OperatorProfile } from "@tabulith/parser-core";
 
-const profile = findTelecomTrProfile("telecom-tr-genel");
-const all = telecomTrProfiles;
+declare const verifiedProfile: OperatorProfile;
+const profile = verifiedProfile;
 ```
 
-`telecomTrProfiles` yalnız operatör bağımsız genel teknik eşlemeyi verir. Operatör adı taşıyan
-sentetik profiller resmî kaynak dokümanla doğrulanmadığı için 2.0.0 sürümünde kaldırıldı.
-`findTelecomTrProfile` bilinmeyen kimlik için `null` döndürür; uygulama katmanı bu durumu
-`PROFILE_UNKNOWN` hatasına dönüştürür.
+3.0.0 sürümünde yayımlanan SDK hiçbir operatör veya genel profil içermez. Tüketici,
+gerçek kaynak dokümanla doğrulanmış `OperatorProfile` nesnesini kendisi sağlar. Profil yoksa
+adaptörler `COLUMN_MAPPING_MISSING` hatası üretir; sahte başarı üretilmez.
+
+`@tabulith/test-profile` yalnız testlerde kullanılan **private** bir fixture’dır; ürün
+profili değildir ve yayımlanmaz.
 
 ## Dışa aktarma
 

@@ -9,7 +9,7 @@ const packages = [
   "parser-core",
   "adapter-csv",
   "adapter-xlsx",
-  "profile-telecom-tr",
+  "test-profile",
   "export-jsonl",
   "validation",
 ];

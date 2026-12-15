@@ -19,7 +19,7 @@ export default defineConfig({
       "@tabulith/export-jsonl": fromRoot("./packages/export-jsonl/src/index.ts"),
       "@tabulith/export-csv": fromRoot("./packages/export-csv/src/index.ts"),
       "@tabulith/worker-protocol": fromRoot("./packages/worker-protocol/src/index.ts"),
-      "@tabulith/profile-telecom-tr": fromRoot("./packages/profile-telecom-tr/src/index.ts"),
+      "@tabulith/test-profile": fromRoot("./packages/test-profile/src/index.ts"),
     },
   },
   test: {

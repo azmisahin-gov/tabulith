@@ -32,7 +32,7 @@
     "@zip.js/zip.js": "^2.25.1"
   },
   "devDependencies": {
-    "@tabulith/profile-telecom-tr": "workspace:*"
+    "@tabulith/test-profile": "workspace:*"
   },
   "scripts": {
     "build": "tsc -p tsconfig.build.json",

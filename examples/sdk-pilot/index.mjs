@@ -3,7 +3,7 @@ import { csvAdapter } from "@tabulith/adapter-csv";
 import { xlsxAdapter } from "@tabulith/adapter-xlsx";
 import { toJsonl } from "@tabulith/export-jsonl";
 import { bytesInputSource, createParser } from "@tabulith/parser-core";
-import { telecomTrProfile } from "@tabulith/profile-telecom-tr";
+import { testProfile } from "@tabulith/test-profile";
 import { toExportRecord } from "@tabulith/record-schema";
 import { assertValidRun } from "@tabulith/validation";
 
@@ -31,7 +31,7 @@ async function runParser(adapter, profile, fileName, bytes, password) {
 }
 
 const csvBytes = new Uint8Array(readFileSync(new URL("./temel.csv", import.meta.url)));
-const csvRun = await runParser(csvAdapter, telecomTrProfile, "temel.csv", csvBytes);
+const csvRun = await runParser(csvAdapter, testProfile, "temel.csv", csvBytes);
 if (csvRun.records.length !== 2) {
   throw new Error(`Genel CSV için 2 kayıt bekleniyordu, ${csvRun.records.length} bulundu.`);
 }
@@ -40,7 +40,7 @@ assertValidRun(csvRun.records, csvRun.manifest);
 const xlsxBytes = new Uint8Array(readFileSync(new URL("./sifreli-agile.xlsx", import.meta.url)));
 const xlsxRun = await runParser(
   xlsxAdapter,
-  telecomTrProfile,
+  testProfile,
   "sifreli-agile.xlsx",
   xlsxBytes,
   PILOT_PASSWORD,

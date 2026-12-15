@@ -1,7 +1,7 @@
 {
-  "name": "@tabulith/profile-telecom-tr",
-  "version": "2.0.0",
-  "description": "Tabulith Türkçe telekom genel profili ve sürümlü kod sözlüğü",
+  "name": "@tabulith/test-profile",
+  "version": "1.0.0",
+  "description": "Tabulith SDK testleri için sentetik profil; yayınlanmaz",
   "license": "Apache-2.0",
   "type": "module",
   "main": "./dist/index.js",
@@ -21,7 +21,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/azmisahin-gov/tabulith.git",
-    "directory": "packages/profile-telecom-tr"
+    "directory": "packages/test-profile"
   },
   "dependencies": {
     "@tabulith/parser-core": "workspace:*",
@@ -36,10 +36,6 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "homepage": "https://azmisahin-gov.github.io/tabulith/",
-  "publishConfig": {
-    "access": "public",
-    "provenance": true
-  },
   "engines": {
     "node": ">=20.19"
   },
@@ -48,11 +44,9 @@
   },
   "keywords": [
     "tabulith",
-    "telekom",
-    "operator",
-    "cdr",
-    "typescript",
+    "test",
     "profile",
-    "dictionary"
-  ]
+    "fixture"
+  ],
+  "private": true
 }

@@ -31,7 +31,7 @@
       "@tabulith/export-jsonl": ["./packages/export-jsonl/src/index.ts"],
       "@tabulith/export-csv": ["./packages/export-csv/src/index.ts"],
       "@tabulith/worker-protocol": ["./packages/worker-protocol/src/index.ts"],
-      "@tabulith/profile-telecom-tr": ["./packages/profile-telecom-tr/src/index.ts"]
+      "@tabulith/test-profile": ["./packages/test-profile/src/index.ts"]
     }
   }
 }

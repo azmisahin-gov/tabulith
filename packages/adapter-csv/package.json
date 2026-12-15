@@ -49,5 +49,8 @@
     "cdr",
     "typescript",
     "csv"
-  ]
+  ],
+  "devDependencies": {
+    "@tabulith/test-profile": "workspace:*"
+  }
 }
