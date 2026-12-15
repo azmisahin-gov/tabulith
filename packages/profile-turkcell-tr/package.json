@@ -1,0 +1,57 @@
+{
+  "name": "@tabulith/profile-turkcell-tr",
+  "version": "1.0.0",
+  "description": "Tabulith Turkcell PDF arama dökümü profili: yapı doğrulandı, sütun ve kod eşlemesi geçici",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/azmisahin-gov/tabulith.git",
+    "directory": "packages/profile-turkcell-tr"
+  },
+  "dependencies": {
+    "@tabulith/parser-core": "workspace:*"
+  },
+  "devDependencies": {
+    "@tabulith/adapter-pdf": "workspace:*",
+    "@tabulith/record-schema": "workspace:*",
+    "pdf-lib": "^1.17.1"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "homepage": "https://azmisahin-gov.github.io/tabulith/",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "bugs": {
+    "url": "https://github.com/azmisahin-gov/tabulith/issues"
+  },
+  "keywords": [
+    "tabulith",
+    "telekom",
+    "operator",
+    "turkcell",
+    "profil",
+    "pdf"
+  ]
+}

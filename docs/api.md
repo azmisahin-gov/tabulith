@@ -6,26 +6,26 @@ worker kodu uygulama katmanında kalır.
 
 ## Paketler
 
-| Paket                          | Görev                                                             |
-| ------------------------------ | ----------------------------------------------------------------- |
-| `@tabulith/record-schema`      | İç kayıt modeli, Türkçe dışa aktarma modeli, katalog ve doğrulama |
-| `@tabulith/parser-core`        | Adaptör kaydı, olay akışı, iptal, limitler, muhasebe ve manifest  |
-| `@tabulith/adapter-csv`        | CSV kodlama, ayırıcı ve mantıksal satır ayrıştırma                |
-| `@tabulith/adapter-xlsx`       | XLSX ve XLS (BIFF8) salt okunur çalışma sayfası erişimi           |
-| `@tabulith/adapter-pdf`        | PDF.js metin katmanı, koordinat, satır grubu ve OCR yedeği        |
-| `@tabulith/adapter-ocr`        | Tesseract.js motoru, dil paketi manifesti ve SHA-256 doğrulaması  |
-| `@tabulith/adapter-zip`        | Güvenli ZIP açma, kota, ZipCrypto/AES ve üye adaptör devri        |
-| `@tabulith/profile-telecom-tr` | Türk telekom genel profili ve sürümlü kod sözlüğü                 |
-| `@tabulith/validation`         | Kayıt, manifest, sayım ve muhasebe doğrulaması                    |
-| `@tabulith/export-jsonl`       | Türkçe alan adlarıyla UTF-8 JSONL                                 |
-| `@tabulith/export-csv`         | Türkçe sütun başlıklarıyla güvenli CSV                            |
-| `@tabulith/worker-protocol`    | UI ↔ Web Worker mesaj sözleşmesi                                  |
+| Paket                           | Görev                                                             |
+| ------------------------------- | ----------------------------------------------------------------- |
+| `@tabulith/record-schema`       | İç kayıt modeli, Türkçe dışa aktarma modeli, katalog ve doğrulama |
+| `@tabulith/parser-core`         | Adaptör kaydı, olay akışı, iptal, limitler, muhasebe ve manifest  |
+| `@tabulith/adapter-csv`         | CSV kodlama, ayırıcı ve mantıksal satır ayrıştırma                |
+| `@tabulith/adapter-xlsx`        | XLSX ve XLS (BIFF8) salt okunur çalışma sayfası erişimi           |
+| `@tabulith/adapter-pdf`         | PDF.js metin katmanı, koordinat, satır grubu ve OCR yedeği        |
+| `@tabulith/adapter-ocr`         | Tesseract.js motoru, dil paketi manifesti ve SHA-256 doğrulaması  |
+| `@tabulith/adapter-zip`         | Güvenli ZIP açma, kota, ZipCrypto/AES ve üye adaptör devri        |
+| `@tabulith/profile-turkcell-tr` | Turkcell PDF profili; yapı doğrulandı, eşleme geçici              |
+| `@tabulith/validation`          | Kayıt, manifest, sayım ve muhasebe doğrulaması                    |
+| `@tabulith/export-jsonl`        | Türkçe alan adlarıyla UTF-8 JSONL                                 |
+| `@tabulith/export-csv`          | Türkçe sütun başlıklarıyla güvenli CSV                            |
+| `@tabulith/worker-protocol`     | UI ↔ Web Worker mesaj sözleşmesi                                  |
 
 ## Kurulum
 
 ```bash
 pnpm add @tabulith/record-schema @tabulith/parser-core @tabulith/adapter-csv \
-  @tabulith/profile-telecom-tr @tabulith/export-jsonl @tabulith/validation
+  @tabulith/profile-turkcell-tr @tabulith/export-jsonl @tabulith/validation
 ```
 
 Çalışan bir örnek `examples/sdk-kullanim/index.mjs` altındadır. Örnek, yayımlanmış paket
@@ -36,7 +36,7 @@ sürümleriyle ayrı bir projede çalıştırılmayı doğrular.
 ```ts
 import { bytesInputSource, createParser } from "@tabulith/parser-core";
 import { csvAdapter } from "@tabulith/adapter-csv";
-import { telecomTrProfile } from "@tabulith/profile-telecom-tr";
+import { turkcellTrPdfProfile } from "@tabulith/profile-turkcell-tr";
 import { toExportRecord } from "@tabulith/record-schema";
 
 const parser = createParser({ adapters: [csvAdapter] });
@@ -133,8 +133,23 @@ declare const verifiedProfile: OperatorProfile;
 const profile = verifiedProfile;
 ```
 
-3.0.0 sürümünde yayımlanan SDK hiçbir operatör veya genel profil içermez. Tüketici,
-gerçek kaynak dokümanla doğrulanmış `OperatorProfile` nesnesini kendisi sağlar. Profil yoksa
+3.1.0 sürümünde yayımlanan SDK tek operatör profili içerir: `@tabulith/profile-turkcell-tr`.
+
+```ts
+import { turkcellTrPdfProfile, turkcellTrPdfVerification } from "@tabulith/profile-turkcell-tr";
+
+// Doğrulanan ve geçici alanlar makine tarafından okunabilir.
+console.log(turkcellTrPdfVerification.level); // "structure"
+console.log(turkcellTrPdfVerification.provisional); // ["columns", "dictionary", ...]
+```
+
+Profilin belge yapısı yapı raporuyla doğrulandı; sütun başlıkları, sayısal kod sözlüğü,
+süre biçimi ve saat dilimi geçicidir. Bu nedenle sayısal kodlar `bilinmiyor` olur ve bütün
+kayıtlar `inceleme` durumuna ayrılır. Tüketici uygulama geçici alanları kullanıcıya
+görünür biçimde bildirmelidir.
+
+Başka bir operatör veya genel profil yayımlanmıyor. Tüketici kendi doğrulanmış
+`OperatorProfile` nesnesini `createRun({ profile })` çağrısına verebilir. Profil yoksa
 adaptörler `COLUMN_MAPPING_MISSING` hatası üretir; sahte başarı üretilmez.
 
 `@tabulith/test-profile` yalnız testlerde kullanılan **private** bir fixture’dır; ürün

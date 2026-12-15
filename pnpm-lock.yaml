@@ -234,6 +234,22 @@ importers:
         specifier: workspace:*
         version: link:../record-schema
 
+  packages/profile-turkcell-tr:
+    dependencies:
+      '@tabulith/parser-core':
+        specifier: workspace:*
+        version: link:../parser-core
+    devDependencies:
+      '@tabulith/adapter-pdf':
+        specifier: workspace:*
+        version: link:../adapter-pdf
+      '@tabulith/record-schema':
+        specifier: workspace:*
+        version: link:../record-schema
+      pdf-lib:
+        specifier: ^1.17.1
+        version: 1.17.1
+
   packages/record-schema: {}
 
   packages/test-profile:
