@@ -2,6 +2,33 @@
 
 Bütün önemli değişiklikler bu dosyada tutulur. Sürüm numaraları SemVer 2.0.0 izler.
 
+## 3.2.0 — 2026-12-15
+
+### Eklendi
+
+- `@tabulith/profile-turkcell-tr` 1.1.0: doğrulama düzeyi `full`.
+  - Sütun başlıkları ve görsel sıra belgeyle doğrulandı: TİP, ARAYAN, ARANAN, YÖNLENDİRME,
+    TARİH/SAAT, SÜRE.
+  - TİP kod lejantı (40 kod) tür ve açıklamasında geçen yön ile eklendi.
+  - `timezoneSource: "source"`; `TIMEZONE_ASSUMED` artık üretilmez.
+  - `reportedCountLabel` ile kaynakta bildirilen kayıt sayısı okunur.
+- `OperatorProfile.reportedCountLabel` ve `reported-count` adaptör olayı.
+- PDF adaptörü, bildirilen sayı satırını veri saymaz (`REPORTED_COUNT`) ve manifest sayım
+  mutabakatını `eslesti`/`farkli` olarak hesaplar.
+
+### Değişti
+
+- `@tabulith/parser-core` 1.4.0, `@tabulith/adapter-pdf` 1.3.0.
+- Altın testler yeni sütun düzeni, kod eşlemesi, boş `YÖNLENDİRME`, metadata/lejant satırları
+  ve sayım mutabakatı için güncellendi.
+- Sürüm 3.2.0; `@tabulith/web` 3.2.0.
+
+### Notlar
+
+- Yönü açıklamasında belirtilmeyen kodlar `bilinmiyor` kalır ve kayıt `inceleme` durumuna
+  ayrılır; bu davranış korunur.
+- `@tabulith/test-profile` private kalır ve SDK sürüm tarball'larına dâhil edilmez.
+
 ## 3.1.0 — 2026-12-15
 
 ### Eklendi

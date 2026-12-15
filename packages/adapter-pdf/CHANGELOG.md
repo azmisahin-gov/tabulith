@@ -1,5 +1,12 @@
 # @tabulith/adapter-pdf
 
+## 1.3.0
+
+### Minor Changes
+
+- Profil `reportedCountLabel` etiketiyle bildirilen kayıt sayısı okunur; satır veri sayılmaz
+  ve `REPORTED_COUNT` nedeniyle atlanır.
+
 ## 1.2.0
 
 ### Minor Changes

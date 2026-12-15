@@ -4,50 +4,131 @@ import type { CodeDictionary, OperatorProfile } from "@tabulith/parser-core";
  * Turkcell PDF arama dökümü profili.
  *
  * Kaynak: kullanıcı tarafından sağlanan metin katmanlı, şifresiz Turkcell PDF
- * dökümünün **yapı raporu** (rapor sürümü 1.0.0, 2026-12-15). Rapor ham değer
- * içermez; telefon numarası, isim, IMEI/IMSI, konum ve mesaj içeriği bu pakete
- * alınmamıştır.
+ * dökümü. Belge yapısı yapı raporundan (rapor sürümü 1.0.0), sütun başlıkları
+ * ve TİP kod lejantı belgenin kendi başlık satırından ve lejantından alındı.
  *
- * Doğrulanan alanlar yapı raporundan doğrudan okunur: tarih/saat biçimi, sayfa
- * sayısı, başlığın yalnız ilk sayfada bulunması, bilgi/lejant satırları ve son
- * sayfadaki "kayıtlı veri bulunamadı" satırı.
- *
- * Doğrulanamayan alanlar bilinçli olarak **geçici** işaretlidir. Yapı raporu
- * sütun başlığı metinlerini ve operatörün sayısal tür/yön kod sözlüğünü
- * içermediği için bunlar uydurulmaz; `turkcellTrPdfVerification` bu ayrımı
- * makine tarafından okunabilir biçimde taşır ve tüketici uygulama kullanıcıya
- * görünür uyarı göstermelidir.
+ * Pakete hiçbir ham kayıt değeri, telefon numarası, IMEI/IMSI, konum veya mesaj
+ * içeriği alınmamıştır. Kaynakta bildirilen kayıt sayısı da pakete yazılmaz;
+ * profil yalnız bildirilen sayının okunacağı etiketi taşır.
  */
 export const TURKCELL_TR_PDF_PROFILE_ID = "turkcell-tr-pdf";
 
 /**
- * Yalnız anlamı operatörden bağımsız olan sözcük kodları eşlenir.
+ * Belgenin TİP kolonu kod lejantı.
  *
- * Sayısal kodlar (ör. yapı raporunda tekrar eden `14`) operatörün kod
- * lejantıyla doğrulanmadığı için bilinçli olarak sözlüğe alınmaz. Eşlenmeyen
- * kod `bilinmiyor` olur ve kayıt `inceleme` durumuna ayrılır.
+ * Yön yalnız açıklamada açıkça geçtiğinde atanır: "Arama" → giden,
+ * "Aranma" → gelen, "yönlendirme" → yönlendirilen. Açıklaması yön belirtmeyen
+ * kodlarda yön boş bırakılır; ayrıştırıcı bu kayıtları `bilinmiyor` ve
+ * `inceleme` durumuna ayırır. Tahmin yapılmaz.
  */
 export const turkcellTrPdfDictionary: CodeDictionary = {
   id: "turkcell-tr-pdf",
-  version: "1.0.0",
+  version: "2.0.0",
   entries: [
-    { rawCode: "ARAMA", recordType: "voice", description: "Sesli arama" },
-    { rawCode: "SES", recordType: "voice", description: "Sesli arama" },
-    { rawCode: "SESLI", recordType: "voice", description: "Sesli arama" },
-    { rawCode: "SESLİ", recordType: "voice", description: "Sesli arama" },
-    { rawCode: "SMS", recordType: "sms", description: "Kısa mesaj" },
-    { rawCode: "KISA MESAJ", recordType: "sms", description: "Kısa mesaj" },
-    { rawCode: "MMS", recordType: "mms", description: "Multimedya mesajı" },
-    { rawCode: "DATA", recordType: "data", description: "Veri bağlantısı" },
-    { rawCode: "VERI", recordType: "data", description: "Veri bağlantısı" },
-    { rawCode: "VERİ", recordType: "data", description: "Veri bağlantısı" },
-    { rawCode: "INTERNET", recordType: "data", description: "İnternet verisi" },
-    { rawCode: "GPRS", recordType: "data", description: "GPRS verisi" },
-    { rawCode: "GELEN", direction: "incoming", description: "Gelen" },
-    { rawCode: "GIDEN", direction: "outgoing", description: "Giden" },
-    { rawCode: "GİDEN", direction: "outgoing", description: "Giden" },
-    { rawCode: "YONLENDIRILEN", direction: "redirected", description: "Yönlendirilen" },
-    { rawCode: "YÖNLENDİRİLEN", direction: "redirected", description: "Yönlendirilen" },
+    { rawCode: "10", recordType: "voice", description: "Telefon" },
+    { rawCode: "30", recordType: "voice", description: "Telefon" },
+    { rawCode: "80", recordType: "sms", description: "SMS" },
+    { rawCode: "90", recordType: "sms", description: "SMS" },
+    { rawCode: "25", recordType: "voice", description: "Uluslararası dolaşım" },
+    { rawCode: "35", recordType: "voice", description: "Uluslararası dolaşım" },
+    { rawCode: "40", recordType: "voice", direction: "redirected", description: "Yönlendirme" },
+    { rawCode: "11", recordType: "voice", direction: "outgoing", description: "Ödemeli arama" },
+    { rawCode: "23", recordType: "voice", direction: "outgoing", description: "Video arama" },
+    { rawCode: "33", recordType: "voice", direction: "outgoing", description: "Video arama" },
+    {
+      rawCode: "12",
+      recordType: "voice",
+      direction: "outgoing",
+      description: "Konuş gönder arama",
+    },
+    { rawCode: "24", recordType: "voice", description: "Video gönder" },
+    { rawCode: "34", recordType: "voice", description: "Video gönder" },
+    { rawCode: "32", recordType: "voice", description: "Konuş gönder" },
+    { rawCode: "46", recordType: "other", description: "Rumara servisi" },
+    { rawCode: "56", recordType: "other", description: "Rumara servisi" },
+    {
+      rawCode: "14",
+      recordType: "voice",
+      direction: "outgoing",
+      description: "4.5G Ses Şebekesi Arama",
+    },
+    {
+      rawCode: "16",
+      recordType: "voice",
+      direction: "outgoing",
+      description: "Wifi Üzerinden Gerçekleşen 4.5G Ses Arama",
+    },
+    {
+      rawCode: "17",
+      recordType: "voice",
+      direction: "outgoing",
+      description: "Wifi Üzerinden Gerçekleşen 4.5G Video Arama",
+    },
+    {
+      rawCode: "18",
+      recordType: "voice",
+      direction: "incoming",
+      description: "4.5G Ses Şebekesi Aranma",
+    },
+    {
+      rawCode: "19",
+      recordType: "voice",
+      direction: "incoming",
+      description: "4.5G Ses Şebekesi Video Aranma",
+    },
+    {
+      rawCode: "20",
+      recordType: "voice",
+      direction: "incoming",
+      description: "4.5G Ses Şebekesi Aranma",
+    },
+    {
+      rawCode: "21",
+      recordType: "voice",
+      direction: "incoming",
+      description: "Wifi Üzerinden Gerçekleşen 4.5G Video Aranma",
+    },
+    {
+      rawCode: "26",
+      recordType: "sms",
+      direction: "incoming",
+      description: "Yurt Dışından gönderen SMS",
+    },
+    {
+      rawCode: "36",
+      recordType: "sms",
+      direction: "outgoing",
+      description: "Yurt Dışından gönderilen SMS",
+    },
+    {
+      rawCode: "41",
+      recordType: "voice",
+      direction: "redirected",
+      description: "VoLTE çağrı yönlendirme",
+    },
+    {
+      rawCode: "43",
+      recordType: "voice",
+      direction: "redirected",
+      description: "VoWIFI çağrı yönlendirme",
+    },
+    { rawCode: "81", recordType: "sms", description: "Uygulama Üzerinden Mesajlaşma" },
+    { rawCode: "91", recordType: "other", description: "Uygulama Üzerinden Fax Gönderimi" },
+    { rawCode: "92", recordType: "voice", description: "Uygulama Üzerinden Konferans Çağrısı" },
+    { rawCode: "100", recordType: "other", description: "Transit" },
+    { rawCode: "110", recordType: "voice", description: "RCF" },
+    { rawCode: "120", recordType: "sms", description: "Gönderilememiş SMS" },
+    { rawCode: "95", recordType: "sms", description: "Otomatik Cevap (Auto Reply) SMS" },
+    { rawCode: "86", recordType: "sms", description: "SMS+" },
+    { rawCode: "96", recordType: "sms", description: "SMS+" },
+    { rawCode: "50", recordType: "mms", description: "MMS" },
+    { rawCode: "51", recordType: "mms", description: "MMS" },
+    { rawCode: "52", recordType: "mms", description: "MMS" },
+    { rawCode: "53", recordType: "mms", description: "MMS" },
+    { rawCode: "54", recordType: "mms", description: "MMS" },
+    { rawCode: "55", recordType: "mms", description: "MMS" },
+    { rawCode: "138", recordType: "sms", description: "Alfanumerik SMS" },
+    { rawCode: "136", recordType: "sms", description: "SMS+ alfanumerik SMS" },
   ],
 };
 
@@ -62,33 +143,38 @@ export interface ProfileVerification {
 }
 
 export const turkcellTrPdfVerification: ProfileVerification = {
-  level: "structure",
+  level: "full",
   structureReportVersion: "1.0.0",
   structureReportDate: "2026-12-15",
   verified: [
     "dateFormat",
     "timeFormat",
     "dateTimeFormat",
+    "durationFormat",
+    "timezone",
+    "columns",
+    "dictionary",
     "worksheetLayout",
     "headerRepeat",
     "footerPatterns",
     "reportedCountScope",
     "testedFormats",
   ],
-  provisional: ["columns", "dictionary", "durationFormat", "timezone"],
+  provisional: [],
   note:
-    "Yapı raporu sütun başlığı metinlerini ve operatör kod lejantını içermiyor. " +
-    "Sütun eşlemesi, süre biçimi ve saat dilimi geçicidir; gerçek belgeyle " +
-    "doğrulanana kadar kayıtlar inceleme durumuna ayrılır.",
+    "Sütun başlıkları ve TİP kod lejantı belgenin kendi başlık satırından ve lejantından " +
+    "doğrulandı. Yön yalnız açıklamasında geçen kodlarda atanır; belirsiz yönler bilinmiyor " +
+    "kalır ve kayıt inceleme durumuna ayrılır.",
 };
 
 export const turkcellTrPdfProfile: OperatorProfile = {
   id: TURKCELL_TR_PDF_PROFILE_ID,
-  version: "1.0.0",
-  organizationLabel: "Turkcell PDF arama dökümü (yapı doğrulandı)",
+  version: "1.1.0",
+  organizationLabel: "Turkcell PDF arama dökümü (tam doğrulandı)",
   countryCode: "TR",
   timezone: "Europe/Istanbul",
-  timezoneSource: "profile",
+  // Belge "Zaman Dilimi: Europe/Istanbul" satırını kendisi bildirir.
+  timezoneSource: "source",
   dateFormat: "dd/MM/yyyy",
   timeFormat: "HH:mm:ss",
   dateTimeFormat: "dd/MM/yyyy HH:mm:ss",
@@ -98,57 +184,66 @@ export const turkcellTrPdfProfile: OperatorProfile = {
   headerRow: null,
   columns: [
     {
-      field: "startDateTime",
-      aliases: ["tarih saat", "tarih/saat", "tarih-zaman", "tarih zaman", "işlem tarihi saat"],
+      field: "rawTypeCode",
+      aliases: ["tip", "tür", "tur", "tip kodu"],
     },
     {
       field: "caller",
-      aliases: ["arayan", "arayan numara", "arayan no", "a numara", "a no"],
+      aliases: ["arayan", "arayan no", "arayan numara"],
     },
     {
       field: "callee",
-      aliases: ["aranan", "aranan numara", "aranan no", "b numara", "b no"],
-    },
-    {
-      field: "rawTypeCode",
-      aliases: ["tür", "tur", "tip", "tip kodu", "işlem türü", "islem turu", "kayıt türü"],
+      aliases: ["aranan", "aranan no", "aranan numara"],
     },
     {
       field: "rawDirectionCode",
-      aliases: ["yönlendirme", "yonlendirme", "yön", "yon", "yön kodu"],
+      aliases: ["yönlendirme", "yonlendirme"],
+    },
+    {
+      field: "startDateTime",
+      aliases: ["tarih/saat", "tarih saat", "tarih-saat"],
     },
     {
       field: "duration",
-      aliases: ["süre", "sure", "süre (sn)", "süre sn", "sure sn"],
+      aliases: ["süre", "sure", "süre (sn)", "süre sn"],
     },
   ],
   footerPatterns: [
+    "arama değeri",
+    "arama kriteri",
+    "sorgulanan tarih aralığı",
+    "tespit edilen kayıt sayısı",
+    "arama tipi",
+    "tespit şekli",
     "zaman dilimi",
+    "konusma & sms detay",
+    "mms detay",
+    "tip kolonunda",
+    "bu arama sonucunda kayitli data bulunamadi",
+    "sayfa",
     "gün/ay/yıl",
     "gun/ay/yil",
-    "arama sonucunda",
-    "kayitli data bulunamadi",
-    "toplam",
-    "sayfa",
-    "lejant",
-    "açıklama",
-    "aciklama",
   ],
   dictionary: turkcellTrPdfDictionary,
   notes:
-    "Yapı raporu 1.0.0 ile doğrulanan Turkcell PDF dökümü. Tarih/saat biçimi ve sayfa " +
-    "düzeni doğrulandı; sütun başlıkları, süre biçimi ve kod sözlüğü geçicidir ve kayıtlar " +
-    "inceleme durumuna ayrılır.",
+    "Sütun başlıkları (TİP, ARAYAN, ARANAN, YÖNLENDİRME, TARİH/SAAT, SÜRE) ve TİP kod " +
+    "lejantı belgeyle doğrulandı. YÖNLENDİRME sütunu belgede boştur; yön yalnız TİP kodu " +
+    "açıklamasından çıkarılır. Açıklaması yön belirtmeyen kodlarda yön bilinmiyor kalır ve " +
+    "kayıt inceleme durumuna ayrılır.",
   validFrom: null,
   validTo: null,
   testedFormats: ["pdf"],
   worksheetLayout:
-    "37 sayfalık metin katmanlı PDF. Sütun başlıkları yalnız ilk sayfada bulunur; sonraki " +
-    "sayfalar başlık tekrarı olmadan devam eder ve başlık ilk sayfadan taşınır. Son sayfada " +
-    "'BU ARAMA SONUCUNDA KAYITLI DATA BULUNAMADI' satırı vardır.",
+    "37 sayfalık metin katmanlı PDF. Sütun başlığı yalnız ilk sayfada bulunur; sonraki " +
+    "sayfalar başlık tekrarı olmadan devam eder ve başlık ilk sayfadan taşınır. İlk sayfada " +
+    "üst metadata (arama değeri, arama kriteri, sorgulanan tarih aralığı, zaman dilimi, " +
+    "tespit edilen kayıt sayısı, arama tipi, tespit şekli) ve 'KONUSMA & SMS detay' bölümü " +
+    "vardır. Son sayfada 'MMS detay' bölümü ve 'BU ARAMA SONUCUNDA KAYITLI DATA BULUNAMADI' " +
+    "satırı bulunur. YÖNLENDİRME sütunu belgede tamamen boştur.",
   reportedCountScope:
-    "Kaynakta okunabilir bir toplam satırı bildirilmediği için sayım mutabakatı " +
-    "karşılaştırılamıyor olarak kalır.",
+    "Kaynakta bildirilen toplam kayıt sayısı; kabul edilen ve inceleme gerektiren kayıtların " +
+    "toplamını kapsar.",
+  reportedCountLabel: "Tespit edilen kayıt sayısı",
   goldenTestIds: ["turkcell-tr-pdf/sentetik-temel", "turkcell-tr-pdf/sentetik-kenar-durumlar"],
 };
 

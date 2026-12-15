@@ -2,34 +2,32 @@
 
 Turkcell PDF arama dökümü için yayımlanabilir Tabulith operatör profili.
 
-## Durum: yapı doğrulandı, sütun ve kod eşlemesi geçici
+## Durum: tam doğrulandı (`level: "full"`)
 
-Profil, metin katmanlı ve şifresiz bir Turkcell PDF dökümünün **yapı raporundan**
-(rapor sürümü 1.0.0, 2026-12-15) üretildi. Yapı raporu ham değer içermez.
+Profil, metin katmanlı ve şifresiz bir Turkcell PDF dökümünün yapı raporundan (rapor sürümü
+1.0.0) ve belgenin kendi başlık satırı ile TİP kod lejantından üretildi. Paket ham değer
+içermez: telefon numarası, isim, IMEI/IMSI, konum, mesaj içeriği ve kaynakta bildirilen kayıt
+sayısı pakete yazılmaz.
 
 Doğrulanan alanlar:
 
-- Tarih/saat biçimi: `dd/MM/yyyy HH:mm:ss` (`##/##/#### ##:##:##` deseni).
-- Belge düzeni: 37 sayfa, metin katmanı var, başlık yalnız ilk sayfada ve sonraki
-  sayfalarda tekrarlanmıyor.
-- Bilgi/lejant satırları: `Zaman Dilimi: ...` ve `(Gün/Ay/Yıl Saat:Dakika:Saniye)`.
-- Son sayfadaki `BU ARAMA SONUCUNDA KAYITLI DATA BULUNAMADI` satırı.
-- Kaynakta okunabilir toplam satırı yok; sayım mutabakatı karşılaştırılamıyor.
+- Sütun başlıkları ve görsel sıra: `TİP`, `ARAYAN`, `ARANAN`, `YÖNLENDİRME`, `TARİH/SAAT`, `SÜRE`.
+- Tarih/saat biçimi `dd/MM/yyyy HH:mm:ss`; süre saniye cinsinden tamsayı.
+- Saat dilimi `Europe/Istanbul`, `timezoneSource: "source"` (belge `Zaman Dilimi:` satırını
+  kendisi bildirir; bu nedenle `TIMEZONE_ASSUMED` üretilmez).
+- TİP kod lejantı: 40 kod (10–138 ve MMS 50–55) tür ve — açıklamasında geçiyorsa — yön ile.
+- Belge düzeni: 37 sayfa, başlık yalnız ilk sayfada, son sayfada `MMS detay` ve
+  `BU ARAMA SONUCUNDA KAYITLI DATA BULUNAMADI` satırı.
+- `YÖNLENDİRME` sütunu belgede tamamen boştur; boş hücre kaydırmaya yol açmaz.
+- `reportedCountLabel` ile `Tespit edilen kayıt sayısı` okunur; manifest sayım mutabakatı
+  kabul edilen + inceleme toplamıyla karşılaştırılır.
 
-Geçici (doğrulanmamış) alanlar:
+## Yön kuralı
 
-- `columns`: yapı raporu sütun başlığı **metinlerini** içermez; yalnız sütun x
-  konumlarını içerir. Bu nedenle alan eşlemesi geçicidir.
-- `dictionary`: yapı raporundaki `kod_adaylari` sayısal tür/yön kodlarını ayırt
-  etmez (süre ve diğer sayısal hücrelerle karışır). Sayısal kodlar bilinçli olarak
-  eşlenmez; yalnız anlamı operatörden bağımsız sözcük kodları eşlenir.
-- `durationFormat`: sayısal hücrelerden `seconds` olarak çıkarım yapıldı.
-- `timezone`: belge `Zaman Dilimi:` satırı bildirir, ancak değer raporda maskelidir;
-  `Europe/Istanbul` varsayılır ve kayıtlar `TIMEZONE_ASSUMED` uyarısıyla `inceleme`
-  durumuna ayrılır.
-
-`turkcellTrPdfVerification` bu ayrımı makine tarafından okunabilir biçimde taşır.
-Tüketici uygulama, geçici alanları kullanıcıya görünür biçimde bildirmelidir.
+Yön yalnız TİP kodu açıklamasında açıkça geçiyorsa atanır: "Arama" → giden, "Aranma" → gelen,
+"yönlendirme" → yönlendirilen. Açıklaması yön belirtmeyen kodlarda (ör. `10`, `50`, `80`, `25`)
+yön `bilinmiyor` kalır ve kayıt `inceleme` durumuna ayrılır. Bu bir hata değil, doğru
+davranıştır; tahmin yapılmaz.
 
 ## Kullanım
 
@@ -48,8 +46,6 @@ const run = await parser.createRun({
 ## Sınırlar
 
 - Yalnız metin katmanlı PDF içindir; taranmış PDF/OCR bu profille doğrulanmadı.
-- Sütun başlıkları gerçek belgeyle doğrulanana kadar yanlış eşleme olasılığı vardır;
-  her kayıt inceleme durumundadır.
-- Sayısal tür/yön kodları `bilinmiyor` olur ve kayıt inceleme durumuna ayrılır.
-- Profil, gerçek dökümden hiçbir ham değer, telefon numarası, IMEI/IMSI, konum veya
-  mesaj içeriği içermez.
+- Lejantta sayısal kodu olmayan bir ifade ("4,5G Şebekesinden Diğer Şebekelere (2G,3G) Geçiş")
+  sözlüğe alınmadı; kodu bilinmediği için eşlenmez.
+- PDF adaptörü başlığı ilk 15 satırda arar.

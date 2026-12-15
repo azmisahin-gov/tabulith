@@ -15,7 +15,7 @@ worker kodu uygulama katmanında kalır.
 | `@tabulith/adapter-pdf`         | PDF.js metin katmanı, koordinat, satır grubu ve OCR yedeği        |
 | `@tabulith/adapter-ocr`         | Tesseract.js motoru, dil paketi manifesti ve SHA-256 doğrulaması  |
 | `@tabulith/adapter-zip`         | Güvenli ZIP açma, kota, ZipCrypto/AES ve üye adaptör devri        |
-| `@tabulith/profile-turkcell-tr` | Turkcell PDF profili; yapı doğrulandı, eşleme geçici              |
+| `@tabulith/profile-turkcell-tr` | Turkcell PDF profili; tam doğrulandı                              |
 | `@tabulith/validation`          | Kayıt, manifest, sayım ve muhasebe doğrulaması                    |
 | `@tabulith/export-jsonl`        | Türkçe alan adlarıyla UTF-8 JSONL                                 |
 | `@tabulith/export-csv`          | Türkçe sütun başlıklarıyla güvenli CSV                            |
@@ -133,20 +133,23 @@ declare const verifiedProfile: OperatorProfile;
 const profile = verifiedProfile;
 ```
 
-3.1.0 sürümünde yayımlanan SDK tek operatör profili içerir: `@tabulith/profile-turkcell-tr`.
+Yayımlanan SDK tek operatör profili içerir: `@tabulith/profile-turkcell-tr` 1.1.0 (tam doğrulandı).
 
 ```ts
 import { turkcellTrPdfProfile, turkcellTrPdfVerification } from "@tabulith/profile-turkcell-tr";
 
-// Doğrulanan ve geçici alanlar makine tarafından okunabilir.
-console.log(turkcellTrPdfVerification.level); // "structure"
-console.log(turkcellTrPdfVerification.provisional); // ["columns", "dictionary", ...]
+// Doğrulama düzeyi makine tarafından okunabilir.
+console.log(turkcellTrPdfVerification.level); // "full"
+console.log(turkcellTrPdfVerification.provisional); // []
 ```
 
-Profilin belge yapısı yapı raporuyla doğrulandı; sütun başlıkları, sayısal kod sözlüğü,
-süre biçimi ve saat dilimi geçicidir. Bu nedenle sayısal kodlar `bilinmiyor` olur ve bütün
-kayıtlar `inceleme` durumuna ayrılır. Tüketici uygulama geçici alanları kullanıcıya
-görünür biçimde bildirmelidir.
+Profil tam doğrulanmıştır: sütun başlıkları, TİP kod sözlüğü, süre biçimi ve saat dilimi
+belgeyle eşleşir. Yön yalnız TİP kodu açıklamasında geçiyorsa atanır; belirsiz yönler
+`bilinmiyor` kalır ve kayıt `inceleme` durumuna ayrılır.
+
+`OperatorProfile.reportedCountLabel` alanı, kaynakta bildirilen kayıt sayısının etiketini
+taşır. Adaptör bu satırı okuduğunda `reported-count` olayı üretilir, satır veri sayılmaz ve
+manifest `sayim_mutabakati` değeri `eslesti`/`farkli` olarak hesaplanır.
 
 Başka bir operatör veya genel profil yayımlanmıyor. Tüketici kendi doğrulanmış
 `OperatorProfile` nesnesini `createRun({ profile })` çağrısına verebilir. Profil yoksa

@@ -21,7 +21,7 @@ import {
 import type { BoundingBox } from "@tabulith/record-schema";
 
 const ADAPTER_ID = "pdf";
-const ADAPTER_VERSION = "0.1.0";
+const ADAPTER_VERSION = "0.2.0";
 
 const BASE_CAPABILITIES: AdapterCapabilities = {
   password: true,
@@ -443,6 +443,22 @@ function alignValues(values: readonly string[], columnMap: Map<ProfileField, num
   return best;
 }
 
+/**
+ * Profil etiketiyle bildirilen kayıt sayısını okur. Etiket normalize edilerek
+ * karşılaştırılır; etiketten sonraki ilk tam sayı değer kabul edilir.
+ */
+function readReportedCount(text: string, label: string | null | undefined): number | null {
+  if (!label) return null;
+  const normalizedLabel = normalizeHeaderText(label);
+  if (normalizedLabel === "") return null;
+  const normalized = normalizeHeaderText(text);
+  if (!normalized.startsWith(normalizedLabel)) return null;
+  const match = /\d{1,9}/.exec(normalized.slice(normalizedLabel.length));
+  if (!match) return null;
+  const value = Number(match[0]);
+  return Number.isSafeInteger(value) ? value : null;
+}
+
 function isInfoOrLegendLine(text: string): boolean {
   const normalized = text.replace(/\s+/g, " ").trim();
   if (normalized === "") return true;
@@ -808,6 +824,7 @@ async function* parseDocument(
 
   let ocrPagesUsed = 0;
   let ocrEnvironmentSent = false;
+  let reportedCountEmitted = false;
   const carriedHeaders: PdfHeader[] = [];
 
   for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
@@ -982,6 +999,19 @@ async function* parseDocument(
       const line = lines[index];
       if (!line) continue;
       const location = `satır ${index + 1}`;
+
+      const reportedCount = readReportedCount(line.text, context.profile.reportedCountLabel);
+      if (reportedCount !== null) {
+        if (!reportedCountEmitted) {
+          reportedCountEmitted = true;
+          yield { type: "reported-count", count: reportedCount };
+        }
+        yield {
+          type: "skip",
+          skip: { unitName, location, category: "footer", reasonCode: "REPORTED_COUNT" },
+        };
+        continue;
+      }
 
       if (index <= header.lineIndex) {
         yield {
