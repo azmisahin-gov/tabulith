@@ -349,6 +349,7 @@ function createRun(
         encryptionMethod: null,
       };
       let environment: Partial<ManifestEnvironment> = {};
+      let reportedRecordCount: number | null = null;
 
       let currentUnit: UnitAccounting | null = null;
       let currentUnitStartedAt = now().toISOString();
@@ -396,6 +397,8 @@ function createRun(
           warningCodes: [...warningCodes],
           warningCount,
           accountingIssues,
+          reportedRecordCount,
+          reportedCountScope: reportedRecordCount === null ? "unknown" : "known",
           environment,
         });
 
@@ -428,6 +431,9 @@ function createRun(
         },
         setEnvironment: (info) => {
           environment = { ...environment, ...info };
+        },
+        setReportedRecordCount: (count) => {
+          reportedRecordCount ??= count;
         },
       };
 
@@ -513,6 +519,7 @@ interface HandleContext {
   skippedItems: SkippedItem[];
   setSourceInfo: (info: { encrypted: boolean; encryptionMethod: string | null }) => void;
   setEnvironment: (info: Partial<ManifestEnvironment>) => void;
+  setReportedRecordCount: (count: number) => void;
 }
 
 async function handleAdapterEvent(
@@ -622,6 +629,10 @@ async function handleAdapterEvent(
         encrypted: event.encrypted,
         encryptionMethod: event.encryptionMethod,
       });
+      return [];
+    }
+    case "reported-count": {
+      context.setReportedRecordCount(event.count);
       return [];
     }
     case "environment": {

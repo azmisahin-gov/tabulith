@@ -103,6 +103,11 @@ export interface OperatorProfile {
   worksheetLayout?: string | null;
   /** Kaynakta bildirilen kayıt sayısının hangi satır kümesini kapsadığı. */
   reportedCountScope?: string | null;
+  /**
+   * Kaynakta bildirilen kayıt sayısı satırının etiketi (ör. "Tespit edilen kayıt sayısı").
+   * `null` veya tanımsızsa adaptörler bildirilen sayıyı okumaz.
+   */
+  reportedCountLabel?: string | null;
   /** Profile ait altın test örneği kimlikleri. */
   goldenTestIds?: readonly string[];
 }
@@ -197,6 +202,7 @@ export type AdapterEvent =
   | { type: "warning"; warning: AdapterWarning }
   | { type: "progress"; progress: ProgressInfo }
   | { type: "source-info"; encrypted: boolean; encryptionMethod: string | null }
+  | { type: "reported-count"; count: number }
   | { type: "environment"; environment: Partial<ManifestEnvironment> };
 
 export interface AdapterParseContext {

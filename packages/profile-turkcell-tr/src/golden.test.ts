@@ -8,9 +8,10 @@ import {
 } from "@tabulith/parser-core";
 import type { Manifest } from "@tabulith/record-schema";
 import { createPdfAdapter } from "@tabulith/adapter-pdf";
-import { buildTurkcellFixturePdf, FIXTURE_ROWS } from "./fixture.js";
+import { buildTurkcellFixturePdf, FIXTURE_REPORTED_COUNT, FIXTURE_ROWS } from "./fixture.js";
 import {
   findTurkcellTrPdfProfile,
+  turkcellTrPdfDictionary,
   turkcellTrPdfProfile,
   turkcellTrPdfProfiles,
   turkcellTrPdfVerification,
@@ -26,7 +27,7 @@ interface RunResult {
   manifest: Manifest;
 }
 
-async function runFixture(options: { legendAfterHeader?: boolean } = {}): Promise<RunResult> {
+async function runFixture(options: { metadataAfterHeader?: boolean } = {}): Promise<RunResult> {
   const bytes = await buildTurkcellFixturePdf(options);
   const adapter = createPdfAdapter({ standardFontDataUrl: STANDARD_FONT_DATA_URL });
   const parser = createParser({ adapters: [adapter] });
@@ -50,18 +51,41 @@ async function runFixture(options: { legendAfterHeader?: boolean } = {}): Promis
 }
 
 describe("Turkcell PDF profili — altın test", () => {
-  it("profili kayıt defterinden çözer ve geçici alanları işaretler", () => {
+  it("profili tam doğrulanmış olarak sunar", () => {
     expect(turkcellTrPdfProfiles).toEqual([turkcellTrPdfProfile]);
     expect(findTurkcellTrPdfProfile("turkcell-tr-pdf")).toBe(turkcellTrPdfProfile);
     expect(findTurkcellTrPdfProfile("turkcell-tr")).toBeNull();
-    expect(findTurkcellTrPdfProfile(null)).toBeNull();
-    expect(turkcellTrPdfVerification.level).toBe("structure");
-    expect(turkcellTrPdfVerification.provisional).toContain("columns");
-    expect(turkcellTrPdfVerification.provisional).toContain("dictionary");
+    expect(turkcellTrPdfVerification.level).toBe("full");
+    expect(turkcellTrPdfVerification.provisional).toEqual([]);
+    expect(turkcellTrPdfVerification.verified).toContain("columns");
+    expect(turkcellTrPdfVerification.verified).toContain("dictionary");
+    expect(turkcellTrPdfProfile.timezoneSource).toBe("source");
+    expect(turkcellTrPdfProfile.durationFormat).toBe("seconds");
     expect(turkcellTrPdfProfile.dateTimeFormat).toBe("dd/MM/yyyy HH:mm:ss");
-    expect(turkcellTrPdfProfile.testedFormats ?? turkcellTrPdfProfile.testedFormats).toEqual([
-      "pdf",
+    expect(turkcellTrPdfProfile.reportedCountLabel).toBe("Tespit edilen kayıt sayısı");
+    expect(turkcellTrPdfProfile.columns.map((column) => column.field)).toEqual([
+      "rawTypeCode",
+      "caller",
+      "callee",
+      "rawDirectionCode",
+      "startDateTime",
+      "duration",
     ]);
+  });
+
+  it("TİP kod lejantını tür ve yönle birlikte taşır", () => {
+    const byCode = new Map(
+      turkcellTrPdfDictionary.entries.map((entry) => [entry.rawCode, entry] as const),
+    );
+    expect(byCode.get("14")).toMatchObject({ recordType: "voice", direction: "outgoing" });
+    expect(byCode.get("18")).toMatchObject({ recordType: "voice", direction: "incoming" });
+    expect(byCode.get("40")).toMatchObject({ recordType: "voice", direction: "redirected" });
+    expect(byCode.get("26")).toMatchObject({ recordType: "sms", direction: "incoming" });
+    expect(byCode.get("50")).toMatchObject({ recordType: "mms" });
+    // Açıklaması yön belirtmeyen kodlarda yön atanmaz.
+    expect(byCode.get("10")?.direction).toBeUndefined();
+    expect(byCode.get("80")?.direction).toBeUndefined();
+    expect(byCode.get("99")).toBeUndefined();
   });
 
   it("sentetik dökümün sekiz kaydını sütun ve kod eşlemesiyle üretir", async () => {
@@ -70,7 +94,6 @@ describe("Turkcell PDF profili — altın test", () => {
 
     const summary = records.map((record) => ({
       page: record.source.pageNumber,
-      line: record.source.pageLineNumber,
       type: record.classification.recordType,
       direction: record.classification.direction,
       rawType: record.classification.rawTypeCode,
@@ -85,163 +108,196 @@ describe("Turkcell PDF profili — altın test", () => {
     expect(summary).toEqual([
       {
         page: 1,
-        line: 5,
         type: "voice",
-        direction: "unknown",
-        rawType: "ARAMA",
+        direction: "outgoing",
+        rawType: "14",
         caller: "+905551110001",
         callee: "+905552220002",
-        seconds: 65,
-        local: "2026-01-05T09:15:00+03:00",
-        utc: "2026-01-05T06:15:00.000Z",
-        status: "review",
+        seconds: 37,
+        local: "2023-09-17T08:34:49+03:00",
+        utc: "2023-09-17T05:34:49.000Z",
+        status: "accepted",
       },
       {
         page: 1,
-        line: 6,
-        type: "sms",
-        direction: "unknown",
-        rawType: "SMS",
+        type: "voice",
+        direction: "incoming",
+        rawType: "18",
         caller: "+905552220002",
         callee: "+905553330003",
-        seconds: 0,
-        local: "2026-01-05T10:42:31+03:00",
-        utc: "2026-01-05T07:42:31.000Z",
-        status: "review",
+        seconds: 12,
+        local: "2023-09-17T09:10:00+03:00",
+        utc: "2023-09-17T06:10:00.000Z",
+        status: "accepted",
       },
       {
         page: 1,
-        line: 7,
-        type: "unknown",
+        type: "voice",
         direction: "unknown",
-        rawType: "14",
+        rawType: "10",
         caller: "+905553330003",
         callee: "+905554440004",
-        seconds: 132,
-        local: "2026-01-05T11:05:12+03:00",
-        utc: "2026-01-05T08:05:12.000Z",
+        seconds: 61,
+        local: "2023-09-17T10:20:30+03:00",
+        utc: "2023-09-17T07:20:30.000Z",
         status: "review",
       },
       {
         page: 2,
-        line: 1,
-        type: "unknown",
-        direction: "unknown",
-        rawType: "14",
-        caller: "+905554440004",
-        callee: "+905555550005",
-        seconds: 47,
-        local: "2026-01-06T08:00:05+03:00",
-        utc: "2026-01-06T05:00:05.000Z",
-        status: "review",
-      },
-      {
-        page: 2,
-        line: 2,
         type: "unknown",
         direction: "unknown",
         rawType: "99",
-        caller: "+905555550005",
-        callee: "+905551110001",
-        seconds: 8,
-        local: "2026-01-06T12:30:00+03:00",
-        utc: "2026-01-06T09:30:00.000Z",
+        caller: "+905554440004",
+        callee: "+905555550005",
+        seconds: 5,
+        local: "2023-09-17T11:00:00+03:00",
+        utc: "2023-09-17T08:00:00.000Z",
         status: "review",
       },
       {
         page: 2,
-        line: 3,
-        type: "voice",
-        direction: "redirected",
-        rawType: "ARAMA",
-        caller: "+905551110001",
-        callee: "+905556660006",
-        seconds: 0,
-        local: "2026-01-06T13:00:00+03:00",
-        utc: "2026-01-06T10:00:00.000Z",
-        status: "review",
-      },
-      {
-        page: 3,
-        line: 2,
         type: "mms",
         direction: "unknown",
-        rawType: "MMS",
-        caller: "+905556660006",
-        callee: "+905557770007",
+        rawType: "50",
+        caller: "+905555550005",
+        callee: "+905556660006",
         seconds: 0,
-        local: "2026-01-07T14:20:59+03:00",
-        utc: "2026-01-07T11:20:59.000Z",
+        local: "2023-09-17T12:00:00+03:00",
+        utc: "2023-09-17T09:00:00.000Z",
         status: "review",
       },
       {
+        page: 2,
+        type: "voice",
+        direction: "redirected",
+        rawType: "40",
+        caller: "+905556660006",
+        callee: "+905557770007",
+        seconds: 88,
+        local: "2023-09-17T13:15:45+03:00",
+        utc: "2023-09-17T10:15:45.000Z",
+        status: "accepted",
+      },
+      {
         page: 3,
-        line: 3,
-        type: "data",
-        direction: "unknown",
-        rawType: "DATA",
+        type: "sms",
+        direction: "incoming",
+        rawType: "26",
         caller: "+905557770007",
         callee: "+905558880008",
-        seconds: 1024,
-        local: "2026-01-07T15:00:00+03:00",
-        utc: "2026-01-07T12:00:00.000Z",
+        seconds: 0,
+        local: "2023-09-18T14:00:00+03:00",
+        utc: "2023-09-18T11:00:00.000Z",
+        status: "accepted",
+      },
+      {
+        page: 3,
+        type: "sms",
+        direction: "unknown",
+        rawType: "80",
+        caller: "+905558880008",
+        callee: "+905559990009",
+        seconds: 0,
+        local: "2023-09-18T15:30:00+03:00",
+        utc: "2023-09-18T12:30:00.000Z",
         status: "review",
       },
     ]);
   });
 
-  it("profil saat dilimi varsayıldığı için her kaydı incelemeye ayırır", async () => {
+  it("saat dilimini kaynaktan aldığı için TIMEZONE_ASSUMED üretmez", async () => {
     const { records } = await runFixture();
     for (const record of records) {
       expect(record.time.timezone).toBe("Europe/Istanbul");
-      expect(record.time.timezoneSource).toBe("profile");
-      expect(record.quality.warningCodes).toContain("TIMEZONE_ASSUMED");
+      expect(record.time.timezoneSource).toBe("source");
+      expect(record.quality.warningCodes).not.toContain("TIMEZONE_ASSUMED");
     }
   });
 
-  it("bilinmeyen sayısal tür kodunu uydurmaz, incelemeye ayırır", async () => {
+  it("bilinmeyen kodu uydurmaz, belirsiz yönü incelemeye ayırır", async () => {
     const { records } = await runFixture();
-    const unknown = records.filter((record) => record.classification.rawTypeCode === "99");
-    expect(unknown).toHaveLength(1);
-    expect(unknown[0]?.classification.recordType).toBe("unknown");
-    expect(unknown[0]?.classification.dictionaryId).toBeNull();
-    expect(unknown[0]?.quality.warningCodes).toContain("TYPE_CODE_UNKNOWN");
+    const unknownType = records.filter((record) => record.classification.rawTypeCode === "99");
+    expect(unknownType).toHaveLength(1);
+    expect(unknownType[0]?.classification.recordType).toBe("unknown");
+    expect(unknownType[0]?.classification.dictionaryId).toBeNull();
+    expect(unknownType[0]?.quality.warningCodes).toContain("TYPE_CODE_UNKNOWN");
+    expect(unknownType[0]?.quality.status).toBe("review");
+
+    for (const code of ["10", "50", "80"]) {
+      const record = records.find((item) => item.classification.rawTypeCode === code);
+      expect(record?.classification.direction).toBe("unknown");
+      expect(record?.quality.warningCodes).toContain("DIRECTION_CODE_UNKNOWN");
+      expect(record?.quality.status).toBe("review");
+    }
+
+    for (const code of ["14", "18", "40", "26"]) {
+      const record = records.find((item) => item.classification.rawTypeCode === code);
+      expect(record?.quality.status).toBe("accepted");
+      expect(record?.quality.warningCodes).toEqual([]);
+    }
   });
 
-  it("boş yön hücresini kaydırmadan eksik hücre olarak korur", async () => {
+  it("boş YÖNLENDİRME sütununu kaydırmadan tolere eder", async () => {
     const { records } = await runFixture();
-    // Dördüncü satırda YÖNLENDİRME hücresi boştur; süre 47 saniye kalmalıdır.
-    expect(records[3]?.duration.seconds).toBe(47);
-    expect(records[3]?.classification.rawDirectionCode).toBeNull();
-    expect(records[3]?.rawData.extractedLine).toBe(
-      "06/01/2026 08:00:05 05554440004 05555550005 14 47",
+    for (const record of records) {
+      expect(record.classification.rawDirectionCode).toBeNull();
+    }
+    // Süre ve tarih doğru sütundan okunur; boş sütun kaydırmaya yol açmaz.
+    expect(records[0]?.duration.seconds).toBe(37);
+    expect(records[3]?.duration.seconds).toBe(5);
+    expect(records[5]?.duration.seconds).toBe(88);
+    expect(records[0]?.rawData.extractedLine).toBe(
+      "14 5551110001 905552220002 17/09/2023 08:34:49 37",
     );
   });
 
-  it("tekrarlanan başlık satırını kayıt saymaz ve başlığı sayfalar arasında taşır", async () => {
+  it("metadata satırlarını veri saymaz ve bildirilen toplamı okur", async () => {
+    const { records, manifest } = await runFixture();
+    // İlk sayfada ilk kayıt, başlık satırından sonra gelir.
+    expect(records.filter((record) => record.source.pageNumber === 1)).toHaveLength(3);
+    expect(records[0]?.source.pageLineNumber).toBe(10);
+    const reasons = manifest.atlanan_ogeler.map((item) => item.neden_kodu);
+    expect(reasons).toContain("REPORTED_COUNT");
+    expect(reasons).toContain("HEADER_BLOCK");
+    // Metadata satırı kayıt olarak üretilmedi.
+    expect(
+      records.some((record) => record.rawData.extractedLine?.includes("TESPIT EDILEN") ?? false),
+    ).toBe(false);
+    expect(manifest.ozet.sayim_mutabakati).toBe("eslesti");
+  });
+
+  it("bildirilen toplamı kabul edilen ve inceleme sayılarıyla eşleştirir", async () => {
+    const { manifest } = await runFixture();
+    const accepted = manifest.ozet.kabul_edilen_kayit_sayisi;
+    const review = manifest.ozet.inceleme_gerektiren_kayit_sayisi;
+    expect(accepted + review).toBe(FIXTURE_REPORTED_COUNT);
+    expect(accepted).toBe(4);
+    expect(review).toBe(4);
+    expect(manifest.ozet.aday_kayit_sayisi).toBe(FIXTURE_REPORTED_COUNT);
+    expect(manifest.ozet.sayim_mutabakati).toBe("eslesti");
+    expect(manifest.profil.profil_kimligi).toBe("turkcell-tr-pdf");
+  });
+
+  it("tekrarlanan başlığı kayıt saymaz, başlığı sayfalar arasında taşır", async () => {
     const { records, manifest } = await runFixture();
     const headerSkips = manifest.atlanan_ogeler.filter((item) => item.neden_kodu === "HEADER_ROW");
-    expect(headerSkips).toHaveLength(2);
     expect(headerSkips.map((item) => item.birim_adi)).toEqual(["sayfa 1", "sayfa 3"]);
     // İkinci sayfada başlık yok; kayıtlar ilk sayfanın başlığıyla üretilir.
     expect(records.filter((record) => record.source.pageNumber === 2)).toHaveLength(3);
   });
 
-  it("son sayfadaki 'kayıt bulunamadı' satırını ve bilgi satırlarını kayıt saymaz", async () => {
+  it("son sayfadaki MMS, lejant ve 'kayıt bulunamadı' satırlarını veri saymaz", async () => {
     const { records, manifest } = await runFixture();
     expect(records.some((record) => record.source.pageNumber === 4)).toBe(false);
-    const reasons = new Set(manifest.atlanan_ogeler.map((item) => item.neden_kodu));
-    expect(reasons.has("INFO_OR_LEGEND")).toBe(true);
-    expect(reasons.has("HEADER_BLOCK")).toBe(true);
+    const lastPageSkips = manifest.atlanan_ogeler.filter((item) => item.birim_adi === "sayfa 4");
+    expect(lastPageSkips).toHaveLength(3);
+    for (const item of lastPageSkips) {
+      expect(["INFO_OR_LEGEND", "PROFILE_FOOTER", "FOOTER"]).toContain(item.neden_kodu);
+    }
   });
 
   it("kaynak satırı muhasebesini tutar", async () => {
     const { manifest } = await runFixture();
-    expect(manifest.ozet.aday_kayit_sayisi).toBe(FIXTURE_ROWS.length);
-    expect(manifest.ozet.kabul_edilen_kayit_sayisi).toBe(0);
-    expect(manifest.ozet.inceleme_gerektiren_kayit_sayisi).toBe(FIXTURE_ROWS.length);
-    expect(manifest.ozet.sayim_mutabakati).toBe("karsilastirilamiyor");
-    expect(manifest.profil.profil_kimligi).toBe("turkcell-tr-pdf");
     expect(manifest.kaynak_birimleri).toHaveLength(4);
     const totalLines = manifest.kaynak_birimleri.reduce(
       (sum, unit) => sum + unit.ham_satir_sayisi,
@@ -262,12 +318,14 @@ describe("Turkcell PDF profili — altın test", () => {
     expect(accounted).toBe(totalLines);
   });
 
-  it("başlıktan sonra gelen tarih aralıklı bilgi satırını sahte kayda dönüştürmez", async () => {
-    const { records, manifest } = await runFixture({ legendAfterHeader: true });
+  it("başlıktan sonra gelen numara içeren metadata satırını sahte kayda dönüştürmez", async () => {
+    const { records, manifest } = await runFixture({ metadataAfterHeader: true });
     expect(records).toHaveLength(FIXTURE_ROWS.length);
-    const legendSkips = manifest.atlanan_ogeler.filter(
+    const metadataSkips = manifest.atlanan_ogeler.filter(
       (item) => item.birim_adi === "sayfa 3" && item.neden_kodu === "INFO_OR_LEGEND",
     );
-    expect(legendSkips).toHaveLength(1);
+    expect(metadataSkips).toHaveLength(1);
+    expect(records.some((record) => record.source.pageNumber === 3)).toBe(true);
+    expect(manifest.ozet.sayim_mutabakati).toBe("eslesti");
   });
 });

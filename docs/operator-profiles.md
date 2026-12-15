@@ -31,31 +31,34 @@ yön `bilinmiyor` olur ve kayıt `inceleme` durumuna ayrılır.
 `MO`/`MT` tek başına abone hattını kanıtlamaz. Bu eşleme yalnız profil sözleşmesinde açıkça
 tanımlandığı için kullanılır.
 
-## Yayımlanan profil: Turkcell PDF
+## Yayımlanan profil: Turkcell PDF (tam doğrulandı)
 
-3.1.0 sürümünde tek yayımlanabilir profil eklendi: `@tabulith/profile-turkcell-tr`.
+3.1.0 sürümünde eklenen `@tabulith/profile-turkcell-tr`, 1.1.0 sürümünde **tam doğrulandı**.
+Profil, metin katmanlı ve şifresiz bir Turkcell PDF dökümünün yapı raporundan (rapor sürümü
+1.0.0) ve belgenin kendi başlık satırı ile TİP kod lejantından üretildi. Paket ham değer
+içermez; kaynakta bildirilen kayıt sayısı da pakete yazılmaz, yalnız okunacak etiket taşınır.
 
-Profil, metin katmanlı ve şifresiz bir Turkcell PDF dökümünün **yapı raporundan**
-(rapor sürümü 1.0.0) üretildi. Yapı raporu ham değer içermez.
+| Alan                                           | Durum      | Dayanak                                                                    |
+| ---------------------------------------------- | ---------- | -------------------------------------------------------------------------- |
+| `dateFormat` / `timeFormat` / `dateTimeFormat` | Doğrulandı | Rapordaki `##/##/#### ##:##:##` deseni                                     |
+| `worksheetLayout`                              | Doğrulandı | 37 sayfa, metin katmanı, başlık yalnız ilk sayfada                         |
+| Başlık tekrarı davranışı                       | Doğrulandı | `baslik_tekrari: false`; başlık sayfalar arasında taşınır                  |
+| `footerPatterns`                               | Doğrulandı | `Zaman Dilimi:`, `(Gün/Ay/Yıl ...)`, `BU ARAMA SONUCUNDA ...`              |
+| `reportedCountScope`                           | Doğrulandı | Bildirilen toplam, kabul edilen + inceleme kayıtlarını kapsar              |
+| `columns`                                      | Doğrulandı | Belgenin başlık satırı: TİP, ARAYAN, ARANAN, YÖNLENDİRME, TARİH/SAAT, SÜRE |
+| `dictionary`                                   | Doğrulandı | Belgenin TİP kod lejantı (40 kod; 10–138 ve MMS 50–55)                     |
+| `durationFormat`                               | Doğrulandı | SÜRE sütunu saniye cinsinden tamsayı                                       |
+| `timezone`                                     | Doğrulandı | Belge `Zaman Dilimi: Europe/Istanbul` satırını bildirir                    |
 
-| Alan                                           | Durum      | Dayanak                                                             |
-| ---------------------------------------------- | ---------- | ------------------------------------------------------------------- |
-| `dateFormat` / `timeFormat` / `dateTimeFormat` | Doğrulandı | Rapordaki `##/##/#### ##:##:##` deseni                              |
-| `worksheetLayout`                              | Doğrulandı | 37 sayfa, metin katmanı, başlık yalnız ilk sayfada                  |
-| Başlık tekrarı davranışı                       | Doğrulandı | `baslik_tekrari: false`; başlık sayfalar arasında taşınır           |
-| `footerPatterns`                               | Doğrulandı | `Zaman Dilimi:`, `(Gün/Ay/Yıl ...)`, `BU ARAMA SONUCUNDA ...`       |
-| `reportedCountScope`                           | Doğrulandı | Raporda okunabilir toplam satırı yok                                |
-| `columns`                                      | **Geçici** | Rapor sütun başlığı metni içermez, yalnız x konumu içerir           |
-| `dictionary`                                   | **Geçici** | Rapor sayısal kodları süre/other sayılardan ayırmaz                 |
-| `durationFormat`                               | **Geçici** | Sayısal hücrelerden `seconds` çıkarımı                              |
-| `timezone`                                     | **Geçici** | `Zaman Dilimi:` değeri raporda maskeli; `Europe/Istanbul` varsayımı |
+`turkcellTrPdfVerification.level = "full"` ve `provisional` listesi boştur.
 
-Geçici alanlar `turkcellTrPdfVerification` nesnesinde makine tarafından okunabilir biçimde
-işaretlidir. Tüketici uygulama bu ayrımı kullanıcıya görünür biçimde bildirmelidir.
+Yön yalnız TİP kodu açıklamasında açıkça geçiyorsa atanır: "Arama" → giden, "Aranma" →
+gelen, "yönlendirme" → yönlendirilen. `YÖNLENDİRME` sütunu belgede tamamen boştur; boş hücre
+kaydırmaya yol açmaz. Açıklaması yön belirtmeyen kodlarda (ör. `10`, `50`, `80`) yön
+`bilinmiyor` kalır ve kayıt `inceleme` durumuna ayrılır; bu bir hata değil, doğru davranıştır.
 
-Sayısal tür/yön kodları bilinçli olarak eşlenmez. Bu nedenle Turkcell PDF işlerinde tür ve
-yön `bilinmiyor` olur, saat dilimi profilden varsayılır ve bütün kayıtlar `inceleme`
-durumuna ayrılır. Bu davranış yanlış sınıflandırma üretmemek için seçilmiştir.
+`reportedCountLabel` ile `Tespit edilen kayıt sayısı` satırı okunur. Satır veri sayılmaz ve
+manifest `sayim_mutabakati` değeri kabul edilen + inceleme toplamıyla karşılaştırılır.
 
 `@tabulith/test-profile` **private** bir test fixture’ıdır; yayımlanmaz. Adaptör testleri ve
 geliştirici demosu bu test profilini kullanır. Profil yoksa adaptörler

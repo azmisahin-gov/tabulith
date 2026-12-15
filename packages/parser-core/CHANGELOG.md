@@ -1,5 +1,13 @@
 # @tabulith/parser-core
 
+## 1.4.0
+
+### Minor Changes
+
+- Profil `reportedCountLabel` alanı ve `reported-count` adaptör olayı eklendi. Adaptör
+  kaynakta bildirilen kayıt sayısını okuduğunda manifest `sayim_mutabakati` değeri
+  `eslesti`/`farkli` olarak hesaplanır; sayı yoksa `karsilastirilamiyor` kalır.
+
 ## 1.3.0
 
 ### Minor Changes

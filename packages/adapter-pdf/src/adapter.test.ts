@@ -552,3 +552,88 @@ describe("PDF başlık önizlemesi", () => {
     expect(result.warningCodes).not.toContain("HEADER_NOT_FOUND");
   });
 });
+
+describe("PDF bildirilen kayıt sayısı", () => {
+  it("profil etiketli satırı okur, veri saymaz ve sayımı mutabık kılar", async () => {
+    const document = await PDFDocument.create();
+    const font = await document.embedFont(StandardFonts.Helvetica);
+    const page = document.addPage([600, 800]);
+    page.drawText("TESPIT EDILEN KAYIT SAYISI: 2", { x: 40, y: 760, size: 9, font });
+    let y = 720;
+    drawRow(page, font, y, HEADER);
+    y -= 20;
+    drawRow(
+      page,
+      font,
+      y,
+      row("01.02.2026 10:00:00", "05551112233", "05554445566", "SES", "MO", "00:00:10"),
+    );
+    y -= 20;
+    drawRow(
+      page,
+      font,
+      y,
+      row("01.02.2026 10:05:00", "05554445566", "05551112233", "SMS", "MT", "00:00:00"),
+    );
+    const bytes = await document.save();
+
+    const profile: OperatorProfile = {
+      ...testProfile,
+      reportedCountLabel: "Tespit edilen kayıt sayısı",
+    };
+    const parser = createParser({ adapters: [testPdfAdapter] });
+    const run = await parser.createRun({
+      input: bytesInputSource("kayitlar.pdf", bytes),
+      profile,
+      jobId: "00000000-0000-4000-8000-000000000000",
+    });
+    let manifest: Manifest | null = null;
+    const reasons: string[] = [];
+    for await (const event of run.events()) {
+      if (event.type === "complete") manifest = event.manifest;
+    }
+    if (!manifest) throw new Error("complete olayı gelmedi");
+    for (const item of manifest.atlanan_ogeler) reasons.push(item.neden_kodu);
+
+    expect(reasons).toContain("REPORTED_COUNT");
+    expect(manifest.ozet.aday_kayit_sayisi).toBe(2);
+    expect(
+      manifest.ozet.kabul_edilen_kayit_sayisi + manifest.ozet.inceleme_gerektiren_kayit_sayisi,
+    ).toBe(2);
+    expect(manifest.ozet.sayim_mutabakati).toBe("eslesti");
+  });
+
+  it("bildirilen sayı tutmazsa farklı olarak işaretler", async () => {
+    const document = await PDFDocument.create();
+    const font = await document.embedFont(StandardFonts.Helvetica);
+    const page = document.addPage([600, 800]);
+    page.drawText("TESPIT EDILEN KAYIT SAYISI: 5", { x: 40, y: 760, size: 9, font });
+    let y = 720;
+    drawRow(page, font, y, HEADER);
+    y -= 20;
+    drawRow(
+      page,
+      font,
+      y,
+      row("01.02.2026 10:00:00", "05551112233", "05554445566", "SES", "MO", "00:00:10"),
+    );
+    const bytes = await document.save();
+
+    const profile: OperatorProfile = {
+      ...testProfile,
+      reportedCountLabel: "Tespit edilen kayıt sayısı",
+    };
+    const parser = createParser({ adapters: [testPdfAdapter] });
+    const run = await parser.createRun({
+      input: bytesInputSource("kayitlar.pdf", bytes),
+      profile,
+      jobId: "00000000-0000-4000-8000-000000000000",
+    });
+    let manifest: Manifest | null = null;
+    for await (const event of run.events()) {
+      if (event.type === "complete") manifest = event.manifest;
+    }
+    if (!manifest) throw new Error("complete olayı gelmedi");
+    expect(manifest.ozet.sayim_mutabakati).toBe("farkli");
+  });
+});
