@@ -1,4 +1,4 @@
-# Operatör Profilleri
+# Profiller ve Teknik Eşleme
 
 Profil, kaynak sütunlarını ve kod sözlüğünü parser çekirdeğinden ayırır. Parser içine
 operatör adı veya sütun sırası sabit kodlanmaz.
@@ -42,48 +42,35 @@ Genel Türk telekom profili şunları tanımlar:
 - `veri miktarı`, `veri hacmi`, `tüketim` ve birimli varyantları `dataVolume` alanına eşler.
 - SES/SMS/MMS/VERİ ve MO/MT/GELEN/GİDEN kodları.
 
-Bu profil resmî bir operatör şartnamesi değildir. Yeni operatör profili eklenirken sütun
-eşlemesi ve kod sözlüğü gerçek sentetik örnekle test edilmelidir.
+Bu profil resmî bir operatör şartnamesi değildir. Sütun eşlemesi ve kod sözlüğü gerçek
+kaynak dokümanla doğrulanmalıdır.
 
-## Operatör bazlı sentetik profiller
+## Operatör profilleri neden kaldırıldı?
 
-Aşağıdaki profiller operatör adı taşır ancak **resmî şartname değildir**. Her biri yalnız
-kendi sentetik altın fixture'ı ile doğrulanmış örnek sütun eşlemesi ve kod sözlüğü içerir.
-Gerçek operatör dökümü için kaynak dokümanı ve yetkili örnek ayrıca doğrulanmalıdır.
+2.0.0 sürümünde operatör adı taşıyan profiller kaldırıldı:
 
-| Profil kimliği         | Sürüm | Tarih/saat biçimi      | Süre biçimi | Fixture                                               |
-| ---------------------- | ----- | ---------------------- | ----------- | ----------------------------------------------------- |
-| `vodafone-tr`          | 1.0.0 | `yyyy-MM-dd HH:mm:ss`  | `seconds`   | `fixtures/golden/operators/vodafone-tr.csv`           |
-| `vodafone-tr-standart` | 1.0.0 | `dd/MM/yyyy HH:mm:ss`  | `seconds`   | `fixtures/golden/operators/vodafone-tr-standart.xlsx` |
-| `turkcell-tr`          | 1.0.0 | `dd.MM.yyyy` + `HH:mm` | `mm:ss`     | `fixtures/golden/operators/turkcell-tr.csv`           |
-| `turkcell-tr-pdf`      | 1.0.0 | `dd/MM/yyyy HH:mm:ss`  | `seconds`   | `fixtures/golden/operators/turkcell-tr-pdf.pdf`       |
-| `turk-telekom-tr`      | 1.0.0 | `dd/MM/yyyy HH:mm:ss`  | `hh:mm:ss`  | `fixtures/golden/operators/turk-telekom-tr.csv`       |
+- `vodafone-tr`
+- `vodafone-tr-standart`
+- `turkcell-tr`
+- `turkcell-tr-pdf`
+- `turk-telekom-tr`
 
-Her fixture'ın beklenen kayıtları ve manifesti aynı dizindeki `.expected.json` dosyasındadır.
-`pnpm test`, bu dosyaları birebir karşılaştırır; kayıt, uyarı, kaynak konumu veya sayım
-bilgisi değişirse test kırılır.
+Bu profiller resmî operatör şartnamesi değildi; yalnız sentetik fixture ile doğrulanmış
+örnek eşlemelerdi. Gerçek kaynak dokümanla doğrulanmadıkları için ürün ve SDK yüzeyinde
+tutulmaları doğrulanmış operatör desteği izlenimi veriyordu.
 
-`vodafone-tr-standart`, `Standart_Provisioning` sayfasındaki XLSX düzeni içindir: 1-2.
-satırlar rapor metadata'sı, 3. satır başlık (`Sıra | Tip | Arayan | Aranan | Tarih-zaman |
-Süre`), veri 4. satırdan başlar. `Tip` sözlüğü bilirkişi tarafından verilen operatör
-kodlarını içerir; yön yalnız sözlükte açıkça belirtilen kodlarda kesinleşir, diğerleri
-`bilinmiyor` ve `inceleme` üretir.
+Yeni operatör profili ekleme koşulu:
 
-`turkcell-tr-pdf`, PDF metin tablosu düzeni içindir: başlık yalnız ilk sayfada olabilir,
-`YÖNLENDİRME` çoğu satırda boştur. Adaptör başlığı sonraki sayfalara taşır, eksik hücreyi
-içeriğe göre hizalar ve bilgi/lejant satırlarını veri saymaz. Taranmış sayfalar OCR
-kullanılmadığında `PDF_NO_TEXT_LAYER` uyarısıyla atlanır.
+1. Gerçek döküm ve yetkili kaynak doküman.
+2. Sütun adları, tarih/saat biçimi ve kod sözlüğünün belgeyle doğrulanması.
+3. Sentetik olmayan veri içermeyen test fixture'ı ve altın test.
+4. Sürüm ve değişiklik kaydı.
 
 ## Uygulama ve SDK kullanımı
 
-Web uygulamasında altı profil de seçilebilir. Seçilen profil kimliği worker'a iletilir ve
-`findTelecomTrProfile()` ile çözülür; bilinmeyen kimlik `PROFILE_UNKNOWN` hatası üretir.
-SDK tüketicileri tüm profillere `telecomTrProfiles` dizisi veya tek tek dışa aktarılan
-profil sabitleriyle erişebilir. Operatör bazlı profiller sentetiktir; gerçek döküm için
-kaynak dokümanıyla doğrulama gerekir.
-
-Profil sürümü ile sözlük sürümü birlikte artırılır. Daha önce üretilen manifestten hangi
-profil ve sözlük sürümünün kullanıldığı okunabilir.
+Web uygulaması ve SDK tüketicileri `telecomTrProfiles` dizisinde yalnız genel teknik eşlemeyi
+bulur. Seçilen profil kimliği worker'a iletilir ve `findTelecomTrProfile()` ile çözülür;
+bilinmeyen kimlik `PROFILE_UNKNOWN` hatası üretir.
 
 OCR ile üretilen metinlerde tip ve yön alanları yalnız seçili profilin sözlüğüyle kesinleşir.
 Sözlükte bulunmayan veya OCR'da karışan kodlar `bilinmiyor` olur; kayıt inceleme durumuna

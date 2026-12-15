@@ -40,7 +40,7 @@ function downloadText(fileName: string, content: string, type: string): void {
 
 export function App() {
   const [file, setFile] = useState<File | null>(null);
-  const [profileId, setProfileId] = useState("");
+  const [profileId, setProfileId] = useState(telecomTrProfiles[0]?.id ?? "");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [includeBom, setIncludeBom] = useState(false);
@@ -261,13 +261,13 @@ export function App() {
           ) : null}
 
           <section className="card">
-            <h2>2. Profil seçin</h2>
+            <h2>2. Teknik eşlemeyi doğrulayın</h2>
             <p className="muted">
-              Bilinmeyen profil otomatik eşlenmez. Sütun eşlemesi yalnız seçilen profille yapılır.
-              Operatör bazlı profiller sentetiktir; resmî şartname değildir.
+              Doğrulanmış operatör profili yok. Yalnız genel teknik eşleme kullanılıyor; sütun ve
+              kodları kaynak dokümanla doğrulayın.
             </p>
             <label className="field">
-              <span>Operatör profili</span>
+              <span>Sütun ve kod eşlemesi</span>
               <select
                 value={profileId}
                 disabled={job.status === "running"}

@@ -1,12 +1,5 @@
 import type { CodeDictionary, OperatorProfile } from "@tabulith/parser-core";
-import {
-  DATA_VOLUME_ALIASES,
-  turkTelekomTrProfile,
-  turkcellTrPdfProfile,
-  turkcellTrProfile,
-  vodafoneTrProfile,
-  vodafoneTrStandartProfile,
-} from "./operators.js";
+import { DATA_VOLUME_ALIASES } from "./operators.js";
 
 /**
  * Genel Türk telekom dökümü profili.
@@ -14,6 +7,9 @@ import {
  * Bu profil belirli bir operatörün resmî şartnamesi değildir. Sütun adları,
  * tarih biçimi ve MO/MT yön eşlemesi yalnızca bu profilde açıkça tanımlandığı
  * için kullanılır; kaynak dokümanıyla doğrulanmayan eşleme yapılmaz.
+ *
+ * Operatör adı taşıyan profiller resmî kaynak dokümanla doğrulanmadığı için
+ * 2.0.0 sürümünde kaldırıldı.
  */
 export const telecomTrDictionary: CodeDictionary = {
   id: "telecom-tr-genel",
@@ -155,28 +151,13 @@ export const telecomTrProfile: OperatorProfile = {
   goldenTestIds: ["csv/temel", "xlsx/temel", "xls/temel", "pdf/temel"],
 };
 
-export {
-  DATA_VOLUME_ALIASES,
-  turkTelekomTrDictionary,
-  turkTelekomTrProfile,
-  turkcellTrDictionary,
-  turkcellTrPdfDictionary,
-  turkcellTrPdfProfile,
-  turkcellTrProfile,
-  vodafoneTrDictionary,
-  vodafoneTrProfile,
-  vodafoneTrStandartDictionary,
-  vodafoneTrStandartProfile,
-} from "./operators.js";
+export { DATA_VOLUME_ALIASES } from "./operators.js";
 
-export const telecomTrProfiles: readonly OperatorProfile[] = [
-  telecomTrProfile,
-  vodafoneTrProfile,
-  vodafoneTrStandartProfile,
-  turkcellTrProfile,
-  turkcellTrPdfProfile,
-  turkTelekomTrProfile,
-];
+/**
+ * Ürün yalnız operatör bağımsız genel teknik eşlemeyi sunar.
+ * Operatör adı taşıyan profiller doğrulanmadığı için kaldırıldı.
+ */
+export const telecomTrProfiles: readonly OperatorProfile[] = [telecomTrProfile];
 
 export function findTelecomTrProfile(id: string | null | undefined): OperatorProfile | null {
   return telecomTrProfiles.find((profile) => profile.id === id) ?? null;

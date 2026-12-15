@@ -86,87 +86,6 @@ async function runOcrFormat() {
   }
 }
 
-async function runOperatorProfile() {
-  await page.setInputFiles('input[type="file"]', "fixtures/golden/operators/vodafone-tr.csv");
-  await page.selectOption("select", "vodafone-tr");
-  await page.getByRole("button", { name: "İşlemi başlat" }).click();
-  await page.waitForSelector(".status--completed", { timeout: 60_000 });
-  await page.waitForSelector("text=4. Özet", { timeout: 60_000 });
-
-  const records = await downloadJsonl();
-  if (records.length !== 4) {
-    throw new Error(`Vodafone profili: dört kayıt bekleniyordu, ${records.length} bulundu.`);
-  }
-  if (records[0]?.siniflandirma?.sozluk_kimligi !== "vodafone-tr") {
-    throw new Error("Vodafone profili: sözlük kimliği beklenen değerle uyuşmuyor.");
-  }
-  if (records[0]?.taraflar?.arayan_e164 !== "+905551112233") {
-    throw new Error("Vodafone profili: beklenen E.164 değeri yok.");
-  }
-}
-
-async function runVodafoneStandartProfile() {
-  await page.setInputFiles(
-    'input[type="file"]',
-    "fixtures/golden/operators/vodafone-tr-standart.xlsx",
-  );
-  await page.selectOption("select", "vodafone-tr-standart");
-  await page.getByRole("button", { name: "İşlemi başlat" }).click();
-  await page.waitForSelector(".status--completed", { timeout: 60_000 });
-  await page.waitForSelector("text=4. Özet", { timeout: 60_000 });
-
-  const records = await downloadJsonl();
-  if (records.length !== 5) {
-    throw new Error(`Vodafone Standart: beş kayıt bekleniyordu, ${records.length} bulundu.`);
-  }
-  if (records[0]?.siniflandirma?.sozluk_kimligi !== "vodafone-tr-standart") {
-    throw new Error("Vodafone Standart: sözlük kimliği beklenen değerle uyuşmuyor.");
-  }
-  if (
-    records[0]?.siniflandirma?.kayit_turu !== "sesli" ||
-    records[0]?.siniflandirma?.yon !== "giden"
-  ) {
-    throw new Error("Vodafone Standart: ilk kayıt sesli/giden olmalıydı.");
-  }
-  if (records[1]?.siniflandirma?.kayit_turu !== "sms") {
-    throw new Error("Vodafone Standart: ikinci kayıt SMS olmalıydı.");
-  }
-  if (records[3]?.siniflandirma?.yon !== "gelen") {
-    throw new Error("Vodafone Standart: 18 kodlu kayıt gelen olmalıydı.");
-  }
-  if (records[4]?.siniflandirma?.kayit_turu !== "sms") {
-    throw new Error("Vodafone Standart: 90 kodlu kayıt SMS olmalıydı.");
-  }
-}
-
-async function runTurkcellPdfProfile() {
-  await page.setInputFiles('input[type="file"]', "fixtures/golden/operators/turkcell-tr-pdf.pdf");
-  await page.selectOption("select", "turkcell-tr-pdf");
-  await page.getByRole("button", { name: "İşlemi başlat" }).click();
-  await page.waitForSelector(".status--completed", { timeout: 60_000 });
-  await page.waitForSelector("text=4. Özet", { timeout: 60_000 });
-
-  const records = await downloadJsonl();
-  if (records.length !== 4) {
-    throw new Error(`Turkcell PDF: dört kayıt bekleniyordu, ${records.length} bulundu.`);
-  }
-  if (records[0]?.siniflandirma?.sozluk_kimligi !== "turkcell-tr-pdf") {
-    throw new Error("Turkcell PDF: sözlük kimliği beklenen değerle uyuşmuyor.");
-  }
-  if (
-    records[0]?.siniflandirma?.kayit_turu !== "sesli" ||
-    records[0]?.siniflandirma?.yon !== "giden"
-  ) {
-    throw new Error("Turkcell PDF: ilk kayıt sesli/giden olmalıydı.");
-  }
-  if (records[2]?.siniflandirma?.yon !== "gelen") {
-    throw new Error("Turkcell PDF: 18 kodlu kayıt gelen olmalıydı.");
-  }
-  if (records[3]?.siniflandirma?.kayit_turu !== "sms") {
-    throw new Error("Turkcell PDF: 90 kodlu kayıt SMS olmalıydı.");
-  }
-}
-
 async function runFailureManifest() {
   await page.setInputFiles('input[type="file"]', {
     name: "bozuk.pdf",
@@ -261,9 +180,6 @@ try {
   });
   await runZipMixed();
   await runOcrFormat();
-  await runOperatorProfile();
-  await runVodafoneStandartProfile();
-  await runTurkcellPdfProfile();
   await runFailureManifest();
 
   const context = page.context();
@@ -303,7 +219,7 @@ try {
   }
 
   console.log(
-    "E2E smoke testi geçti: CSV, XLSX, şifreli XLSX (Agile/Standard), XLS, PDF, şifreli PDF, ZIP, şifreli ZIP ve XLSX/PDF karışık ZIP ayrıştırma, operatör profili, Vodafone Standart profili, Turkcell PDF profili, OCR, özet, JSONL indirme, başarısız iş manifesti ve çevrimdışı CSV/PDF/OCR işleme çalışıyor.",
+    "E2E smoke testi geçti: CSV, XLSX, şifreli XLSX (Agile/Standard), XLS, PDF, şifreli PDF, ZIP, şifreli ZIP ve XLSX/PDF karışık ZIP ayrıştırma, OCR, özet, JSONL indirme, başarısız iş manifesti ve çevrimdışı CSV/PDF/OCR işleme çalışıyor.",
   );
 } finally {
   await browser.close();

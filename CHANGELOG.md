@@ -2,6 +2,23 @@
 
 Bütün önemli değişiklikler bu dosyada tutulur. Sürüm numaraları SemVer 2.0.0 izler.
 
+## 2.0.0 — 2026-12-15
+
+### Kaldırıldı
+
+- `@tabulith/profile-telecom-tr`: Operatör adı taşıyan sentetik profiller kaldırıldı:
+  `vodafone-tr`, `vodafone-tr-standart`, `turkcell-tr`, `turkcell-tr-pdf` ve
+  `turk-telekom-tr`. Bu profiller resmî kaynak dokümanla doğrulanmamış, yalnız sentetik
+  fixture ile test edilmişti.
+- Operatör profillerine ait fixture'lar ve altın testler kaldırıldı.
+- Web uygulaması ve SDK pilotu yalnız genel teknik eşlemeyi kullanır.
+
+### Değişti
+
+- `telecomTrProfiles` artık yalnız `telecom-tr-genel` profilini döndürür.
+- XLSX/PDF adaptör testleri, operatör adı taşımayan test-yerel sentetik profiller kullanır.
+- Sürüm 2.0.0; `@tabulith/profile-telecom-tr` 2.0.0.
+
 ## 1.2.0 — 2026-12-14
 
 ### Eklendi
