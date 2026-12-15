@@ -5,12 +5,13 @@ dönüştüren yerel-öncelikli bir PWA ve TypeScript SDK ailesidir.
 
 > **Canlı uygulama:** https://azmisahin-gov.github.io/tabulith/
 >
-> **Sürüm:** 3.0.0
+> **Sürüm:** 3.1.0
 >
 > **Durum:** CSV, XLSX, şifreli XLSX/OOXML (Agile/Standard), XLS (BIFF8), metin tabanlı PDF,
 > taranmış PDF/OCR, ZIP, şifreli PDF ve şifreli ZIP (ZipCrypto/AES) Chromium uçtan uca
 > testinden geçmiştir. OCR kayıtları inceleme durumundadır. CryptoAPI/RC4 ve şifreli XLS
-> desteklenmez.
+> desteklenmez. Turkcell PDF profili yapı raporuyla doğrulanmıştır; sütun ve kod eşlemesi
+> geçici olduğu için kayıtlar inceleme durumuna ayrılır.
 
 ## İlkeler
 
@@ -40,20 +41,21 @@ oluşturulur ve yalnız sizin başlattığınız indirme ile kaydedilir.
 
 ## Paketler
 
-| Paket                       | Görev                                                              |
-| --------------------------- | ------------------------------------------------------------------ |
-| `@tabulith/record-schema`   | Türkçe kayıt/manifest tipleri, maskeleme, katalog ve doğrulama     |
-| `@tabulith/parser-core`     | Adaptör orkestrasyonu, olay akışı, önizleme, iptal ve manifest     |
-| `@tabulith/adapter-csv`     | CSV kodlama, ayırıcı ve mantıksal satır ayrıştırma                 |
-| `@tabulith/adapter-xlsx`    | XLSX/XLS (BIFF) çalışma sayfaları, şifreli OOXML, formül önbelleği |
-| `@tabulith/adapter-pdf`     | PDF.js metin katmanı, kelime koordinatları, sayfa muhasebesi, OCR  |
-| `@tabulith/adapter-ocr`     | Tesseract.js motoru, dil paketi manifesti ve SHA-256 doğrulaması   |
-| `@tabulith/adapter-zip`     | Güvenli ZIP açma, kota, ZipCrypto/AES ve iç içe arşiv              |
-| `@tabulith/test-profile`    | Yalnız testler için private sentetik profil; yayımlanmaz           |
-| `@tabulith/validation`      | Kayıt, manifest ve sayım doğrulaması                               |
-| `@tabulith/export-jsonl`    | Türkçe alan adlarıyla JSONL ve isteğe bağlı maskeleme              |
-| `@tabulith/export-csv`      | Türkçe sütun başlıklarıyla güvenli CSV ve isteğe bağlı maskeleme   |
-| `@tabulith/worker-protocol` | UI ↔ Web Worker mesaj sözleşmesi                                   |
+| Paket                           | Görev                                                              |
+| ------------------------------- | ------------------------------------------------------------------ |
+| `@tabulith/record-schema`       | Türkçe kayıt/manifest tipleri, maskeleme, katalog ve doğrulama     |
+| `@tabulith/parser-core`         | Adaptör orkestrasyonu, olay akışı, önizleme, iptal ve manifest     |
+| `@tabulith/adapter-csv`         | CSV kodlama, ayırıcı ve mantıksal satır ayrıştırma                 |
+| `@tabulith/adapter-xlsx`        | XLSX/XLS (BIFF) çalışma sayfaları, şifreli OOXML, formül önbelleği |
+| `@tabulith/adapter-pdf`         | PDF.js metin katmanı, kelime koordinatları, sayfa muhasebesi, OCR  |
+| `@tabulith/adapter-ocr`         | Tesseract.js motoru, dil paketi manifesti ve SHA-256 doğrulaması   |
+| `@tabulith/adapter-zip`         | Güvenli ZIP açma, kota, ZipCrypto/AES ve iç içe arşiv              |
+| `@tabulith/profile-turkcell-tr` | Turkcell PDF arama dökümü profili; yapı doğrulandı, eşleme geçici  |
+| `@tabulith/test-profile`        | Yalnız testler için private sentetik profil; yayımlanmaz           |
+| `@tabulith/validation`          | Kayıt, manifest ve sayım doğrulaması                               |
+| `@tabulith/export-jsonl`        | Türkçe alan adlarıyla JSONL ve isteğe bağlı maskeleme              |
+| `@tabulith/export-csv`          | Türkçe sütun başlıklarıyla güvenli CSV ve isteğe bağlı maskeleme   |
+| `@tabulith/worker-protocol`     | UI ↔ Web Worker mesaj sözleşmesi                                   |
 
 ## Belgeler
 
@@ -68,6 +70,7 @@ oluşturulur ve yalnız sizin başlattığınız indirme ile kaydedilir.
 - [1.1.5 sürüm notları](docs/release-notes-1.1.5.md)
 - [1.1.6 sürüm notları](docs/release-notes-1.1.6.md)
 - [1.2.0 sürüm notları](docs/release-notes-1.2.0.md)
+- [3.1.0 sürüm notları](docs/release-notes-3.1.0.md)
 - [Veri şeması](docs/data-schema.md)
 - [Desteklenen biçimler](docs/supported-formats.md)
 - [Gizlilik](docs/privacy.md)
@@ -84,9 +87,13 @@ oluşturulur ve yalnız sizin başlattığınız indirme ile kaydedilir.
   açık uyarıyla atlanır.
 - Şifreli XLSX/OOXML Agile ve Standard kombinasyonları desteklenir; CryptoAPI/RC4 ve BIFF
   `FILEPASS` şifrelemesi desteklenmez.
-- Doğrulanmamış operatör ve genel profiller 3.0.0 sürümünde yayımlanan SDK’dan kaldırıldı.
-  `@tabulith/test-profile` yalnız testlerde kullanılan private bir fixture’dır; ürün profili
-  değildir. Gerçek döküm için doğrulanmış profil tüketici tarafından sağlanmalıdır.
+- Yayımlanan tek operatör profili `@tabulith/profile-turkcell-tr` 3.1.0 ile eklendi. Profilin
+  belge yapısı (tarih/saat biçimi, sayfa düzeni, başlık tekrarı) yapı raporuyla doğrulandı;
+  sütun başlıkları ve sayısal kod sözlüğü yapı raporunda bulunmadığı için **geçicidir**.
+  Bu nedenle sayısal tür/yön kodları `bilinmiyor` olur ve bütün kayıtlar `inceleme`
+  durumundadır.
+- `@tabulith/test-profile` yalnız testlerde kullanılan private bir fixture’dır; ürün profili
+  değildir ve yayımlanmaz.
 - Telefon doğrulaması yalnız Türkiye numara planı içindir; başka ülke numarası için E.164
   üretilmez.
 - Profilde tanımlı saat dilimi kullanıldığında kayıt `inceleme` durumuna ayrılır.

@@ -20,6 +20,7 @@ export default defineConfig({
       "@tabulith/export-csv": fromRoot("./packages/export-csv/src/index.ts"),
       "@tabulith/worker-protocol": fromRoot("./packages/worker-protocol/src/index.ts"),
       "@tabulith/test-profile": fromRoot("./packages/test-profile/src/index.ts"),
+      "@tabulith/profile-turkcell-tr": fromRoot("./packages/profile-turkcell-tr/src/index.ts"),
     },
   },
   test: {

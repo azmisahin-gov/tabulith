@@ -2,6 +2,30 @@
 
 Bütün önemli değişiklikler bu dosyada tutulur. Sürüm numaraları SemVer 2.0.0 izler.
 
+## 3.1.0 — 2026-12-15
+
+### Eklendi
+
+- `@tabulith/profile-turkcell-tr` 1.0.0: Turkcell PDF arama dökümü profili ve sürümlü kod
+  sözlüğü.
+- `turkcellTrPdfVerification`: doğrulanan ve geçici profil alanlarının makine tarafından
+  okunabilir ayrımı (`level: "structure"`).
+- Sentetik PDF fixture üreticisi ve altın testler: eksik hücre, tekrarlanan başlık,
+  bilinmeyen sayısal kod, tarih aralıklı bilgi satırı ve sayım muhasebesi.
+
+### Değişti
+
+- `pnpm release:sdk` ve paket içerik/yayın hazırlığı kontrolleri yeni profili kapsar.
+- README, API, operatör profili belgesi ve sürüm notları güncellendi.
+- Sürüm 3.1.0.
+
+### Notlar
+
+- Profilin belge yapısı yapı raporuyla doğrulandı. Sütun başlıkları ve sayısal kod sözlüğü
+  yapı raporunda bulunmadığı için geçicidir; sayısal kodlar eşlenmez ve kayıtlar `inceleme`
+  durumuna ayrılır.
+- `@tabulith/test-profile` private kalır ve SDK sürüm tarball'larına dâhil edilmez.
+
 ## 3.0.0 — 2026-12-15
 
 ### Kaldırıldı

@@ -43,6 +43,7 @@ const packageDirectories = [
   "adapter-pdf",
   "adapter-ocr",
   "adapter-zip",
+  "profile-turkcell-tr",
   "validation",
   "export-jsonl",
   "export-csv",
