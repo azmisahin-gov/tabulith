@@ -2,6 +2,21 @@
 
 Bütün önemli değişiklikler bu dosyada tutulur. Sürüm numaraları SemVer 2.0.0 izler.
 
+## 3.3.0 — 2026-12-16
+
+### Eklendi
+
+- `@tabulith/profile-turkcell-tr` 1.2.0: TİP `10` (Telefon) ve `90` (SMS) kodlarına **giden**
+  yönü eklendi. Gerekçe: bu döküm türünde `ARAYAN` her satırda sorgulanan MSISDN'dir ve belge
+  sahibi tüm kayıtların giden olduğunu teyit etmiştir. Eş kodlar `30` ve `80` yönsüz bırakıldı;
+  bir dökümde görülürlerse yön bilinmiyor kalır ve kayıt inceleme durumuna ayrılır.
+
+### Değişti
+
+- Profil `notes` ve `turkcellTrPdfVerification.note` alanları yön kararının kaynağını yazıyor.
+- Altın testler: `10` artık kabul edilen kayıt; beklenen dağılım 5 kabul / 3 inceleme.
+- Sürüm 3.3.0; `@tabulith/web` 3.3.0. Diğer paket sürümleri değişmedi.
+
 ## 3.2.1 — 2026-12-15
 
 ### Değişti
