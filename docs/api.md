@@ -135,7 +135,7 @@ const profile = verifiedProfile;
 ```
 
 Yayımlanan SDK iki operatör profili içerir: `@tabulith/profile-turkcell-tr` 1.2.0 (tam
-doğrulandı) ve `@tabulith/profile-vodafone-tr` 1.1.0 (tam doğrulandı).
+doğrulandı) ve `@tabulith/profile-vodafone-tr` 1.1.1 (tam doğrulandı).
 
 ```ts
 import { turkcellTrPdfProfile, turkcellTrPdfVerification } from "@tabulith/profile-turkcell-tr";
@@ -158,8 +158,9 @@ denetlemeli ve desteklenmeyen biçimde profili sessizce uygulamamalıdır.
 Her iki profil de tam doğrulanmıştır: sütun başlıkları, TİP kod sözlüğü ve süre biçimi
 belgeyle eşleşir. Yön yalnız TİP kodu açıklamasında geçiyorsa atanır; belirsiz yönler
 `bilinmiyor` kalır ve kayıt `inceleme` durumuna ayrılır. Vodafone profilinde saat dilimi
-belgede yoktur; `timezoneSource: "user"` kullanıcı teyidini bildirir ve kayıtlar
-`TIMEZONE_ASSUMED` uyarısı taşır.
+belgede yoktur; `timezoneSource: "user"` kullanıcı teyidini bildirir ve kayıtlar engelleyici
+olmayan `TIMEZONE_USER_CONFIRMED` bilgi kodunu taşır. Profil varsayımı (`timezoneSource:
+"profile"`) ise `TIMEZONE_ASSUMED` üretir ve kaydı `inceleme` durumuna alır.
 
 `OperatorProfile.reportedCountLabel` alanı, kaynakta bildirilen kayıt sayısının etiketini
 taşır. Adaptör bu satırı okuduğunda `reported-count` olayı üretilir, satır veri sayılmaz ve

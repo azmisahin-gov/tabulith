@@ -380,8 +380,12 @@ export function parseDateTimeFields(
     };
   }
 
-  if (timezoneSource !== "source") {
+  // Kaynakta saat dilimi yok: profil varsayımı incelemeye alınır, kullanıcı teyidi bilgi
+  // kodu olarak işaretlenir. İkisi de "kaynak" değildir, ama aynı güven düzeyinde değildir.
+  if (timezoneSource === "profile") {
     warningCodes.push("TIMEZONE_ASSUMED");
+  } else if (timezoneSource === "user") {
+    warningCodes.push("TIMEZONE_USER_CONFIRMED");
   }
 
   return {

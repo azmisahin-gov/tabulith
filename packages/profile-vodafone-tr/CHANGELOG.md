@@ -1,5 +1,16 @@
 # Değişiklik Günlüğü — @tabulith/profile-vodafone-tr
 
+## 1.1.1 — 2026-12-16
+
+### Düzeltildi
+
+- Kullanıcı teyitli saat dilimi artık varsayım sayılmıyor. `timezoneSource: "user"` için motor
+  `TIMEZONE_ASSUMED` yerine engelleyici olmayan `TIMEZONE_USER_CONFIRMED` bilgi kodunu üretir.
+  Sonuç: `01` ve `31` kodlu kayıtlar `sorunsuz` kabul edilir; lejantta olmayan kodlar
+  (`99` gibi) `inceleme` durumunda kalır.
+- Profil notları ve doğrulama notu yeni uyarı kodunu bildirir; `timezoneSource`, saat dilimi ve
+  `provisional` alanları değişmedi.
+
 ## 1.1.0 — 2026-12-16
 
 ### Eklendi

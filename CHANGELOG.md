@@ -2,6 +2,22 @@
 
 Bütün önemli değişiklikler bu dosyada tutulur. Sürüm numaraları SemVer 2.0.0 izler.
 
+## 3.7.1 — 2026-12-16
+
+### Düzeltildi
+
+- **Kullanıcı teyitli saat dilimi varsayım sayılmıyor.** `timezoneSource: "user"` için motor artık
+  `TIMEZONE_ASSUMED` yerine engelleyici olmayan `TIMEZONE_USER_CONFIRMED` bilgi kodunu üretir.
+  Böylece kaynakta saat dilimi satırı olmayan ama kullanıcının açıkça teyit ettiği belgelerde
+  doğru sınıflandırılan kayıtlar `sorunsuz` kalır. `timezoneSource: "profile"` davranışı aynıdır
+  (`TIMEZONE_ASSUMED`, kayıt `inceleme`); `timezoneSource: "source"` hiç uyarı üretmez.
+- `@tabulith/record-schema` 1.3.1: `TIMEZONE_USER_CONFIRMED` kataloğa eklendi ve
+  `NON_BLOCKING_WARNING_CODES` içinde yer alıyor.
+- `@tabulith/parser-core` 1.6.2: saat dilimi kaynağına göre uyarı seçimi ayrıştırıldı.
+- `@tabulith/profile-vodafone-tr` 1.1.1: `01`/`31` kayıtları `sorunsuz`, lejant dışı kodlar
+  `inceleme`. Profil notu yeni bilgi kodunu bildiriyor.
+- Sürüm 3.7.1; `@tabulith/web` 3.7.1.
+
 ## 3.7.0 — 2026-12-16
 
 ### Eklendi

@@ -22,7 +22,8 @@ Doğrulanan alanlar:
 - `footerPatterns`: `vodafone çıkışlı arama`, `vodafone çıkışlı sms`. Lejant satırları veri
   sayılmaz.
 - Saat dilimi `Europe/Istanbul`, `timezoneSource: "user"`: belgede saat dilimi satırı yoktur,
-  değer kullanıcı teyidiyle kullanılır. Kayıtlar `TIMEZONE_ASSUMED` uyarısı taşır.
+  değer kullanıcı teyidiyle kullanılır. Kayıtlar engelleyici olmayan `TIMEZONE_USER_CONFIRMED`
+  bilgi kodunu taşır; doğru sınıflandırılan kayıtlar `sorunsuz` kalır.
 - Tek çalışma sayfası, `A1:F5259`; bütün hücreler metin biçimindedir.
 - Yalnız `.xlsx` biçimi test edildi (`testedFormats: ["xlsx"]`): şifresiz ve OOXML Agile
   şifreli sentetik fixture'lar.
@@ -78,7 +79,7 @@ node scripts/generate-encrypted-xlsx.mjs \
 ## Sınırlar
 
 - Profil yalnız `.xlsx` biçiminde test edildi; `.xls`, CSV, PDF ve ZIP kapsam dışıdır.
-- Saat dilimi kaynakta yoktur; kullanıcı teyitli varsayım kullanıldığı için kayıtlar
-  `TIMEZONE_ASSUMED` uyarısıyla `inceleme` durumundadır.
+- Saat dilimi kaynakta yoktur; kullanıcı teyidi bilgi koduyla (`TIMEZONE_USER_CONFIRMED`)
+  raporlanır. Profil varsayımı yapılmadığı için kayıtlar bu nedenle incelemeye alınmaz.
 - Bildirilen kayıt sayısı satırı olmadığı için `sayim_mutabakati` değeri
   `karsilastirilamiyor` olur.

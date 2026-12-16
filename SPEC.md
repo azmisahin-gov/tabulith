@@ -1013,7 +1013,11 @@ Profil değişikliği sürüm artışıyla yayımlanır. Daha önce üretilen ma
 - Türkiye yerel saat varsayılacaksa `Europe/Istanbul` profil/ayar olarak açıkça seçilmelidir; sadece Türkçe karakter veya +90 numarasıyla atanmaz.
 - IANA timezone verisi kullanılır; sabit `+03:00` ile bütün geçmiş tarihlerin çözülebileceği varsayılmaz.
 - Saat dilimi bilinmiyorsa `zaman.baslangic_utc=null`, `zaman.saat_dilimi=null`, `zaman.saat_dilimi_kaynagi="bilinmiyor"`.
-- Kullanıcı/profil varsayımı kullanıldıysa kaynak bilgisi ve `TIMEZONE_ASSUMED` uyarısı eklenir.
+- Profil varsayımı kullanıldıysa kaynak bilgisi ve `TIMEZONE_ASSUMED` uyarısı eklenir; kayıt
+  `inceleme` durumuna ayrılır.
+- Kullanıcı teyidi (`timezoneSource="user"`) varsayım sayılmaz: `TIMEZONE_USER_CONFIRMED` bilgi
+  kodu eklenir ve kayıt `inceleme` durumuna alınmaz. Kaynakta saat dilimi olmadığı bilgisi kodda
+  korunur; teyit gizlenmez.
 - Sadece tarih veya yalnız saat varsa eksik parça üretilmez.
 - Tarihler kaynak sırasına göre korunur; kronolojik değilse sıralama yapılmaz, istenirse `SOURCE_ORDER_NOT_CHRONOLOGICAL` uyarısı verilir.
 

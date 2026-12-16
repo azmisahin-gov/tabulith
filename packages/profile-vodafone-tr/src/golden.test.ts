@@ -90,7 +90,7 @@ describe("Vodafone TR XLSX profili — altın test", () => {
     expect(vodafoneTrXlsxProfiles).toEqual([vodafoneTrXlsxProfile]);
     expect(findVodafoneTrXlsxProfile("vodafone-tr-xlsx")).toBe(vodafoneTrXlsxProfile);
     expect(findVodafoneTrXlsxProfile("vodafone-tr")).toBeNull();
-    expect(vodafoneTrXlsxProfile.version).toBe("1.1.0");
+    expect(vodafoneTrXlsxProfile.version).toBe("1.1.1");
     expect(vodafoneTrXlsxProfile.testedFormats).toEqual(["xlsx"]);
     expect(vodafoneTrXlsxProfile.headerRow).toBe(3);
     expect(vodafoneTrXlsxProfile.timezone).toBe("Europe/Istanbul");
@@ -175,7 +175,7 @@ describe("Vodafone TR XLSX profili — altın test", () => {
       timezoneSource: "user",
       durationRaw: "37",
       durationSeconds: 37,
-      status: "review",
+      status: "accepted",
     });
   });
 
@@ -235,10 +235,29 @@ describe("Vodafone TR XLSX profili — altın test", () => {
     for (const record of records) {
       expect(record.time.timezone).toBe("Europe/Istanbul");
       expect(record.time.timezoneSource).toBe("user");
-      // Saat dilimi belgede yok; kullanıcı teyidi varsayım olarak işaretlenir.
-      expect(record.quality.warningCodes).toContain("TIMEZONE_ASSUMED");
-      expect(record.quality.status).toBe("review");
+      // Saat dilimi belgede yok; kullanıcı teyidi bilgi kodu olarak işaretlenir.
+      expect(record.quality.warningCodes).toContain("TIMEZONE_USER_CONFIRMED");
+      expect(record.quality.warningCodes).not.toContain("TIMEZONE_ASSUMED");
     }
+  });
+
+  it("kullanıcı teyitli saat diliminde kod eşlemesi kaydı sorunsuz bırakır", async () => {
+    const { records } = await runFixture({});
+    for (const record of records) {
+      const code = record.classification.rawTypeCode;
+      if (code === "01" || code === "31") {
+        expect(record.quality.status).toBe("accepted");
+        expect(record.quality.warningCodes).toContain("TIMEZONE_USER_CONFIRMED");
+        expect(record.quality.warningCodes).not.toContain("TYPE_CODE_UNKNOWN");
+        expect(record.quality.warningCodes).not.toContain("DIRECTION_CODE_UNKNOWN");
+      }
+    }
+    // Lejantta olmayan kod incelemede kalır.
+    const unknownCode = records.find((record) => record.classification.rawTypeCode === "99");
+    expect(unknownCode?.quality.status).toBe("review");
+    expect(unknownCode?.quality.warningCodes).toContain("TYPE_CODE_UNKNOWN");
+    expect(unknownCode?.quality.warningCodes).toContain("DIRECTION_CODE_UNKNOWN");
+    expect(unknownCode?.quality.warningCodes).toContain("TIMEZONE_USER_CONFIRMED");
   });
 
   it("boş hücreleri kaydırmadan korur", async () => {
