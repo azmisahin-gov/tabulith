@@ -171,10 +171,6 @@ export const WARNING_CATALOG = {
     message: "Sayısal hücrede baştaki sıfır kaybolmuş olabilir.",
     suggestion: "Hücre biçimini kontrol edin; ham değer ve biçim korunmuştur.",
   },
-  ROW_FRAGMENT_UNCERTAIN: {
-    message: "Sayfa sonunda bölünmüş kayıt için tek ve çelişkisiz birleştirme adayı yok.",
-    suggestion: "İlgili satırları inceleyin; otomatik birleştirme yapılmadı.",
-  },
   PDF_NO_TEXT_LAYER: {
     message: "PDF sayfasında metin katmanı bulunamadı; OCR olmadan kayıt üretilemez.",
     suggestion: "Taranmış sayfayı inceleyin veya metin katmanlı PDF kullanın.",

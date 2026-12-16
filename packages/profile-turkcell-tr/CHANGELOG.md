@@ -1,5 +1,11 @@
 # Değişiklik Günlüğü — @tabulith/profile-turkcell-tr
 
+## 1.2.3
+
+### Patch Changes
+
+- @tabulith/parser-core@1.8.1
+
 ## 1.2.0 — 2026-12-16
 
 ### Değişti

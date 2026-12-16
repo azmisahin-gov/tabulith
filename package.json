@@ -1,6 +1,6 @@
 {
   "name": "tabulith",
-  "version": "3.9.2",
+  "version": "3.10.0",
   "private": true,
   "type": "module",
   "description": "Tabulith — yerel-öncelikli operatör dökümü okuyucu ve TypeScript SDK",

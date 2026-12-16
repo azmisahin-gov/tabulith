@@ -1,5 +1,11 @@
 # Değişiklik Günlüğü — @tabulith/profile-vodafone-tr
 
+## 1.1.4
+
+### Patch Changes
+
+- @tabulith/parser-core@1.8.1
+
 ## 1.1.1 — 2026-12-16
 
 ### Düzeltildi

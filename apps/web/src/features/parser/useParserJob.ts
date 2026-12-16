@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import type { ExportRecord, Manifest } from "@tabulith/record-schema";
+import type { ExportRecord, Manifest, SimilarityGroup } from "@tabulith/record-schema";
 import type {
   WorkerErrorMessage,
   WorkerProgress,
@@ -20,6 +20,8 @@ export interface ParserJobState {
   manifest: Manifest | null;
   warnings: readonly AggregatedWarning[];
   errors: readonly WorkerErrorMessage[];
+  /** Aynı dosya içindeki tekrar/benzerlik grupları; `complete` olayından önce gelir. */
+  similarityGroups: readonly SimilarityGroup[];
 }
 
 const INITIAL_STATE: ParserJobState = {
@@ -29,6 +31,7 @@ const INITIAL_STATE: ParserJobState = {
   manifest: null,
   warnings: [],
   errors: [],
+  similarityGroups: [],
 };
 
 export interface ParserStartOptions {
@@ -86,6 +89,9 @@ export function useParserJob(): ParserJobApi {
                   ? "failed"
                   : current.status,
           }));
+          break;
+        case "similarity":
+          setState((current) => ({ ...current, similarityGroups: message.groups }));
           break;
         case "complete":
           setState((current) => ({

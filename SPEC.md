@@ -580,7 +580,7 @@ Sınır aşımı `RESOURCE_LIMIT_EXCEEDED` veya ilgili özel hata ile işlemeyi 
 - Boş yönlendirme hücresi diğer sütunları kaydırmamalıdır.
 - Sağa yaslı süre sütunu yalnız hücre merkeziyle değil kenar, içerik biçimi ve komşu satır örüntüsüyle değerlendirilmelidir.
 - Aynı yatay çizgide iki kayıt bulunuyorsa kayıtlar yalnız kelime sayısına bakılarak bölünemez.
-- Sayfa sonunda bölünmüş kayıt yalnız tek ve çelişkisiz bir birleştirme adayı varsa birleştirilir. Birden fazla aday varsa `ROW_FRAGMENT_UNCERTAIN` oluşur.
+- Sayfa sonunda bölünmüş kayıt yalnız tek ve çelişkisiz bir birleştirme adayı varsa birleştirilir. Birden fazla aday varsa `PAGE_BOUNDARY_FRAGMENT` oluşur ve kayıt incelemeye alınır.
 - Başlık yalnız gerçek başlık doğrulandıysa atılır.
 - Altbilgi, sayfa numarası, sorgu kriteri, tarih aralığı, toplam ve lejant kayıt değildir; atlama sınıfı manifest'e eklenir.
 - Türkçe/ASCII karşılıkları eşleştirmede kullanılabilir; ham çıkarılan metin değiştirilmez.
