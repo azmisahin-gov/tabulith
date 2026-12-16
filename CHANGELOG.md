@@ -2,6 +2,13 @@
 
 Bütün önemli değişiklikler bu dosyada tutulur. Sürüm numaraları SemVer 2.0.0 izler.
 
+## 3.9.2 — 2026-12-16
+
+### Düzeltildi
+
+- PWA uygulama sürümü (`apps/web`) 3.9.2'ye hizalandı. 3.9.0/3.9.1 sürümlerinde
+  yayımlanan sayfalar hâlâ 3.8.2 gösteriyordu; SDK davranışı değişmedi.
+
 ## 3.9.1 — 2026-12-16
 
 ### Düzeltildi
