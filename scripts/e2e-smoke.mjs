@@ -42,7 +42,7 @@ async function prepareOcr() {
 
 async function runZipMixed() {
   await page.setInputFiles('input[type="file"]', "fixtures/golden/zip/karma.zip");
-  await page.selectOption("select", "test-genel");
+  await page.selectOption('[data-testid="profil-sec"]', "test-genel");
   await page.getByRole("button", { name: "İşlemi başlat" }).click();
   await page.waitForSelector(".status--completed", { timeout: 120_000 });
   await page.waitForSelector("text=4. Özet", { timeout: 120_000 });
@@ -59,7 +59,7 @@ async function runZipMixed() {
 
 async function runOcrFormat() {
   await page.setInputFiles('input[type="file"]', "fixtures/golden/pdf/taranmis.pdf");
-  await page.selectOption("select", "test-genel");
+  await page.selectOption('[data-testid="profil-sec"]', "test-genel");
   await prepareOcr();
   await page.getByRole("button", { name: "İşlemi başlat" }).click();
   await page.waitForSelector(".status--running", { timeout: 10_000 });
@@ -92,11 +92,11 @@ async function runFailureManifest() {
     mimeType: "application/pdf",
     buffer: Buffer.from("%PDF-1.4 bozuk", "utf8"),
   });
-  await page.selectOption("select", "test-genel");
+  await page.selectOption('[data-testid="profil-sec"]', "test-genel");
   await page.getByRole("button", { name: "İşlemi başlat" }).click();
   await page.waitForSelector(".status--failed", { timeout: 60_000 });
   await page.waitForSelector(".error-list", { timeout: 60_000 });
-  await page.waitForSelector("text=5. İndir", { timeout: 60_000 });
+  await page.waitForSelector("text=6. İndir", { timeout: 60_000 });
 
   await page.getByRole("checkbox", { name: /hassas veri içerebileceğini/ }).check();
   const downloadPromise = page.waitForEvent("download");
@@ -115,7 +115,7 @@ async function runFailureManifest() {
 
 async function runFormat({ file, format, password, expectedWarning }) {
   await page.setInputFiles('input[type="file"]', file);
-  await page.selectOption("select", "test-genel");
+  await page.selectOption('[data-testid="profil-sec"]', "test-genel");
   if (password) {
     await page.locator('input[type="password"]').fill(password);
   }
@@ -199,7 +199,7 @@ try {
     await runFormat({ file: "fixtures/golden/csv/temel.csv", format: "csv" });
     await runFormat({ file: "fixtures/golden/pdf/temel.pdf", format: "pdf" });
     await page.setInputFiles('input[type="file"]', "fixtures/golden/pdf/taranmis.pdf");
-    await page.selectOption("select", "test-genel");
+    await page.selectOption('[data-testid="profil-sec"]', "test-genel");
     await prepareOcr();
     await page.getByRole("button", { name: "İşlemi başlat" }).click();
     await page.waitForSelector(".status--completed", { timeout: 180_000 });

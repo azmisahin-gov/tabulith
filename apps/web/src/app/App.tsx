@@ -331,6 +331,7 @@ export function App() {
               <span>Profil</span>
               <select
                 value={profileId}
+                data-testid="profil-sec"
                 disabled={job.status === "running"}
                 onChange={(event) => setProfileId(event.target.value)}
               >
