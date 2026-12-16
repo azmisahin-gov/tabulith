@@ -1,5 +1,13 @@
 # @tabulith/parser-core
 
+## 1.6.0
+
+### Minor Changes
+
+- `+`/`00` ile yazılan uluslararası numaralar E.164 olarak normalize edilir ve
+  `PHONE_INTERNATIONAL` bilgi koduyla işaretlenir; kayıt incelemeye alınmaz.
+- `0090 …` biçimindeki Türkiye numarası yerel akışa girer.
+
 ## 1.5.0
 
 ### Minor Changes

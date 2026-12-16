@@ -2,6 +2,24 @@
 
 Bütün önemli değişiklikler bu dosyada tutulur. Sürüm numaraları SemVer 2.0.0 izler.
 
+## 3.5.0 — 2026-12-16
+
+### Eklendi
+
+- **Uluslararası numara desteği:** `+` veya `00` ile yazılan numaralar E.164 olarak normalize
+  edilir (`0017749934532` → `+17749934532`) ve `PHONE_INTERNATIONAL` bilgi koduyla işaretlenir.
+  Bu kayıtlar incelemeye alınmaz.
+- `PHONE_INTERNATIONAL` kodu `NON_BLOCKING_WARNING_CODES` listesine eklendi.
+
+### Değişti
+
+- Uluslararası biçimde yazılmış Türkiye numarası (`0090 …`) yerel akışa girer; bilgi kodu
+  üretilmez.
+- E.164 uzunluk sınırı (8–15 hane) dışındaki uluslararası değer `PHONE_INVALID` olur.
+- `@tabulith/record-schema` 1.3.0, `@tabulith/parser-core` 1.6.0.
+- Altın testler: `00`+ülke kodu satırı kabul edilir; 15 haneli bozuk değer incelemede kalır.
+- Sürüm 3.5.0; `@tabulith/web` 3.5.0.
+
 ## 3.4.0 — 2026-12-16
 
 ### Eklendi

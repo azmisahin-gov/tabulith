@@ -70,8 +70,28 @@ describe("normalizePhone", () => {
     });
   });
 
-  it("yabancı numarayı Türkiye profiliyle doğrulamaz", () => {
-    expect(normalizePhone("+49 30 123456", "TR").warningCodes).toContain("PHONE_REGION_UNKNOWN");
+  it("uluslararası numarayı E.164 olarak normalize eder", () => {
+    expect(normalizePhone("+49 30 123456", "TR")).toEqual({
+      e164: "+4930123456",
+      warningCodes: ["PHONE_INTERNATIONAL"],
+    });
+    expect(normalizePhone("0017749934532", "TR")).toEqual({
+      e164: "+17749934532",
+      warningCodes: ["PHONE_INTERNATIONAL"],
+    });
+    expect(normalizePhone("+1 (774) 993-4532", "TR").e164).toBe("+17749934532");
+  });
+
+  it("Türkiye numarası uluslararası biçimde yazılsa da yerel akışa girer", () => {
+    expect(normalizePhone("0090 555 111 22 33", "TR")).toEqual({
+      e164: "+905551112233",
+      warningCodes: [],
+    });
+  });
+
+  it("E.164 uzunluk sınırı dışındaki uluslararası değeri reddeder", () => {
+    expect(normalizePhone("00123", "TR").warningCodes).toEqual(["PHONE_SHORT_CODE"]);
+    expect(normalizePhone("0012345678901234567", "TR").warningCodes).toEqual(["PHONE_INVALID"]);
   });
 
   it("maskelenmiş numarayı reddeder", () => {

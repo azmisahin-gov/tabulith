@@ -65,6 +65,10 @@ export const WARNING_CATALOG = {
     message: "Numara 444/850 servis numarasıdır; abone hattı değildir.",
     suggestion: "Servis numarası için E.164 üretilmez; ham değer korunur.",
   },
+  PHONE_INTERNATIONAL: {
+    message: "Numara uluslararası biçimde yazılmış (00/+ ile) ve E.164 olarak normalize edildi.",
+    suggestion: "Ülke planı doğrulanmadı; ham değer korunur ve E.164 buna göre üretilir.",
+  },
   TIMEZONE_UNKNOWN: {
     message: "Saat dilimi kaynaktan veya profilden belirlenemedi.",
     suggestion: "Profilde IANA saat dilimini açıkça tanımlayın.",
@@ -357,6 +361,7 @@ export function describeError(code: string): DescribedCode {
 export const NON_BLOCKING_WARNING_CODES: ReadonlySet<string> = new Set([
   "PHONE_SERVICE_NUMBER",
   "PHONE_SHORT_CODE",
+  "PHONE_INTERNATIONAL",
 ]);
 
 export function isBlockingWarning(code: string): boolean {

@@ -24,7 +24,7 @@ export const FIXTURE_HEADER = [
   "SURE",
 ] as const;
 
-export const FIXTURE_REPORTED_COUNT = 11;
+export const FIXTURE_REPORTED_COUNT = 12;
 
 export const FIXTURE_METADATA = [
   "ARAMA DEGERI: MSISDN",
@@ -61,6 +61,8 @@ export const FIXTURE_ROWS: readonly FixtureRow[] = [
   ["90", "5559990009", "5721", "", "19/09/2023 09:05:00", "0"],
   // 15 hane: abone planı dışı, gerçek veri hatası -> inceleme.
   ["14", "5559990009", "905551112223344", "", "19/09/2023 09:10:00", "5"],
+  // `00` + ülke kodu: uluslararası numara, E.164 üretilir, kayıt sorunsuz.
+  ["90", "5559990009", "0017749934532", "", "19/09/2023 09:15:00", "0"],
 ];
 
 export interface FixtureOptions {

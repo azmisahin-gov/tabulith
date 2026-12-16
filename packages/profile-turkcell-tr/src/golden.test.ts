@@ -241,6 +241,18 @@ describe("Turkcell PDF profili — altın test", () => {
         utc: "2023-09-19T06:10:00.000Z",
         status: "review",
       },
+      {
+        page: 3,
+        type: "sms",
+        direction: "outgoing",
+        rawType: "90",
+        caller: "+905559990009",
+        callee: "+17749934532",
+        seconds: 0,
+        local: "2023-09-19T09:15:00+03:00",
+        utc: "2023-09-19T06:15:00.000Z",
+        status: "accepted",
+      },
     ]);
   });
 
@@ -256,6 +268,12 @@ describe("Turkcell PDF profili — altın test", () => {
     expect(shortCode?.parties.calleeE164).toBeNull();
     expect(shortCode?.quality.warningCodes).toContain("PHONE_SHORT_CODE");
     expect(shortCode?.quality.status).toBe("accepted");
+
+    // `00` + ülke kodu uluslararası numaradır; E.164 üretilir, kayıt sorunsuz kalır.
+    const international = records.find((record) => record.parties.rawCallee === "0017749934532");
+    expect(international?.parties.calleeE164).toBe("+17749934532");
+    expect(international?.quality.warningCodes).toContain("PHONE_INTERNATIONAL");
+    expect(international?.quality.status).toBe("accepted");
 
     // Abone planı dışı uzunluk gerçek hatadır; incelemede kalır.
     const broken = records.find((record) => record.parties.rawCallee === "905551112223344");
@@ -329,7 +347,7 @@ describe("Turkcell PDF profili — altın test", () => {
     const accepted = manifest.ozet.kabul_edilen_kayit_sayisi;
     const review = manifest.ozet.inceleme_gerektiren_kayit_sayisi;
     expect(accepted + review).toBe(FIXTURE_REPORTED_COUNT);
-    expect(accepted).toBe(7);
+    expect(accepted).toBe(8);
     expect(review).toBe(4);
     expect(manifest.ozet.aday_kayit_sayisi).toBe(FIXTURE_REPORTED_COUNT);
     expect(manifest.ozet.sayim_mutabakati).toBe("eslesti");
