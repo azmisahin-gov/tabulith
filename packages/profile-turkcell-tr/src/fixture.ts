@@ -24,7 +24,7 @@ export const FIXTURE_HEADER = [
   "SURE",
 ] as const;
 
-export const FIXTURE_REPORTED_COUNT = 8;
+export const FIXTURE_REPORTED_COUNT = 11;
 
 export const FIXTURE_METADATA = [
   "ARAMA DEGERI: MSISDN",
@@ -55,6 +55,12 @@ export const FIXTURE_ROWS: readonly FixtureRow[] = [
   ["40", "5556660006", "905557770007", "", "17/09/2023 13:15:45", "88"],
   ["26", "5557770007", "905558880008", "", "18/09/2023 14:00:00", "0"],
   ["80", "5558880008", "905559990009", "", "18/09/2023 15:30:00", "0"],
+  // 850 servis numarası: abone hattı değil, E.164 üretilmez ama kayıt sorunsuz.
+  ["14", "5559990009", "908502022020", "", "19/09/2023 09:00:00", "120"],
+  // 4 haneli kısa kod: SMS alıcısı, E.164 üretilmez ama kayıt sorunsuz.
+  ["90", "5559990009", "5721", "", "19/09/2023 09:05:00", "0"],
+  // 15 hane: abone planı dışı, gerçek veri hatası -> inceleme.
+  ["14", "5559990009", "905551112223344", "", "19/09/2023 09:10:00", "5"],
 ];
 
 export interface FixtureOptions {

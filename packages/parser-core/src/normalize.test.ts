@@ -54,8 +54,13 @@ describe("normalizePhone", () => {
     });
   });
 
-  it("hizmet numarasını abone numarası saymaz", () => {
-    expect(normalizePhone("444 1 234", "TR").warningCodes).toContain("PHONE_INVALID");
+  it("hizmet numarasını abone numarası saymaz ama hata olarak işaretlemez", () => {
+    expect(normalizePhone("444 1 234", "TR")).toEqual({
+      e164: null,
+      warningCodes: ["PHONE_SERVICE_NUMBER"],
+    });
+    expect(normalizePhone("0850 202 20 20", "TR").warningCodes).toEqual(["PHONE_SERVICE_NUMBER"]);
+    expect(normalizePhone("908502022020", "TR").warningCodes).toEqual(["PHONE_SERVICE_NUMBER"]);
   });
 
   it("ülke bağlamı yoksa E.164 üretmez", () => {

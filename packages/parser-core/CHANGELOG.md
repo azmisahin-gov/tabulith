@@ -1,5 +1,13 @@
 # @tabulith/parser-core
 
+## 1.5.0
+
+### Minor Changes
+
+- 444/850 servis numaraları `PHONE_SERVICE_NUMBER` bilgi koduyla işaretlenir; `PHONE_SHORT_CODE`
+  ile birlikte kayıt durumunu `inceleme`ye taşımaz.
+- 444/850 kontrolü uzunluk kuralından önce yapılır.
+
 ## 1.4.0
 
 ### Minor Changes

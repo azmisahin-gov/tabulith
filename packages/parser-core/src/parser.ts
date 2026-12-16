@@ -14,6 +14,7 @@ import {
   type SourceLocation,
   type SourceUnitAccount,
 } from "@tabulith/record-schema";
+import { isBlockingWarning } from "@tabulith/record-schema";
 import { UnitAccounting } from "./accounting.js";
 import { ParserError, isAbortError } from "./errors.js";
 import { inspectFileName, mimeMatchesFormat } from "./file-safety.js";
@@ -147,7 +148,7 @@ function qualityForDraft(draft: RecordDraft): { status: QualityStatus; warnings:
   ) {
     warnings.push("DIRECTION_CODE_UNKNOWN");
   }
-  const status: QualityStatus = warnings.length > 0 ? "review" : draft.quality.status;
+  const status: QualityStatus = warnings.some(isBlockingWarning) ? "review" : draft.quality.status;
   return { status, warnings };
 }
 

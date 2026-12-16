@@ -49,12 +49,14 @@ export function normalizePhone(raw: string | null, countryCode: string | null): 
     national = national.slice(1);
   }
 
-  if (national.length !== 10) {
-    return { e164: null, warningCodes: ["PHONE_INVALID"] };
+  // 444 ve 850 aralıkları abone numarası değil, hizmet numarasıdır. Uzunluk
+  // kuralından önce bakılır: 444'lü numaralar 7 hane olabilir. Bu bir veri
+  // hatası değildir; kayıt incelemeye alınmaz.
+  if (national.startsWith("444") || national.startsWith("850")) {
+    return { e164: null, warningCodes: ["PHONE_SERVICE_NUMBER"] };
   }
 
-  // 444 ve 850 aralıkları abone numarası değil, hizmet numarasıdır.
-  if (national.startsWith("444") || national.startsWith("850")) {
+  if (national.length !== 10) {
     return { e164: null, warningCodes: ["PHONE_INVALID"] };
   }
 

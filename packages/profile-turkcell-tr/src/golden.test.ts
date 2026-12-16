@@ -205,7 +205,62 @@ describe("Turkcell PDF profili — altın test", () => {
         utc: "2023-09-18T12:30:00.000Z",
         status: "review",
       },
+      {
+        page: 3,
+        type: "voice",
+        direction: "outgoing",
+        rawType: "14",
+        caller: "+905559990009",
+        callee: null,
+        seconds: 120,
+        local: "2023-09-19T09:00:00+03:00",
+        utc: "2023-09-19T06:00:00.000Z",
+        status: "accepted",
+      },
+      {
+        page: 3,
+        type: "sms",
+        direction: "outgoing",
+        rawType: "90",
+        caller: "+905559990009",
+        callee: null,
+        seconds: 0,
+        local: "2023-09-19T09:05:00+03:00",
+        utc: "2023-09-19T06:05:00.000Z",
+        status: "accepted",
+      },
+      {
+        page: 3,
+        type: "voice",
+        direction: "outgoing",
+        rawType: "14",
+        caller: "+905559990009",
+        callee: null,
+        seconds: 5,
+        local: "2023-09-19T09:10:00+03:00",
+        utc: "2023-09-19T06:10:00.000Z",
+        status: "review",
+      },
     ]);
+  });
+
+  it("servis numarası ve kısa kodu bilgi olarak işaretler, incelemeye almaz", async () => {
+    const { records } = await runFixture();
+    const service = records.find((record) => record.parties.rawCallee === "908502022020");
+    expect(service?.parties.calleeE164).toBeNull();
+    expect(service?.quality.warningCodes).toContain("PHONE_SERVICE_NUMBER");
+    expect(service?.quality.warningCodes).not.toContain("PHONE_INVALID");
+    expect(service?.quality.status).toBe("accepted");
+
+    const shortCode = records.find((record) => record.parties.rawCallee === "5721");
+    expect(shortCode?.parties.calleeE164).toBeNull();
+    expect(shortCode?.quality.warningCodes).toContain("PHONE_SHORT_CODE");
+    expect(shortCode?.quality.status).toBe("accepted");
+
+    // Abone planı dışı uzunluk gerçek hatadır; incelemede kalır.
+    const broken = records.find((record) => record.parties.rawCallee === "905551112223344");
+    expect(broken?.quality.warningCodes).toContain("PHONE_INVALID");
+    expect(broken?.quality.status).toBe("review");
   });
 
   it("saat dilimini kaynaktan aldığı için TIMEZONE_ASSUMED üretmez", async () => {
@@ -274,8 +329,8 @@ describe("Turkcell PDF profili — altın test", () => {
     const accepted = manifest.ozet.kabul_edilen_kayit_sayisi;
     const review = manifest.ozet.inceleme_gerektiren_kayit_sayisi;
     expect(accepted + review).toBe(FIXTURE_REPORTED_COUNT);
-    expect(accepted).toBe(5);
-    expect(review).toBe(3);
+    expect(accepted).toBe(7);
+    expect(review).toBe(4);
     expect(manifest.ozet.aday_kayit_sayisi).toBe(FIXTURE_REPORTED_COUNT);
     expect(manifest.ozet.sayim_mutabakati).toBe("eslesti");
     expect(manifest.profil.profil_kimligi).toBe("turkcell-tr-pdf");

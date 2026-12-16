@@ -2,6 +2,29 @@
 
 Bütün önemli değişiklikler bu dosyada tutulur. Sürüm numaraları SemVer 2.0.0 izler.
 
+## 3.4.0 — 2026-12-16
+
+### Eklendi
+
+- `PHONE_SERVICE_NUMBER` uyarı kodu: 444/850 servis numaraları artık “geçersiz” değil, bilgi
+  olarak raporlanır ve **kaydı incelemeye almaz**.
+- `NON_BLOCKING_WARNING_CODES` / `isBlockingWarning`: kayıt durumu yalnız engelleyici kodlara
+  göre hesaplanır.
+
+### Değişti
+
+- `PHONE_SHORT_CODE` (kısa kod) da bilgi düzeyine alındı; kayıt `sorunsuz` kalır.
+- 444/850 kontrolü uzunluk kuralından önce yapılır (444’lü numaralar 7 hane olabilir).
+- `@tabulith/record-schema` 1.2.0, `@tabulith/parser-core` 1.5.0.
+- Altın testler: servis numarası ve kısa kod `sorunsuz`; abone planı dışı uzunluk (15 hane)
+  `inceleme`.
+- Sürüm 3.4.0; `@tabulith/web` 3.4.0.
+
+### Notlar
+
+- `PHONE_INVALID` yalnız gerçek biçim hatalarında (eksik/fazla hane, harf, geçersiz önek)
+  üretilir ve kaydı incelemeye alır.
+
 ## 3.3.0 — 2026-12-16
 
 ### Eklendi
