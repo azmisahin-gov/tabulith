@@ -109,6 +109,10 @@ export function App() {
         item.konum = maskSensitiveText(item.konum) ?? item.konum;
         item.birim_adi = maskSensitiveText(item.birim_adi) ?? item.birim_adi;
       }
+      for (const error of manifest.hatalar) {
+        if (error.konum) error.konum = maskSensitiveText(error.konum) ?? error.konum;
+        error.mesaj = maskSensitiveText(error.mesaj) ?? error.mesaj;
+      }
     }
     return JSON.stringify(manifest, null, 2);
   }, [job.manifest, maskNumbers]);
