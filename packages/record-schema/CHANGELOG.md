@@ -1,5 +1,11 @@
 # @tabulith/record-schema
 
+## 1.3.0
+
+### Minor Changes
+
+- `PHONE_INTERNATIONAL` uyarı kodu eklendi; `NON_BLOCKING_WARNING_CODES` içinde yer alır.
+
 ## 1.2.0
 
 ### Minor Changes

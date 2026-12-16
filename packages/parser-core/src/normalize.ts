@@ -38,13 +38,22 @@ export function normalizePhone(raw: string | null, countryCode: string | null): 
     return { e164: null, warningCodes: ["PHONE_REGION_UNKNOWN"] };
   }
 
-  if (compact.startsWith("+") && !digits.startsWith("90")) {
-    return { e164: null, warningCodes: ["PHONE_REGION_UNKNOWN"] };
+  // `+` veya `00` ile yazılan numara uluslararası biçimdedir (ITU: `00` uluslararası
+  // önektir). Ülke planı doğrulanamaz; E.164 uzunluk sınırı (8-15 hane) denetlenir ve
+  // numara bilgi olarak işaretlenir. Türkiye numarası uluslararası biçimde yazılmışsa
+  // (00 90 …) yerel akışa bırakılır.
+  const internationalPrefix = compact.startsWith("+") || compact.startsWith("00");
+  const trInInternationalForm = digits.startsWith("90") && digits.length === 12;
+  if (internationalPrefix && !trInInternationalForm) {
+    if (digits.length < 8 || digits.length > 15) {
+      return { e164: null, warningCodes: ["PHONE_INVALID"] };
+    }
+    return { e164: `+${digits}`, warningCodes: ["PHONE_INTERNATIONAL"] };
   }
 
   let national = digits;
-  if (national.startsWith("90") && national.length === 12) {
-    national = national.slice(2);
+  if (trInInternationalForm) {
+    national = digits.slice(2);
   } else if (national.startsWith("0") && national.length === 11) {
     national = national.slice(1);
   }
