@@ -65,6 +65,9 @@ importers:
       '@tabulith/parser-core':
         specifier: workspace:*
         version: link:../../packages/parser-core
+      '@tabulith/profile-turkcell-tr':
+        specifier: workspace:*
+        version: link:../../packages/profile-turkcell-tr
       '@tabulith/record-schema':
         specifier: workspace:*
         version: link:../../packages/record-schema

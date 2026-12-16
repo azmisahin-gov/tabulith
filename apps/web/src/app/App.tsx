@@ -3,7 +3,7 @@ import { SCHEMA_VERSION, describeWarning } from "@tabulith/record-schema";
 import { toCsv } from "@tabulith/export-csv";
 import { toJsonl } from "@tabulith/export-jsonl";
 import { sanitizeDownloadBaseName } from "@tabulith/parser-core";
-import { testProfiles } from "@tabulith/test-profile";
+import { demoProfiles } from "./profiles.js";
 import { FileDropZone } from "../components/FileDropZone";
 import { SupportMatrix } from "../components/SupportMatrix";
 import { useParserJob } from "../features/parser/useParserJob";
@@ -40,7 +40,7 @@ function downloadText(fileName: string, content: string, type: string): void {
 
 export function App() {
   const [file, setFile] = useState<File | null>(null);
-  const [profileId, setProfileId] = useState(testProfiles[0]?.id ?? "");
+  const [profileId, setProfileId] = useState(demoProfiles[0]?.id ?? "");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [includeBom, setIncludeBom] = useState(false);
@@ -261,20 +261,22 @@ export function App() {
           ) : null}
 
           <section className="card">
-            <h2>2. Test profilini doğrulayın</h2>
+            <h2>2. Profili doğrulayın</h2>
             <p className="muted">
-              Bu geliştirici demosu yalnız yayımlanmayan test profilini kullanır. Ürün veya operatör
-              profili değildir; gerçek döküm için doğrulanmış profil gerekir.
+              <strong>Turkcell PDF</strong> profili belgeyle tam doğrulanmıştır: sütun başlıkları
+              (TİP, ARAYAN, ARANAN, YÖNLENDİRME, TARİH/SAAT, SÜRE) ve TİP kod lejantı belgeyle
+              eşleşir. <strong>Test genel eşleme</strong> yalnız adaptör davranışını denemek için
+              kullanılan, yayımlanmayan test fixture’ıdır; gerçek döküm için kullanılmamalıdır.
             </p>
             <label className="field">
-              <span>Test profili (yayınlanmaz)</span>
+              <span>Profil</span>
               <select
                 value={profileId}
                 disabled={job.status === "running"}
                 onChange={(event) => setProfileId(event.target.value)}
               >
                 <option value="">Profil seçin…</option>
-                {testProfiles.map((profile) => (
+                {demoProfiles.map((profile) => (
                   <option key={profile.id} value={profile.id}>
                     {profile.organizationLabel} ({profile.id} v{profile.version})
                   </option>

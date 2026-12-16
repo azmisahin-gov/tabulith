@@ -2,6 +2,16 @@
 
 Bütün önemli değişiklikler bu dosyada tutulur. Sürüm numaraları SemVer 2.0.0 izler.
 
+## 3.2.1 — 2026-12-15
+
+### Değişti
+
+- Geliştirici demosu (`apps/web`) artık doğrulanmış **Turkcell PDF** profilini de sunuyor.
+  Profil listesinde `test-genel` (yayımlanmayan test fixture'ı) ve `turkcell-tr-pdf`
+  (tam doğrulanmış ürün profili) birlikte görünür.
+- Demo, örnek dosyalarıyla uyumlu `test-genel` profiliyle açılır.
+- Sürüm 3.2.1; `@tabulith/web` 3.2.1. Paket sürümleri değişmedi.
+
 ## 3.2.0 — 2026-12-15
 
 ### Eklendi
