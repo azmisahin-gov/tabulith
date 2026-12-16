@@ -122,6 +122,9 @@ async function runJob(request: Extract<WorkerRequest, { type: "start" }>): Promi
             location: event.location,
           });
           break;
+        case "similarity":
+          post({ type: "similarity", jobId: request.jobId, groups: event.groups });
+          break;
         case "complete":
           post({
             type: "complete",

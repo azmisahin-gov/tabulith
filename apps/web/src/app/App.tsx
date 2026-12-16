@@ -5,8 +5,10 @@ import { toJsonl } from "@tabulith/export-jsonl";
 import { sanitizeDownloadBaseName } from "@tabulith/parser-core";
 import { demoProfiles } from "./profiles.js";
 import { FileDropZone } from "../components/FileDropZone";
+import { RecordTable } from "../components/RecordTable";
 import { SupportMatrix } from "../components/SupportMatrix";
 import { useParserJob } from "../features/parser/useParserJob";
+import { buildSimilarityPairs, pairsToCsv } from "../features/parser/duplicates";
 import { formatBytes } from "../features/ocr/ocrAssets";
 import { useOcrAssets } from "../features/ocr/useOcrAssets";
 import { usePwaUpdate } from "../features/pwa/usePwaUpdate";
@@ -116,6 +118,11 @@ export function App() {
     }
     return JSON.stringify(manifest, null, 2);
   }, [job.manifest, maskNumbers]);
+
+  const similarityPairs = useMemo(
+    () => buildSimilarityPairs(job.similarityGroups, job.records).pairs,
+    [job.similarityGroups, job.records],
+  );
 
   const warningSummary = useMemo(
     () =>
@@ -557,10 +564,18 @@ export function App() {
             </section>
           ) : null}
 
+          {job.records.length > 0 ? (
+            <RecordTable
+              records={job.records}
+              groups={job.similarityGroups}
+              maskNumbers={maskNumbers}
+            />
+          ) : null}
+
           {(job.status === "completed" || job.status === "failed" || job.status === "cancelled") &&
           job.manifest ? (
             <section className="card">
-              <h2>5. İndir</h2>
+              <h2>6. İndir</h2>
               <p className="notice notice--warn">
                 Çıktılar telefon numarası ve iletişim verisi içerebilir. İndirmeden önce saklama
                 koşullarını kontrol edin.
@@ -624,7 +639,27 @@ export function App() {
                 >
                   Manifest indir
                 </button>
+                <button
+                  type="button"
+                  className="button button--secondary"
+                  disabled={!acknowledged || similarityPairs.length === 0}
+                  onClick={() =>
+                    downloadText(
+                      `${baseName}-tekrar.csv`,
+                      pairsToCsv(similarityPairs, { maskParties: maskNumbers }),
+                      "text/csv;charset=utf-8",
+                    )
+                  }
+                >
+                  Tekrar/benzerlik tablosu (CSV)
+                </button>
               </div>
+              {similarityPairs.length > 0 ? (
+                <p className="muted">
+                  Tekrar/benzerlik ek tablosunda {similarityPairs.length.toLocaleString("tr-TR")}{" "}
+                  çift var. Kayıtlar silinmez; tablo yalnız işaretlenmiş çiftleri listeler.
+                </p>
+              ) : null}
             </section>
           ) : null}
 

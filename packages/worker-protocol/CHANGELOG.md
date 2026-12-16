@@ -1,5 +1,12 @@
 # @tabulith/worker-protocol
 
+## 1.2.1
+
+### Patch Changes
+
+- Updated dependencies
+  - @tabulith/record-schema@1.6.0
+
 ## 1.1.1
 
 ### Patch Changes

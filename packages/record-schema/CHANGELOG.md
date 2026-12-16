@@ -1,5 +1,13 @@
 # @tabulith/record-schema
 
+## 1.6.0
+
+### Minor Changes
+
+- `ROW_FRAGMENT_UNCERTAIN` uyarı kodu katalogdan kaldırıldı. Sayfa sınırında birleştirilemeyen
+  parça için tek kod `PAGE_BOUNDARY_FRAGMENT` kullanılır; bu kod kaydı incelemeye alır ve
+  engelleyicidir.
+
 ## 1.3.1
 
 ### Patch Changes

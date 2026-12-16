@@ -1,5 +1,13 @@
 # @tabulith/adapter-pdf
 
+## 1.4.1
+
+### Patch Changes
+
+- Updated dependencies
+  - @tabulith/record-schema@1.6.0
+  - @tabulith/parser-core@1.8.1
+
 ## 1.3.0
 
 ### Minor Changes

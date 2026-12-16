@@ -2,6 +2,28 @@
 
 Bütün önemli değişiklikler bu dosyada tutulur. Sürüm numaraları SemVer 2.0.0 izler.
 
+## 3.10.0 — 2026-12-16
+
+### Eklendi
+
+- **PWA tekrar/benzerlik görünümü.** `parser-core` tarafından üretilen `similarity` olayı
+  Web Worker ve `useParserJob` üzerinden arayüze taşınır. Kayıt listesinde kod rozeti,
+  kod bazlı filtre, "yalnız işaretli kayıtlar" süzgeci, çift görünümü (eşleşen/farklı
+  alanlar, zaman farkı, iki kaydın kaynak konumu) ve Türkçe başlıklı
+  "Tekrar/benzerlik tablosu (CSV)" indirmesi vardır. Kayıt listesi sayfalanır.
+- `apps/web/src/features/parser/duplicates.ts`: çift üretimi, kod dağılımı, kaynak konumu
+  etiketi ve ek tablo CSV üretimi; 12 birim testiyle kapsanır.
+
+### Değişti
+
+- `@tabulith/record-schema` 1.6.0: kullanılmayan `ROW_FRAGMENT_UNCERTAIN` kodu kaldırıldı;
+  sayfa sınırı için tek kod `PAGE_BOUNDARY_FRAGMENT`. `SPEC.md` bu kodla hizalandı.
+- İç bağımlılık artışına bağlı yama sürümleri: `parser-core` 1.8.1, `adapter-csv` 1.1.2,
+  `adapter-xlsx` 1.3.2, `adapter-pdf` 1.4.1, `adapter-zip` 1.2.1, `validation` 1.1.1,
+  `worker-protocol` 1.2.1, `export-csv` 1.3.1, `export-jsonl` 1.3.1,
+  `profile-turkcell-tr` 1.2.3, `profile-vodafone-tr` 1.1.4.
+- Kök ve `apps/web` sürümü birlikte 3.10.0'a yükseltildi.
+
 ## 3.9.2 — 2026-12-16
 
 ### Düzeltildi

@@ -579,3 +579,70 @@ th {
   flex-wrap: wrap;
   gap: 0.75rem;
 }
+
+.badge--bilgi {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.badge--uyari {
+  background: var(--review-soft);
+  color: var(--review);
+}
+
+.badge-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  margin-right: 0.5rem;
+}
+
+.filter-bar {
+  align-items: flex-end;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 0.9rem 0;
+}
+
+.filter-bar__field {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.85rem;
+  gap: 0.25rem;
+}
+
+.filter-bar__field select {
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font: inherit;
+  padding: 0.4rem 0.6rem;
+}
+
+.pager {
+  align-items: center;
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+  margin-top: 0.75rem;
+}
+
+.row--selected {
+  background: var(--surface-muted);
+}
+
+.pair-panel {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-top: 1rem;
+  padding: 1rem 1.1rem;
+}
+
+.pair-panel h3 {
+  font-size: 1rem;
+  margin: 0 0 0.6rem;
+}
+
+.pair-panel p {
+  margin: 0.2rem 0;
+}
