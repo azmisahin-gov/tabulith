@@ -16,7 +16,7 @@ worker kodu uygulama katmanında kalır.
 | `@tabulith/adapter-ocr`         | Tesseract.js motoru, dil paketi manifesti ve SHA-256 doğrulaması  |
 | `@tabulith/adapter-zip`         | Güvenli ZIP açma, kota, ZipCrypto/AES ve üye adaptör devri        |
 | `@tabulith/profile-turkcell-tr` | Turkcell PDF profili; tam doğrulandı                              |
-| `@tabulith/profile-vodafone-tr` | Vodafone TR XLSX profili; yapı doğrulandı                         |
+| `@tabulith/profile-vodafone-tr` | Vodafone TR XLSX profili; tam doğrulandı                          |
 | `@tabulith/validation`          | Kayıt, manifest, sayım ve muhasebe doğrulaması                    |
 | `@tabulith/export-jsonl`        | Türkçe alan adlarıyla UTF-8 JSONL                                 |
 | `@tabulith/export-csv`          | Türkçe sütun başlıklarıyla güvenli CSV                            |
@@ -135,7 +135,7 @@ const profile = verifiedProfile;
 ```
 
 Yayımlanan SDK iki operatör profili içerir: `@tabulith/profile-turkcell-tr` 1.2.0 (tam
-doğrulandı) ve `@tabulith/profile-vodafone-tr` 1.0.0 (yapı doğrulandı).
+doğrulandı) ve `@tabulith/profile-vodafone-tr` 1.1.0 (tam doğrulandı).
 
 ```ts
 import { turkcellTrPdfProfile, turkcellTrPdfVerification } from "@tabulith/profile-turkcell-tr";
@@ -144,8 +144,8 @@ import { vodafoneTrXlsxProfile, vodafoneTrXlsxVerification } from "@tabulith/pro
 // Doğrulama düzeyi makine tarafından okunabilir.
 console.log(turkcellTrPdfVerification.level); // "full"
 console.log(turkcellTrPdfVerification.provisional); // []
-console.log(vodafoneTrXlsxVerification.level); // "structure"
-console.log(vodafoneTrXlsxVerification.provisional); // ["dictionary", "dateFormat", …]
+console.log(vodafoneTrXlsxVerification.level); // "full"
+console.log(vodafoneTrXlsxVerification.provisional); // ["reportedCountLabel"]
 
 // Profilin doğrulanmış girdi biçimleri.
 console.log(vodafoneTrXlsxProfile.testedFormats); // ["xlsx"]
@@ -155,9 +155,11 @@ console.log(vodafoneTrXlsxProfile.testedFormats); // ["xlsx"]
 Tüketici uygulamalar seçili profilin dosya biçimini destekleyip desteklemediğini bu alanla
 denetlemeli ve desteklenmeyen biçimde profili sessizce uygulamamalıdır.
 
-Profil tam doğrulanmıştır: sütun başlıkları, TİP kod sözlüğü, süre biçimi ve saat dilimi
+Her iki profil de tam doğrulanmıştır: sütun başlıkları, TİP kod sözlüğü ve süre biçimi
 belgeyle eşleşir. Yön yalnız TİP kodu açıklamasında geçiyorsa atanır; belirsiz yönler
-`bilinmiyor` kalır ve kayıt `inceleme` durumuna ayrılır.
+`bilinmiyor` kalır ve kayıt `inceleme` durumuna ayrılır. Vodafone profilinde saat dilimi
+belgede yoktur; `timezoneSource: "user"` kullanıcı teyidini bildirir ve kayıtlar
+`TIMEZONE_ASSUMED` uyarısı taşır.
 
 `OperatorProfile.reportedCountLabel` alanı, kaynakta bildirilen kayıt sayısının etiketini
 taşır. Adaptör bu satırı okuduğunda `reported-count` olayı üretilir, satır veri sayılmaz ve

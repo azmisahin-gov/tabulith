@@ -2,6 +2,30 @@
 
 Bütün önemli değişiklikler bu dosyada tutulur. Sürüm numaraları SemVer 2.0.0 izler.
 
+## 3.7.0 — 2026-12-16
+
+### Eklendi
+
+- `@tabulith/profile-vodafone-tr` 1.1.0: Vodafone TR XLSX profili **tam doğrulandı**
+  (`level: "full"`). TİP kod lejantı sözlüğe eklendi: `01` = VODAFONE ÇIKIŞLI ARAMA (ses,
+  giden), `31` = VODAFONE ÇIKIŞLI SMS (SMS, giden). Lejantta olmayan kodlar tür ve yön
+  `bilinmiyor` olarak `inceleme` durumuna ayrılır; kod uydurulmaz.
+- `footerPatterns`: `vodafone çıkışlı arama` ve `vodafone çıkışlı sms` lejant satırları veri
+  sayılmaz.
+- Altın testler: `01`/`31` tür-yön eşlemesi, saniye süresi, gün/ay/yıl tarih sırası, lejant
+  satırlarının veri sayılmaması, bilinmeyen kod (`99`), boş hücre ve şifreli/şifresiz eşitlik.
+
+### Değişti
+
+- `durationFormat` `null` → `"seconds"`: süre tamsayı saniye olarak okunur, `DURATION_AMBIGUOUS`
+  artık üretilmez.
+- `timezoneSource` `"profile"` → `"user"`: belgede saat dilimi satırı yoktur, `Europe/Istanbul`
+  kullanıcı teyidiyle kullanılır. Kayıtlar `TIMEZONE_ASSUMED` uyarısı taşır.
+- `dateFormat`/`timeFormat`/`dateTimeFormat` doğrulandı (`dd/MM/yyyy HH:mm:ss`, gün/ay/yıl).
+- `vodafoneTrXlsxVerification.provisional` yalnız `reportedCountLabel` alanını içerir;
+  bildirilen toplam satırı olmadığı için sayım mutabakatı karşılaştırılamıyor.
+- Sürüm 3.7.0; `@tabulith/web` 3.7.0.
+
 ## 3.6.0 — 2026-12-16
 
 ### Eklendi

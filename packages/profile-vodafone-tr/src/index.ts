@@ -3,30 +3,41 @@ import type { CodeDictionary, OperatorProfile } from "@tabulith/parser-core";
 /**
  * Vodafone TR arama dökümü (XLSX) profili.
  *
- * Kaynak: kullanıcı tarafından sağlanan şifreli XLS/XLSX dökümünün **şifresiz yerel
- * kopyasından** üretilmiş yapı raporu (rapor sürümü 1.0.0). Raporda sütun başlıkları
- * ve tarih deseni vardır; TİP kod lejantı, süre biçimi, saat dilimi satırı ve bildirilen
- * kayıt sayısı satırı yoktur. Bu nedenle profil **yapı düzeyinde** doğrulanmıştır.
+ * Kaynak: kullanıcı tarafından sağlanan şifreli XLSX dökümünün **şifresiz yerel
+ * kopyasından** üretilmiş yapı raporu (rapor sürümü 1.0.0) ile belge sahibinin verdiği
+ * TİP kod lejantı, süre biçimi, tarih sırası ve saat dilimi teyidi. Lejant, süre biçimi ve
+ * tarih sırası belgeyle doğrulandığı için profil **tam** (`level: "full"`) düzeydedir.
  *
  * Pakete hiçbir ham kayıt değeri, telefon numarası, isim, IMEI/IMSI, konum veya mesaj
  * içeriği alınmamıştır. Rapordaki maskeli değerler (X içeren alanlar) veri olarak
- * kullanılmaz. Kaynakta bildirilen kayıt sayısı pakete yazılmaz.
+ * kullanılmaz. Kaynakta bildirilen kayıt sayısı satırı yoktur; pakete sayı yazılmaz.
  */
 export const VODAFONE_TR_XLSX_PROFILE_ID = "vodafone-tr-xlsx";
 
 /**
  * TİP kolonu kod sözlüğü.
  *
- * Yapı raporu TİP kod lejantını içermiyor: 27 örnek satırda yalnız `01` kodu görüldü ve
- * bu kodun anlamı belgede doğrulanmadı. Bu nedenle sözlük **bilinçli olarak boştur**;
- * kod uydurulmaz. Bütün kayıtlar `TYPE_CODE_UNKNOWN` / `DIRECTION_CODE_UNKNOWN` uyarısıyla
- * `inceleme` durumuna ayrılır. Lejant (`kod = açıklama`) doğrulandığında sözlük
- * doldurulur ve profil `full` düzeyine taşınır.
+ * Belgenin altbilgi/lejant satırları `kod = açıklama` biçimindedir ve yalnız iki kod
+ * tanımlar. Lejantta geçmeyen bir kod görülürse tür ve yön `bilinmiyor` kalır ve kayıt
+ * `inceleme` durumuna ayrılır; kod uydurulmaz.
  */
 export const vodafoneTrXlsxDictionary: CodeDictionary = {
   id: "vodafone-tr-xlsx",
-  version: "1.0.0",
-  entries: [],
+  version: "2.0.0",
+  entries: [
+    {
+      rawCode: "01",
+      recordType: "voice",
+      direction: "outgoing",
+      description: "VODAFONE ÇIKIŞLI ARAMA",
+    },
+    {
+      rawCode: "31",
+      recordType: "sms",
+      direction: "outgoing",
+      description: "VODAFONE ÇIKIŞLI SMS",
+    },
+  ],
 };
 
 export interface ProfileVerification {
@@ -40,40 +51,46 @@ export interface ProfileVerification {
 }
 
 export const vodafoneTrXlsxVerification: ProfileVerification = {
-  level: "structure",
+  level: "full",
   structureReportVersion: "1.0.0",
   structureReportDate: "2026-12-16",
-  verified: ["columns", "dateTimeFormat", "worksheetLayout", "reportedCountScope", "testedFormats"],
-  provisional: [
-    "dictionary",
+  verified: [
+    "columns",
     "dateFormat",
+    "timeFormat",
+    "dateTimeFormat",
     "durationFormat",
     "timezone",
+    "dictionary",
     "footerPatterns",
-    "reportedCountLabel",
+    "worksheetLayout",
+    "reportedCountScope",
+    "testedFormats",
   ],
+  provisional: ["reportedCountLabel"],
   note:
-    "Sütun başlıkları (Sıra, Tip, Arayan, Aranan, Tarih-zaman, Süre) ve tarih deseni " +
-    "(##/##/#### ##:##:##) yapı raporuyla doğrulandı. TİP kod lejantı, süre biçimi, saat " +
-    "dilimi satırı ve bildirilen kayıt sayısı satırı raporda yok. Bu alanlar geçicidir: kod " +
-    "sözlüğü boştur, bu nedenle her kayıt tür ve yön bilinmiyor olarak inceleme durumuna " +
-    "ayrılır. Gün/ay sırası Türkçe belge geleneğine göre gün/ay/yıl kabul edildi ve saat " +
-    "dilimi profil düzeyinde Europe/Istanbul varsayıldı; ikisi de doğrulanmayı bekliyor.",
+    "Sütun başlıkları (Sıra, Tip, Arayan, Aranan, Tarih-zaman, Süre), tarih biçimi " +
+    "(dd/MM/yyyy HH:mm:ss, gün/ay/yıl sırası) ve TİP kod lejantı doğrulandı: " +
+    "01 = VODAFONE ÇIKIŞLI ARAMA (ses, giden), 31 = VODAFONE ÇIKIŞLI SMS (SMS, giden). " +
+    "Süre sütunu tamsayı saniyedir. Belgede saat dilimi satırı yoktur; kullanıcı Vodafone TR " +
+    'için Europe/Istanbul teyidini verdi, bu nedenle timezoneSource "user" işaretlendi. ' +
+    "Bildirilen toplam satırı yoktur; sayım mutabakatı karşılaştırılamıyor ve " +
+    "reportedCountLabel null kalır.",
 };
 
 export const vodafoneTrXlsxProfile: OperatorProfile = {
   id: VODAFONE_TR_XLSX_PROFILE_ID,
-  version: "1.0.0",
-  organizationLabel: "Vodafone TR arama dökümü (XLSX, yapı doğrulandı)",
+  version: "1.1.0",
+  organizationLabel: "Vodafone TR arama dökümü (XLSX, tam doğrulandı)",
   countryCode: "TR",
   timezone: "Europe/Istanbul",
-  // Belge saat dilimi satırı bildirmiyor; rapor bu bilgiyi içermiyor.
-  timezoneSource: "profile",
+  // Belge saat dilimi satırı bildirmiyor; kullanıcı Europe/Istanbul teyidini verdi.
+  timezoneSource: "user",
   dateFormat: "dd/MM/yyyy",
   timeFormat: "HH:mm:ss",
   dateTimeFormat: "dd/MM/yyyy HH:mm:ss",
-  // SÜRE sütununun biçimi raporda yok; tahmin edilmez (DURATION_AMBIGUOUS üretilir).
-  durationFormat: null,
+  // Süre sütunu tamsayı saniyedir (belge sahibi teyidi).
+  durationFormat: "seconds",
   delimiter: null,
   encodings: ["utf-8"],
   // Raporda başlık 3. satırdadır; 1-2. satırlar metadata ve birleşik hücrelerdir.
@@ -100,16 +117,17 @@ export const vodafoneTrXlsxProfile: OperatorProfile = {
       aliases: ["süre", "sure", "süre (sn)", "süre sn"],
     },
   ],
-  // Lejant/altbilgi metni raporda yok; yalnız genel Türkçe tablo başlıkları taşınır.
-  // Bu desenler yalnız eşlenen sütunların tamamı boşken uygulanır; veri satırı atlanmaz.
-  footerPatterns: ["lejant", "toplam", "tip kodu"],
+  // Sayfa sonundaki lejant satırlarının başlangıçları. Desenler yalnız eşlenen
+  // sütunların tamamı boşken uygulanır; lejant satırı veri sayılmaz.
+  footerPatterns: ["vodafone çıkışlı arama", "vodafone çıkışlı sms"],
   dictionary: vodafoneTrXlsxDictionary,
   notes:
-    "Yapı düzeyinde doğrulandı. Sütun başlıkları: Sıra, Tip, Arayan, Aranan, Tarih-zaman, " +
-    "Süre; Sıra yalnız kayıt sırasıdır ve eşlenmez. TİP kod lejantı gelmediği için kod " +
-    "sözlüğü boştur ve kayıtlar tür/yön bilinmiyor olarak incelemede kalır. Süre biçimi " +
-    "doğrulanmadığı için süre değeri okunmaz, ham değer korunur. Saat dilimi profil " +
-    "düzeyinde Europe/Istanbul'dur; kayıtlar TIMEZONE_ASSUMED uyarısı taşır.",
+    "Tam doğrulandı. Sütun başlıkları: Sıra, Tip, Arayan, Aranan, Tarih-zaman, Süre; Sıra " +
+    "yalnız kayıt sırasıdır ve eşlenmez. TİP kod lejantı: 01 ses/giden, 31 SMS/giden; " +
+    "lejantta olmayan kodlar tür ve yön bilinmiyor olarak incelemede kalır. Süre tamsayı " +
+    "saniyedir. Saat dilimi belgede yoktur; kullanıcı Europe/Istanbul teyidi verdi " +
+    "(timezoneSource: user), kayıtlar TIMEZONE_ASSUMED uyarısı taşır. Bildirilen toplam " +
+    "satırı yoktur; sayım mutabakatı karşılaştırılamıyor.",
   validFrom: null,
   validTo: null,
   testedFormats: ["xlsx"],
@@ -117,11 +135,12 @@ export const vodafoneTrXlsxProfile: OperatorProfile = {
     "Tek çalışma sayfası (raporda 'Sayfa 1', ad gizlenmiş) ve A1:F5259 aralığı. 1. ve 2. " +
     "satırlar metadata (birleşik hücreler) ve veri sayılmaz; 3. satır sütun başlığıdır, veri " +
     "4. satırdan başlar. Görsel sütun sırası: Sıra, Tip, Arayan, Aranan, Tarih-zaman, Süre. " +
-    "Tüm hücreler metin biçimindedir; boş hücre kaydırmaya yol açmaz.",
+    "Tüm hücreler metin biçimindedir; boş hücre kaydırmaya yol açmaz. Sayfa sonunda " +
+    "'01:VODAFONE ÇIKIŞLI ARAMA' ve '31:VODAFONE ÇIKIŞLI SMS' lejant satırları bulunur.",
   reportedCountScope:
-    "Yapı raporunda bildirilen kayıt sayısı satırı yoktur; `reportedCountLabel` boş " +
-    "bırakıldığı için bildirilen sayı okunmaz ve sayım mutabakatı karşılaştırması yapılmaz. " +
-    "Satır doğrulanırsa kapsamı kabul edilen ve inceleme gerektiren kayıtların toplamı olur.",
+    "Belgede bildirilen kayıt sayısı satırı yoktur; `reportedCountLabel` null olduğu için " +
+    "bildirilen sayı okunmaz ve sayım mutabakatı karşılaştırması yapılmaz. Böyle bir satır " +
+    "sonradan doğrulanırsa kapsamı kabul edilen ve inceleme gerektiren kayıtların toplamı olur.",
   reportedCountLabel: null,
   goldenTestIds: [
     "vodafone-tr-xlsx/sentetik-temel",
