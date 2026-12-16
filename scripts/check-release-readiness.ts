@@ -44,6 +44,7 @@ const packageDirectories = [
   "adapter-ocr",
   "adapter-zip",
   "profile-turkcell-tr",
+  "profile-vodafone-tr",
   "validation",
   "export-jsonl",
   "export-csv",

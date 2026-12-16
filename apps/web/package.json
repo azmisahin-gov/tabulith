@@ -1,6 +1,6 @@
 {
   "name": "@tabulith/web",
-  "version": "3.5.1",
+  "version": "3.6.0",
   "private": true,
   "description": "Tabulith Kayıtlar PWA",
   "license": "Apache-2.0",
@@ -23,6 +23,7 @@
     "@tabulith/export-jsonl": "workspace:*",
     "@tabulith/parser-core": "workspace:*",
     "@tabulith/profile-turkcell-tr": "workspace:*",
+    "@tabulith/profile-vodafone-tr": "workspace:*",
     "@tabulith/record-schema": "workspace:*",
     "@tabulith/test-profile": "workspace:*",
     "@tabulith/validation": "workspace:*",

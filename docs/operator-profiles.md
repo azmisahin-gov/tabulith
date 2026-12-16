@@ -69,6 +69,43 @@ manifest `sayim_mutabakati` değeri kabul edilen + inceleme toplamıyla karşıl
 geliştirici demosu bu test profilini kullanır. Profil yoksa adaptörler
 `COLUMN_MAPPING_MISSING` hatası üretir; sahte başarı üretilmez.
 
+## Yayımlanan profil: Vodafone TR XLSX (yapı doğrulandı)
+
+`@tabulith/profile-vodafone-tr` 1.0.0, şifreli bir Vodafone XLS/XLSX dökümünün **şifresiz
+yerel kopyasından** üretilen yapı raporundan (rapor sürümü 1.0.0) türetildi. Rapor sütun
+başlıklarını ve tarih desenini içerir; TİP kod lejantını, süre biçimini, saat dilimi satırını
+ve bildirilen kayıt sayısı satırını içermez. Bu nedenle profil `level: "structure"` düzeyinde
+yayımlandı ve eksik alanlar `provisional` listesinde açıkça işaretlendi.
+
+| Alan                         | Durum      | Dayanak                                                           |
+| ---------------------------- | ---------- | ----------------------------------------------------------------- |
+| `columns`                    | Doğrulandı | Rapor başlıkları: Sıra, Tip, Arayan, Aranan, Tarih-zaman, Süre    |
+| `headerRow`                  | Doğrulandı | Başlık 3. satır; 1-2. satırlar metadata ve birleşik hücre         |
+| `dateTimeFormat` (desen)     | Doğrulandı | Rapordaki `##/##/#### ##:##:##` deseni                            |
+| `worksheetLayout`            | Doğrulandı | Tek çalışma sayfası, `A1:F5259`, veri 4. satırdan başlar          |
+| `reportedCountScope`         | Doğrulandı | Raporda bildirilen sayı satırı yok; karşılaştırma yapılmaz        |
+| `testedFormats`              | Doğrulandı | Yalnız `.xlsx` (şifresiz ve OOXML Agile şifreli) test edildi      |
+| `dictionary`                 | Geçici     | TİP kod lejantı gelmedi; sözlük bilinçli olarak **boş**           |
+| `dateFormat` (gün/ay sırası) | Geçici     | Desen gün/ay sırasını ayırmıyor; Türkçe gelenek (gün/ay/yıl)      |
+| `durationFormat`             | Geçici     | Süre sütununun biçimi raporda yok; `null` bırakıldı               |
+| `timezone`                   | Geçici     | Belge saat dilimi satırı bildirmiyor; `timezoneSource: "profile"` |
+| `footerPatterns`             | Geçici     | Lejant metni raporda yok; yalnız genel Türkçe tablo başlıkları    |
+| `reportedCountLabel`         | Geçici     | Bildirilen kayıt sayısı satırı raporda yok                        |
+
+`vodafoneTrXlsxVerification.level = "structure"` ve `provisional` listesi yukarıdaki geçici
+alanları içerir. Sözlük boş olduğu için her kayıt `TYPE_CODE_UNKNOWN` ve
+`DIRECTION_CODE_UNKNOWN` uyarısıyla `inceleme` durumuna ayrılır; kod uydurulmaz. Süre biçimi
+doğrulanmadığı için süre değeri okunmaz (`DURATION_AMBIGUOUS`), ham değer korunur. Saat
+dilimi profil düzeyinde varsayıldığı için kayıtlar `TIMEZONE_ASSUMED` uyarısı taşır.
+
+Profilin `full` düzeyine taşınması için gereken bilgi: TİP kod lejantı (`kod = açıklama`),
+süre sütununun biçimi, saat dilimi satırının varlığı ve gün/ay sırası. Ham kayıt gönderilmesi
+gerekmez; yalnız bu üstbilgi/lejant bilgisi yeterlidir.
+
+Şifreleme: belge `.xlsx` (OOXML) olduğu için Agile ve Standard şifreleme desteklenen
+kapsamdadır ve adaptör testleri bunu kapsar. Eski `.xls` + BIFF `FILEPASS` biçimi
+desteklenmez; adaptör bu dosyayı `ENCRYPTION_UNSUPPORTED` ile açıkça reddeder.
+
 ## Operatör profili ekleme koşulu
 
 1. Gerçek döküm ve yetkili kaynak doküman (veya ham değer içermeyen yapı raporu).
@@ -81,8 +118,11 @@ geliştirici demosu bu test profilini kullanır. Profil yoksa adaptörler
 ## Uygulama ve SDK kullanımı
 
 SDK tüketicisi `OperatorProfile` nesnesini kendisi oluşturup `createRun({ profile })`
-çağrısına verir. 3.1.0’da yerleşik kayıt defteri yalnız `findTurkcellTrPdfProfile` ile
-Turkcell PDF profilini çözer; başka operatör veya genel profil yoktur.
+çağrısına verir. 3.6.0 ile iki yayımlanmış profil paketi vardır:
+`findTurkcellTrPdfProfile` (Turkcell PDF, tam doğrulandı) ve `findVodafoneTrXlsxProfile`
+(Vodafone TR XLSX, yapı doğrulandı). Genel veya operatör dışı profil yoktur; motor içinde
+operatöre özel kod bulunmaz. Tüketici, seçili profilin `testedFormats` listesine bakarak
+dosya biçiminin profil tarafından desteklenip desteklenmediğini denetlemelidir.
 OCR ile üretilen metinlerde tip ve yön alanları yalnız seçili profilin sözlüğüyle kesinleşir.
 Sözlükte bulunmayan veya OCR’da karışan kodlar `bilinmiyor` olur; kayıt inceleme durumuna
 ayrılır.

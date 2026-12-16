@@ -6,6 +6,9 @@ import { ParserError } from "@tabulith/parser-core";
 
 const OLE_SIGNATURE = [0xd0, 0xcf, 0x11, 0xe0] as const;
 const ZIP_SIGNATURE = [0x50, 0x4b, 0x03, 0x04] as const;
+const BIFF_WORKBOOK_STREAMS = ["/Workbook", "/Book"] as const;
+const BIFF_FILEPASS_RECORD = 0x002f;
+const BIFF_EOF_RECORD = 0x000a;
 const ENCRYPTION_INFO_STREAM = "/EncryptionInfo";
 const ENCRYPTED_PACKAGE_STREAM = "/EncryptedPackage";
 const PACKAGE_CHUNK_SIZE = 4096;
@@ -610,4 +613,30 @@ export async function decryptOoxml(
   throw new ParserError("ENCRYPTION_UNSUPPORTED", {
     detail: `desteklenmeyen OOXML şifreleme sürümü: ${minor}`,
   });
+}
+
+/**
+ * BIFF (XLS) çalışma kitabında `FILEPASS` kaydı var mı?
+ *
+ * Varsa dosya parola korumalıdır ve bu sürümde şifresi çözülemez. Çağıran taraf
+ * desteklenmeyen şifrelemeyi açık hata olarak bildirmelidir; aksi hâlde doğru parola
+ * bile "parola yanlış" gibi görünür ve destek varmış izlenimi doğar.
+ */
+export function detectBiffFilePass(bytes: Uint8Array): boolean {
+  if (!startsWith(bytes, OLE_SIGNATURE)) return false;
+  const cfb = readCfb(bytes);
+  for (const path of BIFF_WORKBOOK_STREAMS) {
+    const stream = findStream(cfb, path);
+    if (!stream) continue;
+    let offset = 0;
+    while (offset + 4 <= stream.length) {
+      const type = readUint16LE(stream, offset);
+      const length = readUint16LE(stream, offset + 2);
+      if (type === BIFF_FILEPASS_RECORD) return true;
+      // FILEPASS, global alt akışın EOF kaydından önce gelir.
+      if (type === BIFF_EOF_RECORD) return false;
+      offset += 4 + length;
+    }
+  }
+  return false;
 }

@@ -16,6 +16,7 @@ worker kodu uygulama katmanında kalır.
 | `@tabulith/adapter-ocr`         | Tesseract.js motoru, dil paketi manifesti ve SHA-256 doğrulaması  |
 | `@tabulith/adapter-zip`         | Güvenli ZIP açma, kota, ZipCrypto/AES ve üye adaptör devri        |
 | `@tabulith/profile-turkcell-tr` | Turkcell PDF profili; tam doğrulandı                              |
+| `@tabulith/profile-vodafone-tr` | Vodafone TR XLSX profili; yapı doğrulandı                         |
 | `@tabulith/validation`          | Kayıt, manifest, sayım ve muhasebe doğrulaması                    |
 | `@tabulith/export-jsonl`        | Türkçe alan adlarıyla UTF-8 JSONL                                 |
 | `@tabulith/export-csv`          | Türkçe sütun başlıklarıyla güvenli CSV                            |
@@ -133,15 +134,26 @@ declare const verifiedProfile: OperatorProfile;
 const profile = verifiedProfile;
 ```
 
-Yayımlanan SDK tek operatör profili içerir: `@tabulith/profile-turkcell-tr` 1.1.0 (tam doğrulandı).
+Yayımlanan SDK iki operatör profili içerir: `@tabulith/profile-turkcell-tr` 1.2.0 (tam
+doğrulandı) ve `@tabulith/profile-vodafone-tr` 1.0.0 (yapı doğrulandı).
 
 ```ts
 import { turkcellTrPdfProfile, turkcellTrPdfVerification } from "@tabulith/profile-turkcell-tr";
+import { vodafoneTrXlsxProfile, vodafoneTrXlsxVerification } from "@tabulith/profile-vodafone-tr";
 
 // Doğrulama düzeyi makine tarafından okunabilir.
 console.log(turkcellTrPdfVerification.level); // "full"
 console.log(turkcellTrPdfVerification.provisional); // []
+console.log(vodafoneTrXlsxVerification.level); // "structure"
+console.log(vodafoneTrXlsxVerification.provisional); // ["dictionary", "dateFormat", …]
+
+// Profilin doğrulanmış girdi biçimleri.
+console.log(vodafoneTrXlsxProfile.testedFormats); // ["xlsx"]
 ```
+
+`testedFormats` alanı, profilin hangi girdi biçimlerinde gerçekten test edildiğini bildirir.
+Tüketici uygulamalar seçili profilin dosya biçimini destekleyip desteklemediğini bu alanla
+denetlemeli ve desteklenmeyen biçimde profili sessizce uygulamamalıdır.
 
 Profil tam doğrulanmıştır: sütun başlıkları, TİP kod sözlüğü, süre biçimi ve saat dilimi
 belgeyle eşleşir. Yön yalnız TİP kodu açıklamasında geçiyorsa atanır; belirsiz yönler

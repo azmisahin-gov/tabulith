@@ -32,7 +32,8 @@
       "@tabulith/export-csv": ["./packages/export-csv/src/index.ts"],
       "@tabulith/worker-protocol": ["./packages/worker-protocol/src/index.ts"],
       "@tabulith/test-profile": ["./packages/test-profile/src/index.ts"],
-      "@tabulith/profile-turkcell-tr": ["./packages/profile-turkcell-tr/src/index.ts"]
+      "@tabulith/profile-turkcell-tr": ["./packages/profile-turkcell-tr/src/index.ts"],
+      "@tabulith/profile-vodafone-tr": ["./packages/profile-vodafone-tr/src/index.ts"]
     }
   }
 }

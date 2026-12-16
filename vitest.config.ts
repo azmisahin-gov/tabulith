@@ -21,6 +21,7 @@ export default defineConfig({
       "@tabulith/worker-protocol": fromRoot("./packages/worker-protocol/src/index.ts"),
       "@tabulith/test-profile": fromRoot("./packages/test-profile/src/index.ts"),
       "@tabulith/profile-turkcell-tr": fromRoot("./packages/profile-turkcell-tr/src/index.ts"),
+      "@tabulith/profile-vodafone-tr": fromRoot("./packages/profile-vodafone-tr/src/index.ts"),
     },
   },
   test: {
