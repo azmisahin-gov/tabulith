@@ -1,3 +1,5 @@
+import { SIMILARITY_CATALOG, SIMILARITY_CODES } from "./similarity.js";
+
 export interface CatalogEntry {
   message: string;
   suggestion: string;
@@ -125,6 +127,33 @@ export const WARNING_CATALOG = {
   DUPLICATE_ROW: {
     message: "Aynı ham satır dosya içinde tekrar ediyor; kayıt silinmedi, işaretlendi.",
     suggestion: "Tekrarları kaynak sırasını koruyarak ayrıca inceleyin.",
+  },
+  SAME_TIME_DIFFERENT_PARTY: {
+    message:
+      "Aynı başlangıç zamanında, aynı tür ve yönde farklı taraflı bir kayıt daha var; kayıt silinmedi.",
+    suggestion: "Tarafları kaynak belgeden doğrulayın; çağrı bekletme veya yönlendirme olabilir.",
+  },
+  SAME_TIME_DIFFERENT_DURATION: {
+    message: "Aynı başlangıç zamanında, aynı taraflarla farklı süreli bir kayıt daha var.",
+    suggestion: "Ham süre değerlerini karşılaştırın; satır bölünmesi olabilir.",
+  },
+  NEAR_DUPLICATE_ROW: {
+    message: "Kısa zaman toleransı içinde aynı tür, yön, taraf ve süreye sahip bir kayıt daha var.",
+    suggestion: "İki satırı karşılaştırın; kayıtlar silinmez, yalnız aday olarak işaretlenir.",
+  },
+  RAPID_REPEAT: {
+    message: "Aynı taraflarla kısa aralıkla yinelenen kayıtlar var.",
+    suggestion: "Kayıt sırasını ve süreleri kaynak belgeden doğrulayın.",
+  },
+  OVERLAPPING_CALL: {
+    message: "İki sesli arama kaydının süre aralıkları çakışıyor.",
+    suggestion: "Süre ve taraf alanlarını doğrulayın; çağrı bekletme olabilir.",
+  },
+  PAGE_BOUNDARY_FRAGMENT: {
+    message:
+      "Sayfa veya çalışma sayfası sınırında bölünmüş görünen, birbirini tamamlayan iki kayıt var.",
+    suggestion:
+      "İki satırı birlikte inceleyin. Tek ve çelişkisiz aday varsa birleştirilir; belirsizse birleştirilmez.",
   },
   SHEET_HIDDEN: {
     message: "Gizli bir çalışma sayfasından kayıt okundu.",
@@ -370,7 +399,9 @@ export const NON_BLOCKING_WARNING_CODES: ReadonlySet<string> = new Set([
   "PHONE_SHORT_CODE",
   "PHONE_INTERNATIONAL",
   "TIMEZONE_USER_CONFIRMED",
-  "DUPLICATE_ROW",
+  // Tekrar/benzerlik kodları kaydı silmez ve incelemeye almaz. Sayfa sınırında
+  // birleştirilemeyen parça (PAGE_BOUNDARY_FRAGMENT) engelleyici kalır.
+  ...SIMILARITY_CODES.filter((code) => !SIMILARITY_CATALOG[code].engelleyici),
 ]);
 
 export function isBlockingWarning(code: string): boolean {

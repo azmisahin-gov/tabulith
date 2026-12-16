@@ -1,6 +1,6 @@
 # Veri Şeması
 
-Dışa aktarma şeması sürümü: **1.2.0**. Manifest sürümü: **1.1.0**.
+Dışa aktarma şeması sürümü: **1.3.0**. Manifest sürümü: **1.3.0**.
 
 ## İki katman
 
@@ -15,7 +15,7 @@ Başka paketler alan adlarını kendi başına çevirmez.
 
 ```json
 {
-  "sema_surumu": "1.2.0",
+  "sema_surumu": "1.3.0",
   "kayit_id": "<64-hex-sha256>",
   "kaynak": {
     "dosya_adi": "sentetik.csv",

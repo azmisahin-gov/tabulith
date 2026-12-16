@@ -21,6 +21,7 @@ export class UnitAccounting {
   private skippedLineCount = 0;
   private rejectedCandidateCount = 0;
   private ocrUsed = false;
+  private profile: { id: string; version: string } | null = null;
 
   constructor(descriptor: UnitDescriptor) {
     this.descriptor = descriptor;
@@ -29,6 +30,14 @@ export class UnitAccounting {
 
   markOcrUsed(): void {
     this.ocrUsed = true;
+  }
+
+  markProfile(profile: { id: string; version: string }): void {
+    this.profile = profile;
+  }
+
+  get profileUse(): { id: string; version: string } | null {
+    return this.profile;
   }
 
   addRecord(status: QualityStatus): void {
@@ -102,6 +111,8 @@ export class UnitAccounting {
       ocr_kullanildi: this.ocrUsed,
       ilk_ayristirma_zamani_utc: startedAtUtc,
       son_ayristirma_zamani_utc: finishedAtUtc,
+      profil_kimligi: this.profile?.id ?? null,
+      profil_surumu: this.profile?.version ?? null,
     };
   }
 }

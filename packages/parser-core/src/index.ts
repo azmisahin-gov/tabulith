@@ -10,4 +10,6 @@ export * from "./accounting.js";
 export * from "./manifest.js";
 export * from "./zip-container.js";
 export * from "./preview.js";
+export * from "./similarity.js";
+export * from "./profile-resolution.js";
 export * from "./parser.js";

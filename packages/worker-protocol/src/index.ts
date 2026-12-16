@@ -1,4 +1,4 @@
-import type { ExportRecord, Manifest } from "@tabulith/record-schema";
+import type { ExportRecord, Manifest, SimilarityGroup } from "@tabulith/record-schema";
 
 export interface WorkerProgress {
   phase: "probing" | "parsing" | "finalizing";
@@ -25,6 +25,11 @@ export interface WorkerStartRequest {
   /** Tarayıcının bildirdiği MIME türü; güvenlik doğrulamasının tek dayanağı değildir. */
   mimeType?: string | null;
   ocr?: WorkerOcrOptions;
+  /**
+   * Arşiv üyesi bazında profil çözümü için doğrulanmış profiller.
+   * Yapısal tip `@tabulith/parser-core` bağımlılığı eklemeden taşınır.
+   */
+  profiles?: readonly unknown[];
 }
 
 export interface WorkerCancelRequest {
@@ -73,6 +78,13 @@ export interface WorkerCompleteMessage {
   recordCount: number;
 }
 
+/** Aynı dosya içinde bulunan tekrar/benzerlik çiftleri; `complete` olayından önce gelir. */
+export interface WorkerSimilarityMessage {
+  type: "similarity";
+  jobId: string;
+  groups: SimilarityGroup[];
+}
+
 /** Başarısız veya iptal edilen işte kısmi kaynak muhasebesini taşır. */
 export interface WorkerManifestMessage {
   type: "manifest";
@@ -86,6 +98,7 @@ export type WorkerResponse =
   | WorkerWarningMessage
   | WorkerErrorMessage
   | WorkerCompleteMessage
+  | WorkerSimilarityMessage
   | WorkerManifestMessage;
 
 export function isWorkerRequest(value: unknown): value is WorkerRequest {
@@ -103,6 +116,7 @@ export function isWorkerResponse(value: unknown): value is WorkerResponse {
     type === "warning" ||
     type === "error" ||
     type === "complete" ||
+    type === "similarity" ||
     type === "manifest"
   );
 }

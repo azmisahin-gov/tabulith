@@ -48,6 +48,7 @@ function sample(seconds: number | null): ExportRecord {
     sure: { ham: seconds === null ? null : String(seconds), saniye: seconds },
     ham_veri: { cikarilan_satir: null, hucreler: null },
     kalite: { durum: "kabul", uyari_kodlari: [] },
+    tekrar_grubu_id: null,
   };
 }
 

@@ -57,6 +57,7 @@ function sampleRecord(): InternalRecord {
     dataVolume: null,
     rawData: { extractedLine: "ornek", cells: null },
     quality: { status: "accepted", warningCodes: ["TIMEZONE_ASSUMED"] },
+    tekrarGrubuId: null,
   };
 }
 
