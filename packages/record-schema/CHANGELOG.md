@@ -1,5 +1,12 @@
 # @tabulith/record-schema
 
+## 1.2.0
+
+### Minor Changes
+
+- `PHONE_SERVICE_NUMBER` uyarı kodu ve `NON_BLOCKING_WARNING_CODES` / `isBlockingWarning`
+  yardımcıları eklendi. Kısa kod ve 444/850 servis numarası kaydı incelemeye almaz.
+
 ## 1.1.0
 
 ### Minor Changes

@@ -58,8 +58,12 @@ export const WARNING_CATALOG = {
     suggestion: "Ham değeri kontrol edin; normalize değer üretilmedi.",
   },
   PHONE_SHORT_CODE: {
-    message: "Kısa numara veya servis kodu normal telefon numarası olarak yorumlanmadı.",
-    suggestion: "Kısa numarayı normal numara alanına dönüştürmeyin.",
+    message: "Kısa numara (servis kodu) abone hattı olarak yorumlanmadı.",
+    suggestion: "Kısa numarayı normal numara alanına dönüştürmeyin; E.164 üretilmez.",
+  },
+  PHONE_SERVICE_NUMBER: {
+    message: "Numara 444/850 servis numarasıdır; abone hattı değildir.",
+    suggestion: "Servis numarası için E.164 üretilmez; ham değer korunur.",
   },
   TIMEZONE_UNKNOWN: {
     message: "Saat dilimi kaynaktan veya profilden belirlenemedi.",
@@ -341,4 +345,20 @@ export function describeWarning(code: string): DescribedCode {
 
 export function describeError(code: string): DescribedCode {
   return describe(ERROR_CATALOG, code);
+}
+
+/**
+ * Kaydı `inceleme` durumuna taşımayan bilgi kodları.
+ *
+ * Kısa kodlar ve 444/850 servis numaraları geçerli numaralardır; yalnız abone
+ * hattı olmadıkları için E.164 üretilmez. Bunlar veri kalitesi sorunu değildir,
+ * bu nedenle kayıt `sorunsuz` kalır ve kod bilgi olarak raporlanır.
+ */
+export const NON_BLOCKING_WARNING_CODES: ReadonlySet<string> = new Set([
+  "PHONE_SERVICE_NUMBER",
+  "PHONE_SHORT_CODE",
+]);
+
+export function isBlockingWarning(code: string): boolean {
+  return !NON_BLOCKING_WARNING_CODES.has(code);
 }

@@ -1,4 +1,4 @@
-import type { Cell } from "@tabulith/record-schema";
+import { isBlockingWarning, type Cell } from "@tabulith/record-schema";
 import {
   classifyCodes,
   normalizePhone,
@@ -310,7 +310,7 @@ export function buildTableRecordDraft(input: TableRecordInput): RecordDraft {
             : [...input.rawCells],
     },
     quality: {
-      status: input.forceReview || warnings.length > 0 ? "review" : "accepted",
+      status: input.forceReview || warnings.some(isBlockingWarning) ? "review" : "accepted",
       warningCodes: dedupe(warnings),
     },
   };
