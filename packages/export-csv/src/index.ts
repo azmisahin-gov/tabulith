@@ -58,7 +58,11 @@ export interface CsvExportOptions extends ExportMaskOptions {
   includeBom?: boolean;
 }
 
-const MASK_FLAG_COLUMNS = ["numara_maskelendi", "ham_veri_dahil_edildi"] as const;
+const MASK_FLAG_COLUMNS = [
+  "numara_maskelendi",
+  "kaynak_adi_maskelendi",
+  "ham_veri_dahil_edildi",
+] as const;
 
 function getPath(record: MaskedExportRecord, path: string): unknown {
   let current: unknown = record;

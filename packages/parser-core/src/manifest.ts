@@ -31,6 +31,9 @@ export interface ManifestBuildInput {
   errors: readonly ManifestError[];
   warningCodes: readonly string[];
   warningCount: number;
+  bilgiSayisi?: number;
+  engelleyiciUyariSayisi?: number;
+  yinelenenAdaySayisi?: number;
   accountingIssues: readonly string[];
   reportedRecordCount?: number | null;
   reportedCountScope?: "known" | "unknown";
@@ -41,11 +44,13 @@ function summarize(input: ManifestBuildInput): ManifestSummary {
   let candidate = 0;
   let accepted = 0;
   let review = 0;
+  let rejected = 0;
   let skipped = 0;
   for (const unit of input.units) {
     candidate += unit.aday_satir_sayisi;
     accepted += unit.kabul_edilen_kayit_sayisi;
     review += unit.inceleme_gerektiren_kayit_sayisi;
+    rejected += unit.reddedilen_aday_sayisi;
     skipped +=
       unit.baslik_satiri_sayisi +
       unit.altbilgi_ve_aciklama_satiri_sayisi +
@@ -63,13 +68,23 @@ function summarize(input: ManifestBuildInput): ManifestSummary {
     reconciliation = accepted + review === input.reportedRecordCount ? "eslesti" : "farkli";
   }
 
+  const bilgiSayisi = input.bilgiSayisi ?? 0;
+  const engelleyiciUyariSayisi = input.engelleyiciUyariSayisi ?? input.warningCount;
+
   return {
     aday_kayit_sayisi: candidate,
     kabul_edilen_kayit_sayisi: accepted,
     inceleme_gerektiren_kayit_sayisi: review,
+    reddedilen_aday_sayisi: rejected,
+    yinelenen_aday_sayisi: input.yinelenenAdaySayisi ?? 0,
     atlanan_satir_sayisi: skipped,
     hata_sayisi: input.errors.length,
     uyari_sayisi: input.warningCount,
+    bilgi_sayisi: bilgiSayisi,
+    engelleyici_uyari_sayisi: engelleyiciUyariSayisi,
+    bildirilen_kayit_sayisi:
+      typeof input.reportedRecordCount === "number" ? input.reportedRecordCount : null,
+    bildirim_kapsami: input.reportedCountScope === "known" ? "known" : "unknown",
     sayim_mutabakati: reconciliation,
   };
 }

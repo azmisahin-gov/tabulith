@@ -81,6 +81,18 @@ describe("toJsonl maskeleme", () => {
     expect(record).not.toHaveProperty("ham_veri");
   });
 
+  it("maskParties açıkken dosya adındaki numarayı da maskeler", () => {
+    const record = {
+      ...sample(0),
+      kaynak: { ...sample(0).kaynak, dosya_adi: "Ek 2 - 5393836389-report.pdf" },
+    };
+    const output = toJsonl([record], { maskParties: true });
+    const parsed = JSON.parse(output.trim());
+    expect(output).not.toContain("5393836389");
+    expect(parsed.kaynak.dosya_adi).toBe("Ek 2 - ***-report.pdf");
+    expect(parsed.kaynak_adi_maskelendi).toBe(true);
+  });
+
   it("maskParties açıkken ham satırdaki numarayı da çıkarır", () => {
     const record = {
       ...sample(0),

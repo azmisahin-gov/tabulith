@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { SCHEMA_VERSION, describeWarning } from "@tabulith/record-schema";
+import { SCHEMA_VERSION, describeWarning, maskSensitiveText } from "@tabulith/record-schema";
 import { toCsv } from "@tabulith/export-csv";
 import { toJsonl } from "@tabulith/export-jsonl";
 import { sanitizeDownloadBaseName } from "@tabulith/parser-core";
@@ -44,6 +44,7 @@ export function App() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [includeBom, setIncludeBom] = useState(false);
+  const [maskNumbers, setMaskNumbers] = useState(false);
   const [acknowledged, setAcknowledged] = useState(false);
   const [ocrEnabled, setOcrEnabled] = useState(false);
   const [ocrLanguages, setOcrLanguages] = useState<string[]>(["tur", "eng"]);
@@ -76,12 +77,41 @@ export function App() {
     (!needsOcr || ocrReady);
   const baseName = file ? sanitizeDownloadBaseName(file.name) : "tabulith";
 
-  const jsonl = useMemo(() => toJsonl(job.records), [job.records]);
-  const csv = useMemo(() => toCsv(job.records, { includeBom }), [job.records, includeBom]);
-  const manifestText = useMemo(
-    () => (job.manifest ? JSON.stringify(job.manifest, null, 2) : ""),
-    [job.manifest],
+  const jsonl = useMemo(
+    () =>
+      toJsonl(job.records, {
+        maskParties: maskNumbers,
+        maskSourceNames: maskNumbers,
+        maskedFieldFlag: maskNumbers,
+      }),
+    [job.records, maskNumbers],
   );
+  const csv = useMemo(
+    () =>
+      toCsv(job.records, {
+        includeBom,
+        maskParties: maskNumbers,
+        maskSourceNames: maskNumbers,
+        maskedFieldFlag: maskNumbers,
+      }),
+    [job.records, includeBom, maskNumbers],
+  );
+  const manifestText = useMemo(() => {
+    if (!job.manifest) return "";
+    const manifest = structuredClone(job.manifest);
+    if (maskNumbers) {
+      manifest.kaynak_dosya.dosya_adi =
+        maskSensitiveText(manifest.kaynak_dosya.dosya_adi) ?? manifest.kaynak_dosya.dosya_adi;
+      for (const unit of manifest.kaynak_birimleri) {
+        unit.birim_adi = maskSensitiveText(unit.birim_adi) ?? unit.birim_adi;
+      }
+      for (const item of manifest.atlanan_ogeler) {
+        item.konum = maskSensitiveText(item.konum) ?? item.konum;
+        item.birim_adi = maskSensitiveText(item.birim_adi) ?? item.birim_adi;
+      }
+    }
+    return JSON.stringify(manifest, null, 2);
+  }, [job.manifest, maskNumbers]);
 
   const warningSummary = useMemo(
     () =>
@@ -100,6 +130,24 @@ export function App() {
   const missingOcrBytes =
     ocrAssets.status?.missingAssets.reduce((sum, asset) => sum + asset.bytes, 0) ?? 0;
   const summary = job.manifest?.ozet;
+  const units = job.manifest?.kaynak_birimleri ?? [];
+  const unitTotals = units.reduce(
+    (totals, unit) => {
+      const kayitDisi =
+        unit.ham_satir_sayisi -
+        unit.kabul_edilen_kayit_sayisi -
+        unit.inceleme_gerektiren_kayit_sayisi -
+        unit.reddedilen_aday_sayisi;
+      totals.ham += unit.ham_satir_sayisi;
+      totals.aday += unit.aday_satir_sayisi;
+      totals.kabul += unit.kabul_edilen_kayit_sayisi;
+      totals.inceleme += unit.inceleme_gerektiren_kayit_sayisi;
+      totals.reddedilen += unit.reddedilen_aday_sayisi;
+      totals.kayitDisi += Math.max(0, kayitDisi);
+      return totals;
+    },
+    { ham: 0, aday: 0, kabul: 0, inceleme: 0, reddedilen: 0, kayitDisi: 0 },
+  );
   const progressPercent =
     job.progress && job.progress.totalUnits && job.progress.totalUnits > 0
       ? Math.min(100, Math.round((job.progress.processedUnits / job.progress.totalUnits) * 100))
@@ -337,7 +385,7 @@ export function App() {
                   {job.progress
                     ? `${job.progress.processedUnits.toLocaleString("tr-TR")} / ${
                         job.progress.totalUnits?.toLocaleString("tr-TR") ?? "?"
-                      } kaynak satırı`
+                      } kaynak birim`
                     : "Henüz işlem başlamadı"}
                 </span>
                 <span>{progressPercent !== null ? `%${progressPercent}` : ""}</span>
@@ -402,15 +450,41 @@ export function App() {
                 </div>
                 <div className="summary-item">
                   <span className="summary-item__value">
+                    {summary.reddedilen_aday_sayisi.toLocaleString("tr-TR")}
+                  </span>
+                  <span className="summary-item__label">Reddedilen</span>
+                </div>
+                <div className="summary-item">
+                  <span className="summary-item__value">
+                    {summary.yinelenen_aday_sayisi.toLocaleString("tr-TR")}
+                  </span>
+                  <span className="summary-item__label">Tekrar adayı</span>
+                </div>
+                <div className="summary-item">
+                  <span className="summary-item__value">
                     {summary.atlanan_satir_sayisi.toLocaleString("tr-TR")}
                   </span>
                   <span className="summary-item__label">Atlanan satır</span>
                 </div>
                 <div className="summary-item">
                   <span className="summary-item__value">
-                    {summary.uyari_sayisi.toLocaleString("tr-TR")}
+                    {summary.engelleyici_uyari_sayisi.toLocaleString("tr-TR")}
                   </span>
                   <span className="summary-item__label">Uyarı</span>
+                </div>
+                <div className="summary-item">
+                  <span className="summary-item__value">
+                    {summary.bilgi_sayisi.toLocaleString("tr-TR")}
+                  </span>
+                  <span className="summary-item__label">Bilgi</span>
+                </div>
+                <div className="summary-item">
+                  <span className="summary-item__value">
+                    {summary.bildirilen_kayit_sayisi === null
+                      ? "Mevcut değil"
+                      : summary.bildirilen_kayit_sayisi.toLocaleString("tr-TR")}
+                  </span>
+                  <span className="summary-item__label">Kaynakta bildirilen kayıt</span>
                 </div>
                 <div className="summary-item">
                   <span className="summary-item__value">
@@ -426,7 +500,7 @@ export function App() {
                 </strong>
               </p>
 
-              {job.manifest && job.manifest.kaynak_birimleri.length > 0 ? (
+              {units.length > 0 ? (
                 <div className="table-wrap">
                   <table>
                     <thead>
@@ -436,21 +510,43 @@ export function App() {
                         <th scope="col">Aday</th>
                         <th scope="col">Kabul</th>
                         <th scope="col">İnceleme</th>
-                        <th scope="col">Atlanan</th>
+                        <th scope="col">Reddedilen</th>
+                        <th scope="col">Kayıt dışı</th>
                       </tr>
                     </thead>
                     <tbody>
-                      {job.manifest.kaynak_birimleri.map((unit, index) => (
-                        <tr key={`${unit.birim_adi}-${index}`}>
-                          <td>{unit.birim_adi}</td>
-                          <td>{unit.ham_satir_sayisi.toLocaleString("tr-TR")}</td>
-                          <td>{unit.aday_satir_sayisi.toLocaleString("tr-TR")}</td>
-                          <td>{unit.kabul_edilen_kayit_sayisi.toLocaleString("tr-TR")}</td>
-                          <td>{unit.inceleme_gerektiren_kayit_sayisi.toLocaleString("tr-TR")}</td>
-                          <td>{unit.atlanan_satir_sayisi.toLocaleString("tr-TR")}</td>
-                        </tr>
-                      ))}
+                      {units.map((unit, index) => {
+                        const kayitDisi = Math.max(
+                          0,
+                          unit.ham_satir_sayisi -
+                            unit.kabul_edilen_kayit_sayisi -
+                            unit.inceleme_gerektiren_kayit_sayisi -
+                            unit.reddedilen_aday_sayisi,
+                        );
+                        return (
+                          <tr key={`${unit.birim_adi}-${index}`}>
+                            <td>{unit.birim_adi}</td>
+                            <td>{unit.ham_satir_sayisi.toLocaleString("tr-TR")}</td>
+                            <td>{unit.aday_satir_sayisi.toLocaleString("tr-TR")}</td>
+                            <td>{unit.kabul_edilen_kayit_sayisi.toLocaleString("tr-TR")}</td>
+                            <td>{unit.inceleme_gerektiren_kayit_sayisi.toLocaleString("tr-TR")}</td>
+                            <td>{unit.reddedilen_aday_sayisi.toLocaleString("tr-TR")}</td>
+                            <td>{kayitDisi.toLocaleString("tr-TR")}</td>
+                          </tr>
+                        );
+                      })}
                     </tbody>
+                    <tfoot>
+                      <tr>
+                        <th scope="row">Toplam</th>
+                        <td>{unitTotals.ham.toLocaleString("tr-TR")}</td>
+                        <td>{unitTotals.aday.toLocaleString("tr-TR")}</td>
+                        <td>{unitTotals.kabul.toLocaleString("tr-TR")}</td>
+                        <td>{unitTotals.inceleme.toLocaleString("tr-TR")}</td>
+                        <td>{unitTotals.reddedilen.toLocaleString("tr-TR")}</td>
+                        <td>{unitTotals.kayitDisi.toLocaleString("tr-TR")}</td>
+                      </tr>
+                    </tfoot>
                   </table>
                 </div>
               ) : null}
@@ -480,6 +576,16 @@ export function App() {
                   onChange={(event) => setIncludeBom(event.target.checked)}
                 />
                 <span>CSV için UTF-8 BOM ekle (elektronik tablo uyumluluğu)</span>
+              </label>
+              <label className="checkbox">
+                <input
+                  type="checkbox"
+                  checked={maskNumbers}
+                  onChange={(event) => setMaskNumbers(event.target.checked)}
+                />
+                <span>
+                  Çıktıda taraf numaralarını ve dosya adlarındaki telefon benzeri numaraları maskele
+                </span>
               </label>
               <div className="actions">
                 <button

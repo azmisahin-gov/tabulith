@@ -1,5 +1,5 @@
 export const SCHEMA_VERSION = "1.2.0";
-export const MANIFEST_VERSION = "1.1.0";
+export const MANIFEST_VERSION = "1.2.0";
 export const EXPORT_LANGUAGE = "tr-TR";
 
 export const FILE_FORMATS = ["csv", "xlsx", "xls", "pdf", "zip"] as const;
@@ -296,9 +296,15 @@ export interface ManifestSummary {
   aday_kayit_sayisi: number;
   kabul_edilen_kayit_sayisi: number;
   inceleme_gerektiren_kayit_sayisi: number;
+  reddedilen_aday_sayisi: number;
+  yinelenen_aday_sayisi: number;
   atlanan_satir_sayisi: number;
   hata_sayisi: number;
   uyari_sayisi: number;
+  bilgi_sayisi: number;
+  engelleyici_uyari_sayisi: number;
+  bildirilen_kayit_sayisi: number | null;
+  bildirim_kapsami: "known" | "unknown";
   sayim_mutabakati: "eslesti" | "farkli" | "karsilastirilamiyor";
 }
 

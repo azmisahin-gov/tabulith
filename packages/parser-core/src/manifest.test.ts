@@ -55,6 +55,10 @@ describe("buildManifest", () => {
     expect(manifest.ozet.aday_kayit_sayisi).toBe(2);
     expect(manifest.ozet.kabul_edilen_kayit_sayisi).toBe(2);
     expect(manifest.ozet.atlanan_satir_sayisi).toBe(1);
+    expect(manifest.ozet.reddedilen_aday_sayisi).toBe(0);
+    expect(manifest.ozet.yinelenen_aday_sayisi).toBe(0);
+    expect(manifest.ozet.bildirilen_kayit_sayisi).toBeNull();
+    expect(manifest.ozet.bildirim_kapsami).toBe("unknown");
     expect(manifest.ozet.sayim_mutabakati).toBe("karsilastirilamiyor");
     expect(manifest.disa_aktarim_dili).toBe("tr-TR");
   });
@@ -64,6 +68,9 @@ describe("buildManifest", () => {
       buildManifest(input({ reportedRecordCount: 2, reportedCountScope: "known" })).ozet
         .sayim_mutabakati,
     ).toBe("eslesti");
+    const matched = buildManifest(input({ reportedRecordCount: 2, reportedCountScope: "known" }));
+    expect(matched.ozet.bildirilen_kayit_sayisi).toBe(2);
+    expect(matched.ozet.bildirim_kapsami).toBe("known");
     expect(
       buildManifest(input({ reportedRecordCount: 3, reportedCountScope: "known" })).ozet
         .sayim_mutabakati,

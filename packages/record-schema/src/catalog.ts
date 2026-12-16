@@ -361,14 +361,16 @@ export function describeError(code: string): DescribedCode {
  * Kısa kodlar ve 444/850 servis numaraları geçerli numaralardır; yalnız abone
  * hattı olmadıkları için E.164 üretilmez. `TIMEZONE_USER_CONFIRMED` ise kaynakta saat
  * dilimi olmadığında kullanıcının açık teyidini bildirir; profil varsayımından farklıdır.
- * Bunlar veri kalitesi sorunu değildir, bu nedenle kayıt `sorunsuz` kalır ve kod bilgi
- * olarak raporlanır.
+ * `DUPLICATE_ROW` kaydı silmez; aynı dosyada tekrar eden örneği ayrı bir “tekrar adayı”
+ * olarak işaretler. Bu kodlar kaydı `inceleme` durumuna taşımaz; ayrı sayaç ve filtreyle
+ * görünür kalır.
  */
 export const NON_BLOCKING_WARNING_CODES: ReadonlySet<string> = new Set([
   "PHONE_SERVICE_NUMBER",
   "PHONE_SHORT_CODE",
   "PHONE_INTERNATIONAL",
   "TIMEZONE_USER_CONFIRMED",
+  "DUPLICATE_ROW",
 ]);
 
 export function isBlockingWarning(code: string): boolean {

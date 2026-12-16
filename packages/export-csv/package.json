@@ -1,6 +1,6 @@
 {
   "name": "@tabulith/export-csv",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Tabulith Türkçe sütun başlıklarıyla güvenli CSV dışa aktarma",
   "license": "Apache-2.0",
   "type": "module",

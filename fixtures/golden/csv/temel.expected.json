@@ -244,10 +244,10 @@
     }
   ],
   "manifest": {
-    "bildirim_surumu": "1.1.0",
+    "bildirim_surumu": "1.2.0",
     "is_kimligi": "00000000-0000-4000-8000-000000000000",
     "uygulama_surumu": "1.0.0",
-    "ayristirici_surumu": "1.6.2",
+    "ayristirici_surumu": "1.7.0",
     "sema_surumu": "1.2.0",
     "olusturulma_zamani_utc": "2026-02-01T00:00:00.000Z",
     "disa_aktarim_dili": "tr-TR",
@@ -278,7 +278,13 @@
       "atlanan_satir_sayisi": 3,
       "hata_sayisi": 0,
       "uyari_sayisi": 2,
-      "sayim_mutabakati": "karsilastirilamiyor"
+      "sayim_mutabakati": "karsilastirilamiyor",
+      "reddedilen_aday_sayisi": 0,
+      "yinelenen_aday_sayisi": 0,
+      "bilgi_sayisi": 0,
+      "engelleyici_uyari_sayisi": 2,
+      "bildirilen_kayit_sayisi": null,
+      "bildirim_kapsami": "unknown"
     },
     "kaynak_birimleri": [
       {

@@ -104,6 +104,17 @@ describe("toCsv maskeleme", () => {
     expect(csv.split("\r\n")[1]).toContain("true");
   });
 
+  it("maskParties açıkken dosya adındaki numarayı da maskeler", () => {
+    const record = {
+      ...sample(),
+      kaynak: { ...sample().kaynak, dosya_adi: "Ek 2 - 5393836389-report.pdf" },
+    };
+    const csv = toCsv([record], { maskParties: true });
+    expect(csv).not.toContain("5393836389");
+    expect(csv).toContain("Ek 2 - ***-report.pdf");
+    expect(csv.split("\r\n")[0]).toContain("kaynak_adi_maskelendi");
+  });
+
   it("maskParties açıkken ham satırdaki numarayı da çıkarır", () => {
     const record = {
       ...sample(),

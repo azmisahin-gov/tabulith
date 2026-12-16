@@ -551,6 +551,53 @@ describe("createParser hata yolları", () => {
   });
 });
 
+describe("tekrar adayı", () => {
+  it("aynı kaydı silmeden işaretler ve ayrı sayar", async () => {
+    const events = await collect(
+      fakeAdapter([
+        { type: "unit-start", unit: unit(2) },
+        { type: "record", record: draft() },
+        {
+          type: "record",
+          record: draft({
+            source: { logicalRecordNumber: 3, physicalLineStart: 3, physicalLineEnd: 3 },
+          }),
+        },
+      ]),
+    );
+    const records = events.flatMap((event) => (event.type === "record" ? [event.record] : []));
+    expect(records).toHaveLength(2);
+    expect(records[0]?.quality.warningCodes).not.toContain("DUPLICATE_ROW");
+    expect(records[1]?.quality.warningCodes).toContain("DUPLICATE_ROW");
+    expect(records[1]?.quality.status).toBe("accepted");
+    const complete = events.find((event) => event.type === "complete");
+    expect(complete?.type).toBe("complete");
+    if (complete?.type === "complete") {
+      expect(complete.manifest.ozet.yinelenen_aday_sayisi).toBe(1);
+      expect(complete.manifest.ozet.bilgi_sayisi).toBe(1);
+      expect(complete.manifest.ozet.engelleyici_uyari_sayisi).toBe(0);
+    }
+  });
+
+  it("farklı süre veya hedefi tekrar saymaz", async () => {
+    const events = await collect(
+      fakeAdapter([
+        { type: "unit-start", unit: unit(2) },
+        { type: "record", record: draft() },
+        {
+          type: "record",
+          record: draft({
+            source: { logicalRecordNumber: 3, physicalLineStart: 3, physicalLineEnd: 3 },
+            duration: { raw: "00:00:11", seconds: 11 },
+          }),
+        },
+      ]),
+    );
+    const records = events.flatMap((event) => (event.type === "record" ? [event.record] : []));
+    expect(records[1]?.quality.warningCodes).not.toContain("DUPLICATE_ROW");
+  });
+});
+
 describe("Sürüm bildirimi", () => {
   it("PARSER_VERSION paket sürümüyle aynıdır", () => {
     const manifest = JSON.parse(

@@ -16,6 +16,7 @@ import {
 } from "@tabulith/record-schema";
 import { isBlockingWarning } from "@tabulith/record-schema";
 import { UnitAccounting } from "./accounting.js";
+import { duplicateFingerprint } from "./duplicates.js";
 import { ParserError, isAbortError } from "./errors.js";
 import { inspectFileName, mimeMatchesFormat } from "./file-safety.js";
 import { buildRecordId, sha256Hex } from "./hashing.js";
@@ -38,7 +39,7 @@ import type {
   SkipCategory,
 } from "./types.js";
 
-export const PARSER_VERSION = "1.6.2";
+export const PARSER_VERSION = "1.7.0";
 export const DEFAULT_APP_VERSION = "1.0.0";
 
 const KNOWN_EXTENSIONS: Record<string, FileFormat> = {
@@ -186,6 +187,10 @@ function createRun(
       const errors: ManifestError[] = [];
       const accountingIssues: string[] = [];
       let warningCount = 0;
+      let bilgiSayisi = 0;
+      let engelleyiciUyariSayisi = 0;
+      let yinelenenAdaySayisi = 0;
+      const duplicateKeys = new Map<string, number>();
 
       const addWarning = (
         code: string,
@@ -194,6 +199,8 @@ function createRun(
       ): ParserEvent => {
         warningCodes.add(code);
         warningCount += 1;
+        if (isBlockingWarning(code)) engelleyiciUyariSayisi += 1;
+        else bilgiSayisi += 1;
         const described = describeWarning(code);
         return {
           type: "warning",
@@ -397,6 +404,9 @@ function createRun(
           errors,
           warningCodes: [...warningCodes],
           warningCount,
+          bilgiSayisi,
+          engelleyiciUyariSayisi,
+          yinelenenAdaySayisi,
           accountingIssues,
           reportedRecordCount,
           reportedCountScope: reportedRecordCount === null ? "unknown" : "known",
@@ -427,6 +437,10 @@ function createRun(
         },
         addWarning,
         skippedItems,
+        duplicateKeys,
+        incrementDuplicateCount: () => {
+          yinelenenAdaySayisi += 1;
+        },
         setSourceInfo: (info) => {
           sourceInfo = info;
         },
@@ -518,6 +532,8 @@ interface HandleContext {
   incrementRecordCount: () => void;
   addWarning: (code: string, unitName: string | null, location: string | null) => ParserEvent;
   skippedItems: SkippedItem[];
+  duplicateKeys: Map<string, number>;
+  incrementDuplicateCount: () => void;
   setSourceInfo: (info: { encrypted: boolean; encryptionMethod: string | null }) => void;
   setEnvironment: (info: Partial<ManifestEnvironment>) => void;
   setReportedRecordCount: (count: number) => void;
@@ -544,14 +560,29 @@ async function handleAdapterEvent(
         });
       }
 
-      const quality = qualityForDraft(event.record);
+      const fingerprint = duplicateFingerprint(event.record);
+      const seen = context.duplicateKeys.get(fingerprint) ?? 0;
+      context.duplicateKeys.set(fingerprint, seen + 1);
+      const draft =
+        seen > 0
+          ? {
+              ...event.record,
+              quality: {
+                ...event.record.quality,
+                warningCodes: [...event.record.quality.warningCodes, "DUPLICATE_ROW"],
+              },
+            }
+          : event.record;
+      if (seen > 0) context.incrementDuplicateCount();
+
+      const quality = qualityForDraft(draft);
       const produced: ParserEvent[] = [];
       for (const code of quality.warnings) {
         produced.push(context.addWarning(code, unit.descriptor.name, null));
       }
 
       const source = sourceFromDraft(
-        event.record,
+        draft,
         context.fileName,
         context.fileSha256,
         context.fileFormat,
@@ -579,12 +610,12 @@ async function handleAdapterEvent(
         schemaVersion: SCHEMA_VERSION,
         recordId,
         source,
-        classification: event.record.classification,
-        parties: event.record.parties,
-        time: event.record.time,
-        duration: event.record.duration,
-        dataVolume: event.record.dataVolume,
-        rawData: event.record.rawData,
+        classification: draft.classification,
+        parties: draft.parties,
+        time: draft.time,
+        duration: draft.duration,
+        dataVolume: draft.dataVolume,
+        rawData: draft.rawData,
         quality: {
           status: quality.status,
           warningCodes: quality.warnings,

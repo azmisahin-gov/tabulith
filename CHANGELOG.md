@@ -2,6 +2,41 @@
 
 Bütün önemli değişiklikler bu dosyada tutulur. Sürüm numaraları SemVer 2.0.0 izler.
 
+## 3.8.0 — 2026-12-16
+
+### Eklendi
+
+- **Manifest kaynak mutabakatı alanları.** `ManifestSummary` artık
+  `bildirilen_kayit_sayisi`, `bildirim_kapsami`, `reddedilen_aday_sayisi`,
+  `yinelenen_aday_sayisi`, `bilgi_sayisi` ve `engelleyici_uyari_sayisi` alanlarını taşır.
+  `MANIFEST_VERSION` 1.2.0 oldu. Böylece tüketiciler “bildirilen satır” ile “ham satır”
+  ayrımını yapabilir ve SDK’nın `sayim_mutabakati` sonucunu doğrudan gösterebilir.
+- **Tekrar adayı tespiti.** `parser-core` aynı dosya/arşiv üyesi/çalışma sayfası içinde
+  kaynak konumundan bağımsız parmak iziyle tekrar eden kayıtları `DUPLICATE_ROW` bilgi
+  koduyla işaretler; kayıt silinmez. Sayfa numarası parmak izine dahil edilmediği için
+  sayfa sınırında tekrar eden kayıtlar da yakalanır.
+- **Kaynak adı maskeleme.** `maskSensitiveText` ve `maskSourceNames` ile dosya, arşiv
+  üyesi ve çalışma sayfası adlarındaki telefon benzeri numaralar maskelenir. CSV/JSONL
+  çıktılarına `kaynak_adi_maskelendi` alanı eklendi.
+- PWA özetinde reddedilen aday, tekrar adayı, bilgi/engelleyici uyarı ve kaynakta
+  bildirilen kayıt kartları; kaynak birim tablosunda reddedilen ve kayıt dışı sütunları
+  ile toplam satırı.
+
+### Düzeltildi
+
+- PWA kaynak birim tablosundaki “Atlanan” sütunu artık ham satır − kayıt farkını
+  (başlık, altbilgi, boş, atlanan ve reddedilen) gösterir; özetle uyuşur.
+- İlerleme etiketi “kaynak satırı” yerine “kaynak birim” der.
+- PWA “Uyarı” sayacı yalnız engelleyici kodları sayar; bilgi kodları ayrı gösterilir.
+- `DUPLICATE_ROW` engelleyici olmayan bilgi kodu olarak sınıflandırıldı; kayıt
+  `sorunsuz` kalır ve ayrı sayaç/filtreyle görünür.
+
+### Değişti
+
+- `record-schema` 1.4.0, `parser-core` 1.7.0, `export-csv` 1.2.0, `export-jsonl` 1.2.0;
+  adaptör ve profil paketleri yeni iç bağımlılık sürümleriyle yayımlandı.
+- Uygulama sürümü 3.8.0.
+
 ## 3.7.1 — 2026-12-16
 
 ### Düzeltildi

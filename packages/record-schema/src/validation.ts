@@ -520,9 +520,15 @@ export function validateManifest(value: unknown): ValidationResult<Manifest> {
         "aday_kayit_sayisi",
         "kabul_edilen_kayit_sayisi",
         "inceleme_gerektiren_kayit_sayisi",
+        "reddedilen_aday_sayisi",
+        "yinelenen_aday_sayisi",
         "atlanan_satir_sayisi",
         "hata_sayisi",
         "uyari_sayisi",
+        "bilgi_sayisi",
+        "engelleyici_uyari_sayisi",
+        "bildirilen_kayit_sayisi",
+        "bildirim_kapsami",
         "sayim_mutabakati",
       ],
       "manifest.ozet",
@@ -532,12 +538,27 @@ export function validateManifest(value: unknown): ValidationResult<Manifest> {
       "aday_kayit_sayisi",
       "kabul_edilen_kayit_sayisi",
       "inceleme_gerektiren_kayit_sayisi",
+      "reddedilen_aday_sayisi",
+      "yinelenen_aday_sayisi",
       "atlanan_satir_sayisi",
       "hata_sayisi",
       "uyari_sayisi",
+      "bilgi_sayisi",
+      "engelleyici_uyari_sayisi",
     ] as const) {
       checkIntegerOrNull(summary[key], `manifest.ozet.${key}`, issues);
     }
+    checkIntegerOrNull(
+      summary["bildirilen_kayit_sayisi"],
+      "manifest.ozet.bildirilen_kayit_sayisi",
+      issues,
+    );
+    checkEnum(
+      summary["bildirim_kapsami"],
+      ["known", "unknown"],
+      "manifest.ozet.bildirim_kapsami",
+      issues,
+    );
     checkEnum(
       summary["sayim_mutabakati"],
       ["eslesti", "farkli", "karsilastirilamiyor"],

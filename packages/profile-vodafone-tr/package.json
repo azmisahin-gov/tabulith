@@ -1,6 +1,6 @@
 {
   "name": "@tabulith/profile-vodafone-tr",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "Tabulith Vodafone TR XLSX arama dökümü profili: tam doğrulandı, TİP kod lejantı, saniye süresi ve kullanıcı teyitli saat dilimi",
   "license": "Apache-2.0",
   "type": "module",
