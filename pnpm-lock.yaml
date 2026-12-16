@@ -68,6 +68,9 @@ importers:
       '@tabulith/profile-turkcell-tr':
         specifier: workspace:*
         version: link:../../packages/profile-turkcell-tr
+      '@tabulith/profile-vodafone-tr':
+        specifier: workspace:*
+        version: link:../../packages/profile-vodafone-tr
       '@tabulith/record-schema':
         specifier: workspace:*
         version: link:../../packages/record-schema
@@ -252,6 +255,22 @@ importers:
       pdf-lib:
         specifier: ^1.17.1
         version: 1.17.1
+
+  packages/profile-vodafone-tr:
+    dependencies:
+      '@tabulith/parser-core':
+        specifier: workspace:*
+        version: link:../parser-core
+    devDependencies:
+      '@e965/xlsx':
+        specifier: ^0.20.3
+        version: 0.20.3
+      '@tabulith/adapter-xlsx':
+        specifier: workspace:*
+        version: link:../adapter-xlsx
+      '@tabulith/record-schema':
+        specifier: workspace:*
+        version: link:../record-schema
 
   packages/record-schema: {}
 

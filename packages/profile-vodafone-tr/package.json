@@ -1,0 +1,57 @@
+{
+  "name": "@tabulith/profile-vodafone-tr",
+  "version": "1.0.0",
+  "description": "Tabulith Vodafone TR XLSX arama dökümü profili: yapı doğrulandı, TİP kod lejantı ve süre biçimi geçici",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/azmisahin-gov/tabulith.git",
+    "directory": "packages/profile-vodafone-tr"
+  },
+  "dependencies": {
+    "@tabulith/parser-core": "workspace:*"
+  },
+  "devDependencies": {
+    "@e965/xlsx": "^0.20.3",
+    "@tabulith/adapter-xlsx": "workspace:*",
+    "@tabulith/record-schema": "workspace:*"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
+  },
+  "homepage": "https://azmisahin-gov.github.io/tabulith/",
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "engines": {
+    "node": ">=20.19"
+  },
+  "bugs": {
+    "url": "https://github.com/azmisahin-gov/tabulith/issues"
+  },
+  "keywords": [
+    "tabulith",
+    "telekom",
+    "operator",
+    "vodafone",
+    "profil",
+    "xlsx"
+  ]
+}

@@ -51,7 +51,8 @@ oluşturulur ve yalnız sizin başlattığınız indirme ile kaydedilir.
 | `@tabulith/adapter-pdf`         | PDF.js metin katmanı, kelime koordinatları, sayfa muhasebesi, OCR  |
 | `@tabulith/adapter-ocr`         | Tesseract.js motoru, dil paketi manifesti ve SHA-256 doğrulaması   |
 | `@tabulith/adapter-zip`         | Güvenli ZIP açma, kota, ZipCrypto/AES ve iç içe arşiv              |
-| `@tabulith/profile-turkcell-tr` | Turkcell PDF arama dökümü profili; yapı doğrulandı, eşleme geçici  |
+| `@tabulith/profile-turkcell-tr` | Turkcell PDF arama dökümü profili; tam doğrulandı                  |
+| `@tabulith/profile-vodafone-tr` | Vodafone TR XLSX arama dökümü profili; yapı doğrulandı             |
 | `@tabulith/test-profile`        | Yalnız testler için private sentetik profil; yayımlanmaz           |
 | `@tabulith/validation`          | Kayıt, manifest ve sayım doğrulaması                               |
 | `@tabulith/export-jsonl`        | Türkçe alan adlarıyla JSONL ve isteğe bağlı maskeleme              |
@@ -73,6 +74,7 @@ oluşturulur ve yalnız sizin başlattığınız indirme ile kaydedilir.
 - [1.2.0 sürüm notları](docs/release-notes-1.2.0.md)
 - [3.1.0 sürüm notları](docs/release-notes-3.1.0.md)
 - [3.2.0 sürüm notları](docs/release-notes-3.2.0.md)
+- [3.6.0 sürüm notları](docs/release-notes-3.6.0.md)
 - [Veri şeması](docs/data-schema.md)
 - [Desteklenen biçimler](docs/supported-formats.md)
 - [Gizlilik](docs/privacy.md)
@@ -88,12 +90,19 @@ oluşturulur ve yalnız sizin başlattığınız indirme ile kaydedilir.
   kayıtları inceleme durumundadır. Metin katmanı yoksa ve OCR paketi indirilmemişse sayfa
   açık uyarıyla atlanır.
 - Şifreli XLSX/OOXML Agile ve Standard kombinasyonları desteklenir; CryptoAPI/RC4 ve BIFF
-  `FILEPASS` şifrelemesi desteklenmez.
-- Yayımlanan tek operatör profili `@tabulith/profile-turkcell-tr` 1.1.0 ile tam doğrulandı:
+  `FILEPASS` şifrelemesi desteklenmez. Şifreli `.xls` dosyası `ENCRYPTION_UNSUPPORTED`
+  hatasıyla açıkça reddedilir; parola doğru olsa da destek varmış gibi davranılmaz.
+- Yayımlanan operatör profilleri: `@tabulith/profile-turkcell-tr` 1.2.0 (**tam doğrulandı**)
+  ve `@tabulith/profile-vodafone-tr` 1.0.0 (**yapı doğrulandı**). Turkcell PDF profilinde
   sütun başlıkları (TİP, ARAYAN, ARANAN, YÖNLENDİRME, TARİH/SAAT, SÜRE), TİP kod lejantı ve
   `Zaman Dilimi: Europe/Istanbul` belgeyle eşleşir. YÖNLENDİRME sütunu belgede boştur; yön
   yalnız TİP kodu açıklamasından çıkarılır. Açıklaması yön belirtmeyen kodlarda yön
   `bilinmiyor` kalır ve kayıt `inceleme` durumuna ayrılır.
+- Vodafone TR XLSX profilinde sütun başlıkları ve tarih deseni doğrulandı; TİP kod lejantı,
+  süre biçimi, saat dilimi satırı ve bildirilen kayıt sayısı satırı henüz doğrulanmadı. Kod
+  sözlüğü bilinçli olarak boştur: kayıtlar tür ve yön `bilinmiyor` olarak `inceleme`
+  durumuna ayrılır. Profil yalnız `.xlsx` biçiminde test edildi; `.xls` biçimi
+  `testedFormats` dışındadır.
 - `@tabulith/test-profile` yalnız testlerde kullanılan private bir fixture’dır; ürün profili
   değildir ve yayımlanmaz.
 - Telefon doğrulaması yalnız Türkiye numara planı içindir; başka ülke numarası için E.164

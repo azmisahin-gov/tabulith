@@ -11,7 +11,7 @@
 | Şifreli `.zip`        | Destekleniyor  | ZipCrypto ve AES doğru/yanlış parola testleri geçti             |
 | Şifreli `.pdf`        | Destekleniyor  | PDF.js parola testi; doğru, yanlış ve eksik parola              |
 | Şifreli `.xlsx`       | Destekleniyor  | Altın test, birim testi ve Chromium uçtan uca testi geçti       |
-| Şifreli `.xls`        | Desteklenmiyor | XOR/RC4/CryptoAPI kombinasyonları doğrulanmadı                  |
+| Şifreli `.xls`        | Desteklenmiyor | `FILEPASS` algılanır ve `ENCRYPTION_UNSUPPORTED` üretir         |
 
 Bir biçim ancak gerçek örnek dosya, beklenen kayıt ve tarayıcı testi varsa “destekleniyor”
 olarak işaretlenir. Uygulama içi destek matrisi bu dosyayla aynı olmalıdır.
@@ -34,13 +34,16 @@ olarak işaretlenir. Uygulama içi destek matrisi bu dosyayla aynı olmalıdır.
 - Sayı biçiminin gösterdiği baştaki sıfır kaybı `POSSIBLE_LEADING_ZERO_LOSS` ile işaretlenir.
 - Makrolar, harici bağlantılar ve gömülü nesneler çalıştırılmaz.
 - BIFF8 okunur; desteklenmeyen BIFF/şifreleme kombinasyonu açık hata üretir.
+- BIFF `FILEPASS` kaydı dosya okunmadan önce algılanır. Parola verilse de verilmese de
+  `ENCRYPTION_UNSUPPORTED` üretilir; doğru parola "parola yanlış" gibi gösterilmez.
 
 ## Şifreli XLSX/OOXML kapsamı
 
 - OLE/CFB kapsayıcısındaki `EncryptionInfo` ve `EncryptedPackage` akışları birlikte okunur.
 - Agile şifrelemede dosyanın kendi parametreleri kullanılır: AES-CBC, SHA-1/SHA-256/SHA-384/SHA-512 ve dosyada bildirilen spin sayısı. Her dosyada AES-256 + SHA-512 varsayılmaz.
 - Standard şifrelemede AES-128 + SHA-1 kombinasyonu desteklenir; diğer algoritmalar `ENCRYPTION_UNSUPPORTED` üretir.
-- CryptoAPI/RC4 ve BIFF `FILEPASS` şifrelemesi bu sürümde desteklenmez.
+- CryptoAPI/RC4 ve BIFF `FILEPASS` şifrelemesi bu sürümde desteklenmez. BIFF `FILEPASS`
+  dosyası `ENCRYPTION_UNSUPPORTED` ile reddedilir; şifresiz `.xlsx` kopyası gerekir.
 - Parola yalnız işlem anında kullanılır; log, manifest, çıktı ve depolamaya yazılmaz.
 - Eksik parola `PASSWORD_REQUIRED`, yanlış parola `WRONG_PASSWORD`, desteklenmeyen algoritma `ENCRYPTION_UNSUPPORTED` üretir. Parola kırma denenmez.
 - Şifre çözme bellek içinde yapılır; düz kopya diske yazılmaz.

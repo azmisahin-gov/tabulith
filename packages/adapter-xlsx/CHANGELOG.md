@@ -1,5 +1,19 @@
 # @tabulith/adapter-xlsx
 
+## 1.3.0 — 2026-12-16
+
+### Değişti
+
+- BIFF (XLS) `FILEPASS` kaydı, çalışma kitabı okunmadan önce algılanıyor ve dosya
+  `ENCRYPTION_UNSUPPORTED` ile açıkça reddediliyor. Önceden parola verildiğinde doğru parola
+  bile `WRONG_PASSWORD` olarak raporlanıyor, desteklenmeyen şifreleme destekleniyormuş gibi
+  görünüyordu. Parola verilse de verilmese de artık aynı açık hata üretilir.
+- Hata ayrıntısı, şifresiz `.xlsx` kopyası gerektiğini kullanıcıya söyler.
+
+### Eklendi
+
+- Şifreli XLS davranışını sınayan birim testi (FILEPASS kaydı test içinde üretilir).
+
 ## 1.2.0
 
 ### Minor Changes

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { utils, write, type WorkBook, type WorkSheet } from "@e965/xlsx";
+import { CFB, utils, write, type WorkBook, type WorkSheet } from "@e965/xlsx";
 import {
   bytesInputSource,
   createParser,
@@ -87,6 +87,36 @@ function basicSheet(): WorkSheet {
     ["01.02.2026 10:00:00", "05551112233", "05554445566", "SES", "MO", "00:00:10"],
     ["01.02.2026 10:05:00", "05554445566", "05551112233", "SMS", "MT", "00:00:00"],
   ]);
+}
+
+/**
+ * BIFF8 çalışma kitabına FILEPASS kaydı ekler. Şifreli XLS davranışını sınamak için
+ * kullanılır; parola doğrulanmaz, dosya kasıtlı olarak açılamaz durumdadır.
+ */
+function withBiffFilePass(bytes: Uint8Array): Uint8Array {
+  const container = CFB.read(bytes, { type: "array" });
+  const stream = CFB.find(container, "/Workbook") as { content?: unknown } | null;
+  if (!stream?.content) throw new Error("Workbook akışı bulunamadı");
+  const content = Uint8Array.from(stream.content as ArrayLike<number>);
+  const bofLength = (content[2] ?? 0) | ((content[3] ?? 0) << 8);
+  const insertAt = 4 + bofLength;
+  const filePass = new Uint8Array(10);
+  filePass[0] = 0x2f;
+  filePass[1] = 0x00;
+  filePass[2] = 0x06;
+  filePass[3] = 0x00;
+  filePass[4] = 0x00; // XOR obfuscation
+  filePass[5] = 0x00;
+  filePass[6] = 0x34;
+  filePass[7] = 0x12;
+  filePass[8] = 0x78;
+  filePass[9] = 0x56;
+  const patched = new Uint8Array(content.length + filePass.length);
+  patched.set(content.subarray(0, insertAt));
+  patched.set(filePass, insertAt);
+  patched.set(content.subarray(insertAt), insertAt + filePass.length);
+  CFB.utils.cfb_add(container, "/Workbook", patched);
+  return new Uint8Array(CFB.write(container, { type: "array" }) as ArrayBuffer);
 }
 
 interface RunResult {
@@ -414,6 +444,21 @@ describe("Şifreli OOXML/XLSX", () => {
     expect(events.some((event) => event.type === "error" && event.code === "WRONG_PASSWORD")).toBe(
       true,
     );
+  });
+
+  it("BIFF8 FILEPASS şifrelemesini desteklenmiş gibi göstermez", async () => {
+    // Şifreli XLS (BIFF8 FILEPASS) bu sürümde desteklenmez; açık hata üretilmelidir.
+    const passwordProtected = withBiffFilePass(toBytes(workbookWithSheet(basicSheet()), "biff8"));
+
+    // Parola verilse de verilmese de açık "desteklenmiyor" hatası üretilir; doğru parola
+    // "parola yanlış" gibi görünmez.
+    for (const password of [undefined, "sentetik-parola"]) {
+      const { records, events } = await runXlsxRaw(passwordProtected, "sifreli.xls", password);
+      expect(records).toHaveLength(0);
+      expect(
+        events.some((event) => event.type === "error" && event.code === "ENCRYPTION_UNSUPPORTED"),
+      ).toBe(true);
+    }
   });
 
   it("şifreli OOXML dosyasını probe aşamasında tanır", async () => {

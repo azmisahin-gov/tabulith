@@ -20,7 +20,7 @@ import {
   type RecordDraft,
 } from "@tabulith/parser-core";
 import type { Cell, CellValueType, ScalarValue } from "@tabulith/record-schema";
-import { decryptOoxml, detectOoxmlEncryption } from "./encrypted.js";
+import { decryptOoxml, detectBiffFilePass, detectOoxmlEncryption } from "./encrypted.js";
 
 const ADAPTER_ID = "xlsx";
 const ADAPTER_VERSION = "0.1.0";
@@ -35,6 +35,9 @@ const CAPABILITIES: AdapterCapabilities = {
 
 const ZIP_SIGNATURE = [0x50, 0x4b, 0x03, 0x04] as const;
 const OLE_SIGNATURE = [0xd0, 0xcf, 0x11, 0xe0] as const;
+
+const BIFF_ENCRYPTION_UNSUPPORTED_DETAIL =
+  "BIFF/XLS (FILEPASS) şifrelemesi bu sürümde desteklenmiyor; şifresiz .xlsx kopyası gerekir";
 
 function startsWith(bytes: Uint8Array, signature: readonly number[]): boolean {
   return signature.every((value, index) => bytes[index] === value);
@@ -311,6 +314,8 @@ async function* parse(context: AdapterParseContext): AsyncGenerator<AdapterEvent
     const decrypted = await decryptOoxml(context.bytes, context.password);
     workbookBytes = decrypted.bytes;
     encryptionMethod = decrypted.method;
+  } else if (detectBiffFilePass(context.bytes)) {
+    throw new ParserError("ENCRYPTION_UNSUPPORTED", { detail: BIFF_ENCRYPTION_UNSUPPORTED_DETAIL });
   }
 
   const workbook = readWorkbook(context, workbookBytes);
@@ -569,6 +574,8 @@ async function preview(context: AdapterPreviewContext): Promise<HeaderPreviewRes
     }
     const decrypted = await decryptOoxml(context.bytes, context.password);
     workbookBytes = decrypted.bytes;
+  } else if (detectBiffFilePass(context.bytes)) {
+    throw new ParserError("ENCRYPTION_UNSUPPORTED", { detail: BIFF_ENCRYPTION_UNSUPPORTED_DETAIL });
   }
 
   const workbook = readWorkbook(context, workbookBytes);

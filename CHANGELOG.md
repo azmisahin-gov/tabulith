@@ -2,6 +2,28 @@
 
 Bütün önemli değişiklikler bu dosyada tutulur. Sürüm numaraları SemVer 2.0.0 izler.
 
+## 3.6.0 — 2026-12-16
+
+### Eklendi
+
+- `@tabulith/profile-vodafone-tr` 1.0.0: Vodafone TR arama dökümü (XLSX) profili. Sütun
+  başlıkları ve tarih deseni yapı raporuyla doğrulandı; TİP kod lejantı, süre biçimi, saat
+  dilimi satırı ve bildirilen kayıt sayısı satırı gelmediği için profil **yapı düzeyinde**
+  (`level: "structure"`) yayımlandı ve geçici alanlar işaretlendi.
+- Profil paketinde şifresiz ve OOXML Agile şifreli sentetik XLSX fixture'ları ile altın
+  testler; boş hücre, bilinmeyen kod, lejant/toplam satırı ve yanlış/eksik parola senaryoları.
+- `scripts/generate-encrypted-xlsx.mjs`: herhangi bir `.xlsx` dosyasını sentetik parolayla
+  OOXML Agile biçiminde şifreleyen, operatör bağımsız fixture üreticisi.
+
+### Değişti
+
+- `@tabulith/adapter-xlsx` 1.3.0: BIFF `FILEPASS` şifrelemesi dosya okunmadan algılanıyor ve
+  `ENCRYPTION_UNSUPPORTED` ile reddediliyor; doğru parola artık "parola yanlış" gibi
+  görünmüyor.
+- Geliştirici demosu iki ürün profilini listeler: Turkcell PDF (tam doğrulandı) ve Vodafone TR
+  XLSX (yapı doğrulandı).
+- `testedFormats` alanının tüketici tarafından nasıl kullanılacağı belgelendi.
+
 ## 3.5.1 — 2026-12-16
 
 ### Düzeltildi
