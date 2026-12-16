@@ -12,8 +12,10 @@ import type {
   Quality,
   RawData,
   RecordType,
+  SimilarityGroup,
   TimeInfo,
 } from "@tabulith/record-schema";
+import type { SimilarityOptions } from "./similarity.js";
 
 export interface InputSource {
   readonly fileName: string;
@@ -182,7 +184,11 @@ export interface SourceLocationDraft {
   physicalLineStart?: number | null;
   physicalLineEnd?: number | null;
   boundingBoxPt?: BoundingBox | null;
+  /** Sayfa sınırında birleştirilen parçaların kaynak konumları. */
+  fragmentLocations?: FragmentLocationDraft[];
 }
+
+export type FragmentLocationDraft = Omit<SourceLocationDraft, "fragmentLocations">;
 
 export interface RecordDraft {
   source: SourceLocationDraft;
@@ -203,7 +209,17 @@ export type AdapterEvent =
   | { type: "progress"; progress: ProgressInfo }
   | { type: "source-info"; encrypted: boolean; encryptionMethod: string | null }
   | { type: "reported-count"; count: number }
+  | { type: "profile-used"; profile: { id: string; version: string } }
   | { type: "environment"; environment: Partial<ManifestEnvironment> };
+
+/** Arşiv üyesi gibi iç içe birimler için profil çözümünde kullanılan girdi. */
+export interface ProfileResolutionInput {
+  fileName: string;
+  archiveMemberName: string | null;
+  format: FileFormat;
+}
+
+export type ProfileResolver = (input: ProfileResolutionInput) => OperatorProfile | null;
 
 export interface AdapterParseContext {
   fileName: string;
@@ -215,6 +231,8 @@ export interface AdapterParseContext {
   signal: AbortSignal;
   /** Yalnız işlem anında kullanılır; loglanmaz, saklanmaz ve manifest'e yazılmaz. */
   password?: string;
+  /** Arşiv üyesi bazında profil çözümü; verilmezse üst profil kullanılır. */
+  profileResolver?: ProfileResolver;
 }
 
 export interface HeaderPreviewColumn {
@@ -305,11 +323,18 @@ export interface ParserManifestEvent {
   manifest: Manifest;
 }
 
+/** Aynı dosya içinde bulunan tekrar/benzerlik çiftleri; `complete` olayından önce gelir. */
+export interface ParserSimilarityEvent {
+  type: "similarity";
+  groups: SimilarityGroup[];
+}
+
 export type ParserEvent =
   | ParserRecordEvent
   | ParserWarningEvent
   | ParserErrorEvent
   | ParserProgressEvent
+  | ParserSimilarityEvent
   | ParserCompleteEvent
   | ParserManifestEvent;
 
@@ -324,6 +349,10 @@ export interface ParserRunOptions {
   appVersion?: string;
   jobId?: string;
   now?: () => Date;
+  /** Arşiv üyeleri gibi iç içe birimler için profil çözümü. */
+  profileResolver?: ProfileResolver;
+  /** Benzerlik analizi ayarları. */
+  similarity?: SimilarityOptions;
 }
 
 export interface ParserRun {

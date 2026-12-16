@@ -637,3 +637,104 @@ describe("PDF bildirilen kayıt sayısı", () => {
     expect(manifest.ozet.sayim_mutabakati).toBe("farkli");
   });
 });
+
+const BOUNDARY_COLUMN_X = [40, 170, 300, 430];
+const BOUNDARY_HEADER = ["Tarih Saat", "Arayan", "Aranan", "Süre"];
+
+/** Sayfa sınırı testleri için dört sütunlu sentetik düzen; ürün profili değildir. */
+const BOUNDARY_PROFILE: OperatorProfile = {
+  ...testProfile,
+  id: "test-pdf-sinir",
+  organizationLabel: "Test PDF sayfa sınırı",
+  dateFormat: "dd/MM/yyyy",
+  timeFormat: "HH:mm:ss",
+  dateTimeFormat: "dd/MM/yyyy HH:mm:ss",
+  durationFormat: "hh:mm:ss",
+  testedFormats: ["pdf"],
+  columns: [
+    { field: "startDateTime", aliases: ["tarih saat", "tarih/saat"] },
+    { field: "caller", aliases: ["arayan"] },
+    { field: "callee", aliases: ["aranan"] },
+    { field: "duration", aliases: ["süre", "sure"] },
+  ],
+};
+
+async function makeBoundaryPdf(pages: readonly (readonly string[])[]): Promise<Uint8Array> {
+  const document = await PDFDocument.create();
+  const font = await document.embedFont(StandardFonts.Helvetica);
+  pages.forEach((rows) => {
+    const page = document.addPage([560, 800]);
+    BOUNDARY_HEADER.forEach((label, index) => {
+      page.drawText(label, { x: BOUNDARY_COLUMN_X[index] ?? 40, y: 740, size: 9, font });
+    });
+    rows.forEach((line, rowIndex) => {
+      const y = 710 - rowIndex * 20;
+      line.split("\t").forEach((value, index) => {
+        if (value === "") return;
+        page.drawText(value, { x: BOUNDARY_COLUMN_X[index] ?? 40, y, size: 9, font });
+      });
+    });
+  });
+  return document.save();
+}
+
+async function runBoundaryPdf(bytes: Uint8Array): Promise<RunResult> {
+  const parser = createParser({ adapters: [testPdfAdapter] });
+  const run = await parser.createRun({
+    input: bytesInputSource("sinir.pdf", bytes),
+    profile: BOUNDARY_PROFILE,
+    now: () => new Date("2026-02-01T00:00:00.000Z"),
+    jobId: "00000000-0000-4000-8000-000000000000",
+  });
+  const records: ExportRecord[] = [];
+  const events: ParserEvent[] = [];
+  let manifest: Manifest | null = null;
+  for await (const event of run.events()) {
+    events.push(event);
+    if (event.type === "record") records.push(toExportRecord(event.record));
+    if (event.type === "complete") manifest = event.manifest;
+  }
+  if (!manifest) throw new Error("complete olayı gelmedi");
+  return { records, manifest, events };
+}
+
+describe("PDF sayfa sınırı", () => {
+  it("tek ve çelişkisiz parçayı birleştirir, iki kaynak konumunu korur", async () => {
+    const bytes = await makeBoundaryPdf([
+      [["15/01/2024 10:00:00\t05550000001\t\t"].join("")],
+      [["\t\t05550000002\t00:02:00"].join("")],
+    ]);
+    const { records, manifest, events } = await runBoundaryPdf(bytes);
+
+    expect(records).toHaveLength(1);
+    const merged = records[0]!;
+    expect(merged.kaynak.sayfa_no).toBe(1);
+    expect(merged.taraflar.arayan_ham).toBe("05550000001");
+    expect(merged.taraflar.aranan_ham).toBe("05550000002");
+    expect(merged.sure.saniye).toBe(120);
+    expect(merged.kaynak.parca_konumlari).toHaveLength(2);
+    expect(merged.kaynak.parca_konumlari?.[1]?.sayfa_no).toBe(2);
+    expect(merged.kalite.uyari_kodlari).not.toContain("PAGE_BOUNDARY_FRAGMENT");
+    expect(manifest.ozet.sayim_mutabakati).not.toBe("farkli");
+    expect(manifest.atlanan_ogeler.some((item) => item.neden_kodu === "PAGE_BOUNDARY_MERGED")).toBe(
+      true,
+    );
+    expect(events.some((event) => event.type === "error")).toBe(false);
+  });
+
+  it("tek aday yoksa birleştirmez ve kaydı incelemeye alır", async () => {
+    const bytes = await makeBoundaryPdf([
+      [["15/01/2024 10:00:00\t05550000001\t\t"].join("")],
+      [["15/01/2024 11:00:00\t05550000003\t05550000004\t00:01:00"].join("")],
+    ]);
+    const { records, manifest } = await runBoundaryPdf(bytes);
+
+    expect(records).toHaveLength(2);
+    expect(records[0]?.kaynak.parca_konumlari).toBeUndefined();
+    expect(records[0]?.kalite.uyari_kodlari).toContain("PAGE_BOUNDARY_FRAGMENT");
+    expect(records[0]?.kalite.durum).toBe("inceleme");
+    expect(records[1]?.kalite.uyari_kodlari).not.toContain("PAGE_BOUNDARY_FRAGMENT");
+    expect(manifest.ozet.inceleme_gerektiren_kayit_sayisi).toBeGreaterThanOrEqual(1);
+    expect(manifest.ozet.sayim_mutabakati).not.toBe("farkli");
+  });
+});

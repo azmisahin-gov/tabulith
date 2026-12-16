@@ -63,6 +63,49 @@ export function createHeaderPreviewUnit(input: HeaderPreviewUnitInput): HeaderPr
 }
 
 /**
+ * Başlık önizlemesinden profil uyum puanı üretir.
+ *
+ * Puan, profilin eşlediği alanların önizlemede gerçekten bulunma oranıdır (0–1).
+ * Hiçbir başlık bulunamazsa puan 0'dır; puan bir destek iddiası değil, profil
+ * önerisi için karşılaştırma ölçüsüdür.
+ */
+export interface ProfileFitScore {
+  puan: number;
+  birimSayisi: number;
+  uyumluBirimSayisi: number;
+  eslesenAlanSayisi: number;
+  beklenenAlanSayisi: number;
+  uyariKodlari: string[];
+}
+
+export function scoreHeaderPreview(
+  preview: HeaderPreviewResult,
+  expectedFields: readonly ProfileField[],
+): ProfileFitScore {
+  const expected = [...new Set(expectedFields)];
+  const units = preview.units.filter(
+    (unit) => unit.headerRowIndex !== null && unit.headers.length > 0,
+  );
+  let best: { matched: number; fields: Set<ProfileField> } = { matched: 0, fields: new Set() };
+  for (const unit of units) {
+    const fields = new Set(unit.matchedFields);
+    const matched = expected.filter((field) => fields.has(field)).length;
+    if (matched > best.matched) best = { matched, fields };
+  }
+  const beklenen = expected.length;
+  return {
+    puan: beklenen === 0 ? 0 : best.matched / beklenen,
+    birimSayisi: preview.units.length,
+    uyumluBirimSayisi: units.filter((unit) =>
+      expected.every((field) => unit.matchedFields.includes(field)),
+    ).length,
+    eslesenAlanSayisi: best.matched,
+    beklenenAlanSayisi: beklenen,
+    uyariKodlari: [...preview.warningCodes],
+  };
+}
+
+/**
  * Tam kayıt üretmeden başlık ve sütun eşlemesini okur. Kaynak birim sayısı,
  * taranan satır ve sütun sayısı önizleme sınırlarıyla kısıtlanır.
  */

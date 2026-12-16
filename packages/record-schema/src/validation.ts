@@ -192,7 +192,7 @@ const SOURCE_KEYS = [
 
 function checkSource(value: unknown, path: string, issues: ValidationIssue[]): void {
   if (!checkObject(value, path, issues)) return;
-  checkExactKeys(value, SOURCE_KEYS, path, issues);
+  checkExactKeysWithOptional(value, SOURCE_KEYS, ["parca_konumlari"], path, issues);
   checkString(value["dosya_adi"], `${path}.dosya_adi`, issues);
   checkString(value["dosya_sha256"], `${path}.dosya_sha256`, issues);
   checkEnum(value["dosya_bicimi"], FILE_FORMATS, `${path}.dosya_bicimi`, issues);
@@ -230,6 +230,65 @@ function checkSource(value: unknown, path: string, issues: ValidationIssue[]): v
       }
     }
   }
+
+  const fragments = value["parca_konumlari"];
+  if (fragments !== undefined) {
+    if (!Array.isArray(fragments)) {
+      issues.push({ path: `${path}.parca_konumlari`, message: "dizi olmalı" });
+    } else {
+      fragments.forEach((fragment, index) => {
+        const fragmentPath = `${path}.parca_konumlari[${index}]`;
+        if (!checkObject(fragment, fragmentPath, issues)) return;
+        checkExactKeys(
+          fragment,
+          [
+            "sayfa_no",
+            "sayfa_satir_no",
+            "sayfa_adi",
+            "sayfa_sirasi",
+            "satir_no",
+            "mantiksal_kayit_no",
+            "fiziksel_satir_baslangici",
+            "fiziksel_satir_bitisi",
+            "sinir_kutusu_pt",
+          ],
+          fragmentPath,
+          issues,
+        );
+        checkIntegerOrNull(fragment["sayfa_no"], `${fragmentPath}.sayfa_no`, issues);
+        checkIntegerOrNull(fragment["sayfa_satir_no"], `${fragmentPath}.sayfa_satir_no`, issues);
+        checkStringOrNull(fragment["sayfa_adi"], `${fragmentPath}.sayfa_adi`, issues);
+        checkIntegerOrNull(fragment["sayfa_sirasi"], `${fragmentPath}.sayfa_sirasi`, issues);
+        checkIntegerOrNull(fragment["satir_no"], `${fragmentPath}.satir_no`, issues);
+        checkIntegerOrNull(
+          fragment["mantiksal_kayit_no"],
+          `${fragmentPath}.mantiksal_kayit_no`,
+          issues,
+        );
+        checkIntegerOrNull(
+          fragment["fiziksel_satir_baslangici"],
+          `${fragmentPath}.fiziksel_satir_baslangici`,
+          issues,
+        );
+        checkIntegerOrNull(
+          fragment["fiziksel_satir_bitisi"],
+          `${fragmentPath}.fiziksel_satir_bitisi`,
+          issues,
+        );
+        if (fragment["sinir_kutusu_pt"] !== null) {
+          const fragmentBox = fragment["sinir_kutusu_pt"];
+          if (checkObject(fragmentBox, `${fragmentPath}.sinir_kutusu_pt`, issues)) {
+            checkExactKeys(
+              fragmentBox,
+              ["x0", "y0", "x1", "y1"],
+              `${fragmentPath}.sinir_kutusu_pt`,
+              issues,
+            );
+          }
+        }
+      });
+    }
+  }
 }
 
 export function validateExportRecord(value: unknown): ValidationResult<ExportRecord> {
@@ -249,6 +308,7 @@ export function validateExportRecord(value: unknown): ValidationResult<ExportRec
       "sure",
       "ham_veri",
       "kalite",
+      "tekrar_grubu_id",
     ],
     ["veri_miktari"],
     "kayit",
@@ -258,6 +318,7 @@ export function validateExportRecord(value: unknown): ValidationResult<ExportRec
     issues.push({ path: "kayit.sema_surumu", message: `şema sürümü ${SCHEMA_VERSION} olmalı` });
   }
   checkString(value["kayit_id"], "kayit.kayit_id", issues);
+  checkStringOrNull(value["tekrar_grubu_id"], "kayit.tekrar_grubu_id", issues);
   if (typeof value["kayit_id"] === "string" && !/^[a-f0-9]{64}$/.test(value["kayit_id"])) {
     issues.push({ path: "kayit.kayit_id", message: "64 karakterlik küçük harf SHA-256 olmalı" });
   }
@@ -405,6 +466,8 @@ export function validateManifest(value: unknown): ValidationResult<Manifest> {
       "disa_aktarim_dili",
       "kaynak_dosya",
       "profil",
+      "profil_karmasik",
+      "kullanilan_profiller",
       "calisma_ortami",
       "ozet",
       "kaynak_birimleri",
@@ -472,6 +535,21 @@ export function validateManifest(value: unknown): ValidationResult<Manifest> {
     checkStringOrNull(profile["profil_surumu"], "manifest.profil.profil_surumu", issues);
   }
 
+  checkBoolean(value["profil_karmasik"], "manifest.profil_karmasik", issues);
+  const profileUses = value["kullanilan_profiller"];
+  if (!Array.isArray(profileUses)) {
+    issues.push({ path: "manifest.kullanilan_profiller", message: "dizi olmalı" });
+  } else {
+    profileUses.forEach((use, index) => {
+      const usePath = `manifest.kullanilan_profiller[${index}]`;
+      if (!checkObject(use, usePath, issues)) return;
+      checkExactKeys(use, ["profil_kimligi", "profil_surumu", "birim_sayisi"], usePath, issues);
+      checkString(use["profil_kimligi"], `${usePath}.profil_kimligi`, issues);
+      checkString(use["profil_surumu"], `${usePath}.profil_surumu`, issues);
+      checkIntegerOrNull(use["birim_sayisi"], `${usePath}.birim_sayisi`, issues);
+    });
+  }
+
   const environment = value["calisma_ortami"];
   if (checkObject(environment, "manifest.calisma_ortami", issues)) {
     checkExactKeys(
@@ -522,6 +600,7 @@ export function validateManifest(value: unknown): ValidationResult<Manifest> {
         "inceleme_gerektiren_kayit_sayisi",
         "reddedilen_aday_sayisi",
         "yinelenen_aday_sayisi",
+        "tekrar_grubu_sayisi",
         "atlanan_satir_sayisi",
         "hata_sayisi",
         "uyari_sayisi",

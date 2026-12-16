@@ -13,7 +13,9 @@ import {
   type ParserAdapter,
   type ParserEvent,
   type ProcessingLimits,
+  type ProfileResolver,
 } from "@tabulith/parser-core";
+import { createFormatProfileResolver } from "@tabulith/parser-core";
 import { testProfile } from "@tabulith/test-profile";
 import { toExportRecord, type ExportRecord, type Manifest } from "@tabulith/record-schema";
 import { createZipAdapter, zipAdapter } from "./adapter.js";
@@ -62,6 +64,7 @@ async function runZip(
     fileName?: string;
     password?: string;
     limits?: Partial<ProcessingLimits>;
+    profileResolver?: ProfileResolver;
   } = {},
 ): Promise<RunResult> {
   const parser = createParser({ adapters: [zipAdapter] });
@@ -72,6 +75,7 @@ async function runZip(
     jobId: "00000000-0000-4000-8000-000000000000",
     ...(options.password !== undefined ? { password: options.password } : {}),
     ...(options.limits !== undefined ? { limits: options.limits } : {}),
+    ...(options.profileResolver !== undefined ? { profileResolver: options.profileResolver } : {}),
   });
   const records: ExportRecord[] = [];
   const events: ParserEvent[] = [];
@@ -85,6 +89,35 @@ async function runZip(
 }
 
 describe("ZIP adaptörü", () => {
+  it("karışık operatörlü arşivde üye bazında profil çözer", async () => {
+    const archive = await makeZip([
+      { name: "operator-a.csv", bytes: csvFixture() },
+      { name: "operator-b.xlsx", bytes: xlsxFixture() },
+    ]);
+    const profileA = { ...testProfile, id: "profil-a", testedFormats: ["csv"] as const };
+    const profileB = { ...testProfile, id: "profil-b", testedFormats: ["xlsx"] as const };
+    const resolver = createFormatProfileResolver([profileA, profileB]);
+    const { manifest, records } = await runZip(archive, { profileResolver: resolver });
+
+    expect(records.length).toBeGreaterThan(0);
+    expect(manifest?.profil_karmasik).toBe(true);
+    expect(manifest?.kullanilan_profiller.map((use) => use.profil_kimligi).sort()).toEqual([
+      "profil-a",
+      "profil-b",
+    ]);
+    expect(manifest?.kaynak_birimleri.map((unit) => unit.profil_kimligi).sort()).toEqual([
+      "profil-a",
+      "profil-b",
+    ]);
+  });
+
+  it("tek profilli arşivde karışık profil bildirmez", async () => {
+    const archive = await makeZip([{ name: "kayitlar/temel.csv", bytes: csvFixture() }]);
+    const { manifest } = await runZip(archive);
+    expect(manifest?.profil_karmasik).toBe(false);
+    expect(manifest?.kullanilan_profiller).toHaveLength(1);
+  });
+
   it("CSV üyesini kaynak konumu ve muhasebe ile işler", async () => {
     const archive = await makeZip([{ name: "kayitlar/temel.csv", bytes: csvFixture() }]);
     const { records, manifest } = await runZip(archive);

@@ -1039,7 +1039,42 @@ Profil değişikliği sürüm artışıyla yayımlanır. Daha önce üretilen ma
 - Farklı dosyalar arasında tekrar temizliği yapılmaz.
 - Benzer telefon/tarih/süreye göre kayıt birleştirilmez.
 - PDF sayfa bölünmesi dışında kayıt birleştirme varsayılan olarak kapalıdır.
-- PDF parça birleştirme yalnız tek ve çelişkisiz aday varsa yapılır; birleştirilen parçaların bütün kaynak konumları izlenebilir olmalıdır.
+- PDF parça birleştirme yalnız tek ve çelişkisiz aday varsa yapılır; birleştirilen parçaların bütün kaynak konumları izlenebilir olmalıdır (`kaynak.parca_konumlari`).
+- Birleştirilen parçanın devam satırı kaynak muhasebesinde `PAGE_BOUNDARY_MERGED` nedeniyle atlanan satır olarak sayılır; sessiz kayıp oluşmaz.
+- Birleştirme için tek ve çelişkisiz aday yoksa kayıt birleştirilmez ve `PAGE_BOUNDARY_FRAGMENT` ile incelemeye alınır.
+
+### 27.1 Tekrar/benzerlik taksonomisi
+
+Aynı dosya içindeki kayıtlar için aşağıdaki kodlar üretilir. Her kod bir çifti (A/B) işaret eder;
+kayıtlar silinmez. Kodlar `tekrar_grubu_id` ile gruplanır ve çiftin iki tarafı da aynı gruba girer.
+
+| Kod                            | Anlam                                                             | Önem  | Engelleyici |
+| ------------------------------ | ----------------------------------------------------------------- | ----- | ----------- |
+| `DUPLICATE_ROW`                | Tür, yön, taraflar, zaman, süre ve veri miktarı birebir aynı      | bilgi | hayır       |
+| `SAME_TIME_DIFFERENT_PARTY`    | Aynı zaman, tür ve yön; taraflardan biri farklı                   | bilgi | hayır       |
+| `SAME_TIME_DIFFERENT_DURATION` | Aynı zaman, tür, yön ve taraflar; süre veya veri miktarı farklı   | uyarı | hayır       |
+| `NEAR_DUPLICATE_ROW`           | Zaman toleransı (varsayılan 60 sn) içinde aynı taraf ve süre      | uyarı | hayır       |
+| `RAPID_REPEAT`                 | Aynı taraflarla kısa aralıkla (varsayılan 60 sn) yineleme         | bilgi | hayır       |
+| `OVERLAPPING_CALL`             | İki sesli aramanın süre aralıkları çakışıyor                      | bilgi | hayır       |
+| `PAGE_BOUNDARY_FRAGMENT`       | Sayfa/çalışma sayfası sınırında bölünmüş, birleştirilemeyen parça | uyarı | evet        |
+
+- Kodların hiçbiri kaydı silmez veya birleştirmez; yalnız işaretler.
+- `PAGE_BOUNDARY_FRAGMENT` dışındaki kodlar kaydı `inceleme` durumuna taşımaz. Bu ayrım,
+  akış tabanlı işlemede manifest sayımlarının kayıtlarla tutarlı kalmasını sağlar.
+- Benzerlik çiftleri `complete` olayından önce `similarity` olayıyla bildirilir; her grupta
+  eşleşen ve farklı alanlar ile zaman farkı yer alır.
+- Farklı dosyalar ve farklı çalışma sayfaları arasında benzerlik karşılaştırması yapılmaz.
+
+### 27.2 Dosya bazında profil
+
+- Bir işte birden fazla dosya varsa her dosya kendi profiliyle işlenir (`ExamFile.profil_id`).
+- Seçili profilin biçimini desteklemediği dosya tüm işi durdurmaz; yalnız o dosya işlenmez ve
+  manifestte dosya düzeyinde hata olarak raporlanır.
+- Arşiv (ZIP) içindeki üyeler biçim bazlı profil çözümüyle ayrı ayrı eşlenebilir. Aynı dosyada
+  birden fazla profil kullanıldıysa manifest `profil_karmasik: true` ve `kullanilan_profiller`
+  listesini taşır; her kaynak birimi kendi profil kimliğini yazar.
+- Manifestler dosya bazında üretilip tek manifestte birleştirilir; kaynak dosya listesi tüm
+  dosyaları içerir.
 
 Her kaynak birimi (CSV dosyası, Excel sheet, PDF page, archive member) için şu sınıflar sayılır:
 

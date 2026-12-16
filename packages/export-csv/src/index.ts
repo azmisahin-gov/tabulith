@@ -49,6 +49,7 @@ export const CSV_COLUMNS = [
   "ham_veri.hucreler",
   "kalite.durum",
   "kalite.uyari_kodlari",
+  "tekrar_grubu_id",
 ] as const;
 
 export type CsvDelimiter = "," | ";" | "\t" | "|";

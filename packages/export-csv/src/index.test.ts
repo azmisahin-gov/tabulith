@@ -48,6 +48,7 @@ function sample(overrides: Partial<ExportRecord> = {}): ExportRecord {
     sure: { ham: "00:00:00", saniye: 0 },
     ham_veri: { cikarilan_satir: "=cmd|' /C calc'!A0", hucreler: null },
     kalite: { durum: "inceleme", uyari_kodlari: ["TIMEZONE_ASSUMED"] },
+    tekrar_grubu_id: null,
     ...overrides,
   };
 }

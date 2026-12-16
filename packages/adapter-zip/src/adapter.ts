@@ -286,10 +286,17 @@ async function* parseArchive(
         fileFormat: detected.format,
         fileSha256: memberSha256,
         bytes: memberBytes,
+        profile:
+          context.profileResolver?.({
+            fileName: entry.filename,
+            archiveMemberName: memberPath,
+            format: detected.format,
+          }) ?? context.profile,
       };
 
       let currentUnitName = memberPath;
       let unitStarted = false;
+      let profileEmitted = false;
       try {
         for await (const event of detected.adapter.parse(innerContext)) {
           switch (event.type) {
@@ -304,6 +311,16 @@ async function* parseArchive(
                   name: currentUnitName,
                 },
               };
+              if (!profileEmitted && innerContext.profile) {
+                profileEmitted = true;
+                yield {
+                  type: "profile-used",
+                  profile: {
+                    id: innerContext.profile.id,
+                    version: innerContext.profile.version,
+                  },
+                };
+              }
               break;
             }
             case "record": {
@@ -350,6 +367,7 @@ async function* parseArchive(
             }
             case "progress":
             case "source-info":
+            case "profile-used":
               break;
           }
         }

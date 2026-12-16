@@ -606,3 +606,55 @@ describe("Sürüm bildirimi", () => {
     expect(PARSER_VERSION).toBe(manifest.version);
   });
 });
+
+describe("tekrar/benzerlik olayı", () => {
+  it("birebir tekrar ve aynı zaman farklı taraf çiftlerini bildirir", async () => {
+    const events = await collect(
+      fakeAdapter([
+        { type: "unit-start", unit: unit(4) },
+        { type: "record", record: draft({ source: { logicalRecordNumber: 2 } }) },
+        { type: "record", record: draft({ source: { logicalRecordNumber: 3 } }) },
+        {
+          type: "record",
+          record: draft({
+            source: { logicalRecordNumber: 4 },
+            parties: {
+              rawCaller: "0555 111 22 33",
+              rawCallee: "0555 444 55 66",
+              callerE164: "+905551112233",
+              calleeE164: "+905554445566",
+            },
+          }),
+        },
+        {
+          type: "record",
+          record: draft({
+            source: { logicalRecordNumber: 5 },
+            parties: {
+              rawCaller: "0555 111 22 33",
+              rawCallee: "0555 777 88 99",
+              callerE164: "+905551112233",
+              calleeE164: "+905557778899",
+            },
+          }),
+        },
+      ]),
+    );
+
+    const similarity = events.find((event) => event.type === "similarity");
+    expect(similarity).toBeDefined();
+    if (similarity?.type !== "similarity") throw new Error("benzerlik olayı yok");
+    const codes = similarity.groups.map((group) => group.kod);
+    expect(codes.filter((code) => code === "DUPLICATE_ROW")).toHaveLength(1);
+    expect(codes.filter((code) => code === "SAME_TIME_DIFFERENT_PARTY").length).toBeGreaterThan(0);
+
+    const complete = events.find((event) => event.type === "complete");
+    if (complete?.type !== "complete") throw new Error("complete olayı yok");
+    expect(complete.manifest.ozet.tekrar_grubu_sayisi).toBe(similarity.groups.length);
+    expect(complete.manifest.uyari_kodlari).toEqual(
+      expect.arrayContaining(["DUPLICATE_ROW", "SAME_TIME_DIFFERENT_PARTY"]),
+    );
+    // Benzerlik kodları engelleyici değildir: kayıtlar incelemeye alınmaz.
+    expect(complete.manifest.ozet.inceleme_gerektiren_kayit_sayisi).toBe(0);
+  });
+});

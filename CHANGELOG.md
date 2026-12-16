@@ -2,6 +2,36 @@
 
 Bütün önemli değişiklikler bu dosyada tutulur. Sürüm numaraları SemVer 2.0.0 izler.
 
+## 3.9.0 — 2026-12-16
+
+### Eklendi
+
+- **Çoklu profil.** `ParserRunOptions.profileResolver` ve `createFormatProfileResolver()`
+  ile arşiv üyeleri biçim bazında farklı profillerle işlenebilir. Manifest
+  `profil_karmasik` ve `kullanilan_profiller` alanlarını taşır; her kaynak birimi kendi
+  profil kimliğini yazar.
+- **Tekrar/benzerlik taksonomisi.** `SAME_TIME_DIFFERENT_PARTY`,
+  `SAME_TIME_DIFFERENT_DURATION`, `NEAR_DUPLICATE_ROW`, `RAPID_REPEAT`,
+  `OVERLAPPING_CALL` ve `PAGE_BOUNDARY_FRAGMENT` kodları eklendi. Her kod için Türkçe
+  açıklama, öneri, önem ve engelleyici kararı `SIMILARITY_CATALOG` içinde tanımlıdır.
+  `parser-core` çiftleri `similarity` olayıyla bildirir; `analyzeSimilarity()` ve
+  `applySimilarityGroups()` dışa açıldı.
+- **`tekrar_grubu_id`.** Kayıtlar ve dışa aktarma modeli tekrar grubu kimliği taşır;
+  çiftin iki tarafı da gruplanır.
+- **PDF sayfa sınırı birleştirmesi.** Tek ve çelişkisiz aday birleştirilir; bütün kaynak
+  konumları `kaynak.parca_konumlari` ile korunur, devam satırı muhasebede
+  `PAGE_BOUNDARY_MERGED` olarak sayılır. Belirsiz parça `PAGE_BOUNDARY_FRAGMENT` ile
+  incelemeye alınır.
+- **`scoreHeaderPreview()`.** Başlık önizlemesinden profil uyum puanı üretir.
+
+### Değişti
+
+- Dışa aktarma şeması `1.3.0`, manifest sürümü `1.3.0`. `ExportRecord.tekrar_grubu_id`
+  zorunlu (null olabilir); `kaynak.parca_konumlari` isteğe bağlı.
+- `ManifestSummary.tekrar_grubu_sayisi` eklendi.
+- Paketler: `record-schema` 1.5.0, `parser-core` 1.8.0, `adapter-pdf` 1.4.0,
+  `adapter-zip` 1.2.0, `worker-protocol` 1.2.0, `validation` 1.1.0.
+
 ## 3.8.2 — 2026-12-16
 
 ### Düzeltildi

@@ -787,6 +787,141 @@ async function* parseWithTask(
   }
 }
 
+/**
+ * Sayfa sınırında bölünmüş kayıtlar için ara durum. Kayıt, sonraki sayfanın ilk
+ * adayı görülene kadar bekletilir; böylece birleştirme kararı tek ve çelişkisiz
+ * adaya göre verilir.
+ */
+interface PendingPageRecord {
+  draft: RecordDraft;
+  values: string[];
+  line: PdfLine;
+  pageNumber: number;
+  lineIndex: number;
+  columnMap: Map<ProfileField, number>;
+  forceReview: boolean;
+}
+
+function hasField(
+  values: readonly string[],
+  columnMap: Map<ProfileField, number>,
+  field: ProfileField,
+): boolean {
+  const index = columnMap.get(field);
+  if (index === undefined) return false;
+  return (values[index] ?? "").trim() !== "";
+}
+
+function hasDateTimeValue(
+  values: readonly string[],
+  columnMap: Map<ProfileField, number>,
+): boolean {
+  return (
+    hasField(values, columnMap, "startDateTime") ||
+    hasField(values, columnMap, "startDate") ||
+    hasField(values, columnMap, "startTime")
+  );
+}
+
+/** Tarih/saat veya taraflardan biri eksikse satır bölünmüş parça olabilir. */
+function isIncompleteRecord(
+  values: readonly string[],
+  columnMap: Map<ProfileField, number>,
+): boolean {
+  if (!hasDateTimeValue(values, columnMap)) return true;
+  const hasCaller = hasField(values, columnMap, "caller");
+  const hasCallee = hasField(values, columnMap, "callee");
+  if (!hasCaller && !hasCallee) return true;
+  return hasCaller !== hasCallee;
+}
+
+type MergeDecision =
+  { status: "merged"; values: string[] } | { status: "conflict" } | { status: "none" };
+
+/**
+ * Bekleyen kayıt ile sonraki sayfanın ilk adayını birleştirir.
+ *
+ * Birleştirme yalnız şu durumda yapılır: bekleyen kayıt tarih/saat taşıyor ancak
+ * taraf veya süre eksik, sonraki satır tarih/saat taşımıyor ve eksik alanı
+ * tamamlıyor, iki satırın dolu alanları çelişmiyor. Aksi hâlde birleştirme
+ * yapılmaz; çelişki varsa karar "conflict" olur ve kayıt incelemeye alınır.
+ */
+function mergePageFragments(
+  pending: PendingPageRecord,
+  nextValues: readonly string[],
+  nextColumnMap: Map<ProfileField, number>,
+): MergeDecision {
+  if (hasDateTimeValue(nextValues, nextColumnMap)) return { status: "none" };
+  if (!hasDateTimeValue(pending.values, pending.columnMap)) return { status: "none" };
+
+  const pendingMissingParty =
+    !hasField(pending.values, pending.columnMap, "caller") &&
+    !hasField(pending.values, pending.columnMap, "callee");
+  const pendingMissingDuration = !hasField(pending.values, pending.columnMap, "duration");
+  if (!pendingMissingParty && !pendingMissingDuration) return { status: "none" };
+
+  const nextHasData =
+    hasField(nextValues, nextColumnMap, "caller") ||
+    hasField(nextValues, nextColumnMap, "callee") ||
+    hasField(nextValues, nextColumnMap, "duration");
+  if (!nextHasData) return { status: "none" };
+
+  const width = Math.max(pending.values.length, nextValues.length);
+  const merged: string[] = [];
+  for (let index = 0; index < width; index += 1) {
+    const left = (pending.values[index] ?? "").trim();
+    const right = (nextValues[index] ?? "").trim();
+    if (left !== "" && right !== "" && left !== right) return { status: "conflict" };
+    merged.push(left !== "" ? pending.values[index]! : (nextValues[index] ?? ""));
+  }
+
+  const hasParty =
+    hasField(merged, pending.columnMap, "caller") || hasField(merged, pending.columnMap, "callee");
+  if (!hasDateTimeValue(merged, pending.columnMap) || !hasParty) {
+    return { status: "conflict" };
+  }
+  return { status: "merged", values: merged };
+}
+
+function addRecordWarning(draft: RecordDraft, code: string): RecordDraft {
+  if (draft.quality.warningCodes.includes(code)) return draft;
+  return {
+    ...draft,
+    quality: {
+      ...draft.quality,
+      warningCodes: [...draft.quality.warningCodes, code],
+    },
+  };
+}
+
+/**
+ * Sayfanın kayıt üretebilecek ilk satırını bulur. Başlık, altbilgi, açıklama ve
+ * bildirilen sayı satırları atlanır; böylece sınır karşılaştırması gerçek veri
+ * satırıyla yapılır.
+ */
+function firstCandidateLine(
+  lines: readonly PdfLine[],
+  header: PdfHeader,
+  profile: NonNullable<AdapterParseContext["profile"]>,
+  boundaries: ReturnType<typeof columnBoundaries>,
+): { index: number; values: string[] } | null {
+  for (let index = 0; index < lines.length; index += 1) {
+    const line = lines[index];
+    if (!line) continue;
+    if (index <= header.lineIndex) continue;
+    if (readReportedCount(line.text, profile.reportedCountLabel) !== null) continue;
+    if (isPageFooter(line.text)) continue;
+    if (isInfoOrLegendLine(line.text)) continue;
+    const mapped = lineToCells(line, header.columns, boundaries);
+    const values = alignValues(mapped.values, header.columnMap);
+    if (isFooterCells(values, header.columnMap, profile.footerPatterns, header.columns.length)) {
+      continue;
+    }
+    return { index, values };
+  }
+  return null;
+}
+
 async function* parseDocument(
   context: AdapterParseContext,
   pdf: PDFDocumentProxy,
@@ -825,6 +960,7 @@ async function* parseDocument(
   let ocrPagesUsed = 0;
   let ocrEnvironmentSent = false;
   let reportedCountEmitted = false;
+  let pending: PendingPageRecord | null = null;
   const carriedHeaders: PdfHeader[] = [];
 
   for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber += 1) {
@@ -916,6 +1052,92 @@ async function* parseDocument(
       }
     }
 
+    // Başlık, kayıt üretilmeden önce çözülür: sayfa sınırı karşılaştırması
+    // sonraki sayfanın ilk aday satırını gerektirir.
+    let header = lines.length > 0 ? findHeader(lines, context.profile) : null;
+    const previousHeader = carriedHeaders[0];
+    if (!header && previousHeader !== undefined) {
+      header = {
+        lineIndex: -1,
+        columns: previousHeader.columns,
+        columnMap: previousHeader.columnMap,
+        ambiguous: previousHeader.ambiguous,
+        ambiguousFields: previousHeader.ambiguousFields,
+      };
+    }
+    if (header && header.lineIndex >= 0) {
+      carriedHeaders[0] = header;
+    }
+    const boundaries = header ? columnBoundaries(header.columns) : null;
+
+    // Önceki sayfadan bekleyen kayıt bu sayfanın ilk adayıyla karşılaştırılır.
+    // Bekleyen kayıt hâlâ önceki sayfanın birimine aittir; bu yüzden bu sayfanın
+    // unit-start olayından önce yayınlanır.
+    let mergedSkipIndex: number | null = null;
+    let fragmentIndex: number | null = null;
+    if (pending) {
+      const first =
+        header && boundaries
+          ? firstCandidateLine(lines, header, context.profile, boundaries)
+          : null;
+      const pendingIncomplete = isIncompleteRecord(pending.values, pending.columnMap);
+      if (first && header && pending.pageNumber === pageNumber - 1) {
+        const decision = mergePageFragments(pending, first.values, header.columnMap);
+        if (decision.status === "merged") {
+          const merged = buildDraft(
+            decision.values,
+            pending.line,
+            pending.pageNumber,
+            pending.lineIndex + 1,
+            pending.columnMap,
+            context.profile,
+            pending.draft.quality.warningCodes,
+            pending.forceReview,
+          );
+          const nextLine = lines[first.index];
+          merged.source.fragmentLocations = [
+            pending.draft.source,
+            {
+              pageNumber,
+              pageLineNumber: first.index + 1,
+              boundingBoxPt: nextLine?.bbox ?? null,
+            },
+          ];
+          merged.rawData = {
+            ...merged.rawData,
+            extractedLine: [pending.line.text, nextLine?.text ?? ""]
+              .filter((text) => text.trim() !== "")
+              .join(" "),
+          };
+          yield { type: "record", record: merged };
+          mergedSkipIndex = first.index;
+        } else if (decision.status === "conflict") {
+          yield {
+            type: "record",
+            record: pendingIncomplete
+              ? addRecordWarning(pending.draft, "PAGE_BOUNDARY_FRAGMENT")
+              : pending.draft,
+          };
+          fragmentIndex = first.index;
+        } else if (pendingIncomplete) {
+          yield {
+            type: "record",
+            record: addRecordWarning(pending.draft, "PAGE_BOUNDARY_FRAGMENT"),
+          };
+        } else {
+          yield { type: "record", record: pending.draft };
+        }
+      } else {
+        yield {
+          type: "record",
+          record: pendingIncomplete
+            ? addRecordWarning(pending.draft, "PAGE_BOUNDARY_FRAGMENT")
+            : pending.draft,
+        };
+      }
+      pending = null;
+    }
+
     yield {
       type: "unit-start",
       unit: {
@@ -947,20 +1169,6 @@ async function* parseDocument(
       continue;
     }
 
-    let header = findHeader(lines, context.profile);
-    const previousHeader = carriedHeaders[0];
-    if (!header && previousHeader !== undefined) {
-      header = {
-        lineIndex: -1,
-        columns: previousHeader.columns,
-        columnMap: previousHeader.columnMap,
-        ambiguous: previousHeader.ambiguous,
-        ambiguousFields: previousHeader.ambiguousFields,
-      };
-    }
-    if (header && header.lineIndex >= 0) {
-      carriedHeaders[0] = header;
-    }
     if (!header) {
       yield {
         type: "warning",
@@ -990,7 +1198,7 @@ async function* parseDocument(
       (header.columnMap.has("startDate") && header.columnMap.has("startTime"));
     const hasParty = header.columnMap.has("caller") || header.columnMap.has("callee");
     if (!hasDateTime || !hasParty) baseWarnings.push("COLUMN_MISSING");
-    const boundaries = columnBoundaries(header.columns);
+    const pageBoundaries = boundaries ?? columnBoundaries(header.columns);
 
     for (let index = 0; index < lines.length; index += 1) {
       if (context.signal.aborted) {
@@ -999,6 +1207,19 @@ async function* parseDocument(
       const line = lines[index];
       if (!line) continue;
       const location = `satır ${index + 1}`;
+
+      if (mergedSkipIndex !== null && index === mergedSkipIndex) {
+        yield {
+          type: "skip",
+          skip: {
+            unitName,
+            location,
+            category: "skipped",
+            reasonCode: "PAGE_BOUNDARY_MERGED",
+          },
+        };
+        continue;
+      }
 
       const reportedCount = readReportedCount(line.text, context.profile.reportedCountLabel);
       if (reportedCount !== null) {
@@ -1042,7 +1263,7 @@ async function* parseDocument(
         continue;
       }
 
-      const mapped = lineToCells(line, header.columns, boundaries);
+      const mapped = lineToCells(line, header.columns, pageBoundaries);
       const values = alignValues(mapped.values, header.columnMap);
       if (
         isFooterCells(
@@ -1068,23 +1289,49 @@ async function* parseDocument(
 
       const warnings = [...baseWarnings];
       if (mapped.uncertain) warnings.push("PDF_COLUMN_UNCERTAIN");
+      if (fragmentIndex !== null && index === fragmentIndex) {
+        warnings.push("PAGE_BOUNDARY_FRAGMENT");
+      }
 
-      yield {
-        type: "record",
-        record: buildDraft(
-          values,
-          line,
-          pageNumber,
-          index + 1,
-          header.columnMap,
-          context.profile,
-          warnings,
-          ocrUsed,
-        ),
+      const draft = buildDraft(
+        values,
+        line,
+        pageNumber,
+        index + 1,
+        header.columnMap,
+        context.profile,
+        warnings,
+        ocrUsed,
+      );
+      // Kayıt, sonraki sayfanın ilk adayı görülene kadar bekletilir; böylece
+      // sayfa sınırında bölünmüş kayıt yalnız tek ve çelişkisiz adayla birleşir.
+      if (pending) {
+        yield { type: "record", record: pending.draft };
+      }
+      pending = {
+        draft,
+        values,
+        line,
+        pageNumber,
+        lineIndex: index,
+        columnMap: header.columnMap,
+        forceReview: ocrUsed,
       };
     }
 
     yield progressEvent(context, pageNumber, pdf.numPages);
+  }
+
+  if (pending) {
+    // Belgenin sonundaki kayıt için yalnız tarih/saat eksikliği kesin parça sayılır;
+    // tek taraflı kayıtlar (veri oturumu gibi) yanlış işaretlenmez.
+    const incomplete = !hasDateTimeValue(pending.values, pending.columnMap);
+    yield {
+      type: "record",
+      record: incomplete
+        ? addRecordWarning(pending.draft, "PAGE_BOUNDARY_FRAGMENT")
+        : pending.draft,
+    };
   }
 }
 

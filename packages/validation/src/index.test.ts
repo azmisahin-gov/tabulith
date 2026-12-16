@@ -48,6 +48,8 @@ function manifest(overrides: Partial<Manifest> = {}): Manifest {
       sifreleme_yontemi: null,
     },
     profil: { profil_kimligi: "test", profil_surumu: "1.0.0" },
+    profil_karmasik: false,
+    kullanilan_profiller: [],
     calisma_ortami: {
       isleme_yontemi: "yerel_tarayici",
       ocr_motoru: null,
@@ -62,6 +64,7 @@ function manifest(overrides: Partial<Manifest> = {}): Manifest {
       inceleme_gerektiren_kayit_sayisi: 0,
       reddedilen_aday_sayisi: 0,
       yinelenen_aday_sayisi: 0,
+      tekrar_grubu_sayisi: 0,
       atlanan_satir_sayisi: 1,
       hata_sayisi: 0,
       uyari_sayisi: 0,

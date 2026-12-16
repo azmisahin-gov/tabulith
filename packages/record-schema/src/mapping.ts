@@ -109,6 +109,21 @@ export function toExportRecord(record: InternalRecord): ExportRecord {
       fiziksel_satir_baslangici: record.source.physicalLineStart,
       fiziksel_satir_bitisi: record.source.physicalLineEnd,
       sinir_kutusu_pt: record.source.boundingBoxPt,
+      ...(record.source.fragmentLocations && record.source.fragmentLocations.length > 0
+        ? {
+            parca_konumlari: record.source.fragmentLocations.map((fragment) => ({
+              sayfa_no: fragment.pageNumber ?? null,
+              sayfa_satir_no: fragment.pageLineNumber ?? null,
+              sayfa_adi: fragment.sheetName ?? null,
+              sayfa_sirasi: fragment.sheetIndex ?? null,
+              satir_no: fragment.rowNumber ?? null,
+              mantiksal_kayit_no: fragment.logicalRecordNumber ?? null,
+              fiziksel_satir_baslangici: fragment.physicalLineStart ?? null,
+              fiziksel_satir_bitisi: fragment.physicalLineEnd ?? null,
+              sinir_kutusu_pt: fragment.boundingBoxPt ?? null,
+            })),
+          }
+        : {}),
     },
     siniflandirma: {
       ham_tip_kodu: record.classification.rawTypeCode,
@@ -143,6 +158,7 @@ export function toExportRecord(record: InternalRecord): ExportRecord {
       durum: QUALITY_MAP[record.quality.status],
       uyari_kodlari: [...record.quality.warningCodes],
     },
+    tekrar_grubu_id: record.tekrarGrubuId,
   };
   if (record.dataVolume !== null) {
     exported.veri_miktari = mapDataVolume(record.dataVolume);

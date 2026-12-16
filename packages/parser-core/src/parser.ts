@@ -23,6 +23,7 @@ import { buildRecordId, sha256Hex } from "./hashing.js";
 import { resolveLimits } from "./limits.js";
 import { buildManifest } from "./manifest.js";
 import { previewSource } from "./preview.js";
+import { analyzeSimilarity, similarityRecordFrom, type SimilarityRecord } from "./similarity.js";
 import type {
   AdapterEvent,
   AdapterParseContext,
@@ -32,6 +33,7 @@ import type {
   ParserErrorEvent,
   ParserEvent,
   ParserRun,
+  OperatorProfile,
   ParserRunOptions,
   ProcessingLimits,
   ProbeResult,
@@ -39,7 +41,7 @@ import type {
   SkipCategory,
 } from "./types.js";
 
-export const PARSER_VERSION = "1.7.0";
+export const PARSER_VERSION = "1.8.0";
 export const DEFAULT_APP_VERSION = "1.0.0";
 
 const KNOWN_EXTENSIONS: Record<string, FileFormat> = {
@@ -104,6 +106,7 @@ function sourceFromDraft(
   fileSha256: string,
   fileFormat: FileFormat,
 ): SourceLocation {
+  const fragments = draft.source.fragmentLocations ?? [];
   return {
     fileName,
     fileSha256,
@@ -121,6 +124,21 @@ function sourceFromDraft(
     physicalLineStart: draft.source.physicalLineStart ?? null,
     physicalLineEnd: draft.source.physicalLineEnd ?? null,
     boundingBoxPt: draft.source.boundingBoxPt ?? null,
+    ...(fragments.length > 0
+      ? {
+          fragmentLocations: fragments.map((fragment) => ({
+            pageNumber: fragment.pageNumber ?? null,
+            pageLineNumber: fragment.pageLineNumber ?? null,
+            sheetName: fragment.sheetName ?? null,
+            sheetIndex: fragment.sheetIndex ?? null,
+            rowNumber: fragment.rowNumber ?? null,
+            logicalRecordNumber: fragment.logicalRecordNumber ?? null,
+            physicalLineStart: fragment.physicalLineStart ?? null,
+            physicalLineEnd: fragment.physicalLineEnd ?? null,
+            boundingBoxPt: fragment.boundingBoxPt ?? null,
+          })),
+        }
+      : {}),
   };
 }
 
@@ -190,7 +208,10 @@ function createRun(
       let bilgiSayisi = 0;
       let engelleyiciUyariSayisi = 0;
       let yinelenenAdaySayisi = 0;
+      let tekrarGrubuSayisi = 0;
       const duplicateKeys = new Map<string, number>();
+      const similarityRecords: SimilarityRecord[] = [];
+      const profileUnitCounts = new Map<string, { version: string; count: number }>();
 
       const addWarning = (
         code: string,
@@ -350,6 +371,9 @@ function createRun(
         profile,
         signal,
         ...(options.password !== undefined ? { password: options.password } : {}),
+        ...(options.profileResolver !== undefined
+          ? { profileResolver: options.profileResolver }
+          : {}),
       };
 
       let sourceInfo: { encrypted: boolean; encryptionMethod: string | null } = {
@@ -380,6 +404,14 @@ function createRun(
           events.push(event);
         }
         units.push(currentUnit.finish(currentUnitStartedAt, now().toISOString()));
+        const finished = units.at(-1);
+        if (finished?.profil_kimligi) {
+          const existing = profileUnitCounts.get(finished.profil_kimligi);
+          profileUnitCounts.set(finished.profil_kimligi, {
+            version: finished.profil_surumu ?? existing?.version ?? "",
+            count: (existing?.count ?? 0) + 1,
+          });
+        }
         currentUnit = null;
         return events;
       };
@@ -407,6 +439,12 @@ function createRun(
           bilgiSayisi,
           engelleyiciUyariSayisi,
           yinelenenAdaySayisi,
+          tekrarGrubuSayisi,
+          profileUses: [...profileUnitCounts.entries()].map(([id, entry]) => ({
+            profil_kimligi: id,
+            profil_surumu: entry.version,
+            birim_sayisi: entry.count,
+          })),
           accountingIssues,
           reportedRecordCount,
           reportedCountScope: reportedRecordCount === null ? "unknown" : "known",
@@ -438,6 +476,8 @@ function createRun(
         addWarning,
         skippedItems,
         duplicateKeys,
+        defaultProfile: profile,
+        similarityRecords,
         incrementDuplicateCount: () => {
           yinelenenAdaySayisi += 1;
         },
@@ -514,6 +554,23 @@ function createRun(
         yield event;
       }
 
+      // Benzerlik analizi kayıt akışı bittikten sonra yapılır: bir çiftin iki tarafı
+      // da aynı anda değerlendirilir. Kodlar engelleyici olmadığı için kalite durumu
+      // ve manifest sayımları değişmez.
+      const groups = analyzeSimilarity(similarityRecords, options.similarity ?? {});
+      tekrarGrubuSayisi = groups.length;
+      for (const code of new Set(groups.map((group) => group.kod))) {
+        if (!warningCodes.has(code)) {
+          warningCodes.add(code);
+          warningCount += 1;
+          if (isBlockingWarning(code)) engelleyiciUyariSayisi += 1;
+          else bilgiSayisi += 1;
+        }
+      }
+      if (groups.length > 0) {
+        yield { type: "similarity", groups };
+      }
+
       yield { type: "complete", manifest: buildManifestSnapshot() };
     },
   };
@@ -533,6 +590,9 @@ interface HandleContext {
   addWarning: (code: string, unitName: string | null, location: string | null) => ParserEvent;
   skippedItems: SkippedItem[];
   duplicateKeys: Map<string, number>;
+  /** Birim başlangıcında varsayılan profil; arşiv üyeleri kendi profilini bildirir. */
+  defaultProfile: OperatorProfile | null;
+  similarityRecords: SimilarityRecord[];
   incrementDuplicateCount: () => void;
   setSourceInfo: (info: { encrypted: boolean; encryptionMethod: string | null }) => void;
   setEnvironment: (info: Partial<ManifestEnvironment>) => void;
@@ -546,7 +606,9 @@ async function handleAdapterEvent(
   switch (event.type) {
     case "unit-start": {
       const events: ParserEvent[] = [...context.finalizeUnit()];
-      context.setCurrentUnit(new UnitAccounting(event.unit));
+      const unit = new UnitAccounting(event.unit);
+      if (context.defaultProfile) unit.markProfile(context.defaultProfile);
+      context.setCurrentUnit(unit);
       return events;
     }
     case "record": {
@@ -620,7 +682,24 @@ async function handleAdapterEvent(
           status: quality.status,
           warningCodes: quality.warnings,
         },
+        tekrarGrubuId: null,
       };
+
+      context.similarityRecords.push(
+        similarityRecordFrom(
+          {
+            recordId,
+            classification: record.classification,
+            parties: record.parties,
+            time: record.time,
+            duration: record.duration,
+            dataVolume: record.dataVolume,
+            source: record.source,
+          },
+          fingerprint,
+          context.similarityRecords.length,
+        ),
+      );
 
       const validation = validateExportRecord(toExportRecord(record));
       if (!validation.ok) {
@@ -665,6 +744,11 @@ async function handleAdapterEvent(
     }
     case "reported-count": {
       context.setReportedRecordCount(event.count);
+      return [];
+    }
+    case "profile-used": {
+      const unit = context.currentUnit();
+      if (unit) unit.markProfile(event.profile);
       return [];
     }
     case "environment": {

@@ -1,5 +1,5 @@
-export const SCHEMA_VERSION = "1.2.0";
-export const MANIFEST_VERSION = "1.2.0";
+export const SCHEMA_VERSION = "1.3.0";
+export const MANIFEST_VERSION = "1.3.0";
 export const EXPORT_LANGUAGE = "tr-TR";
 
 export const FILE_FORMATS = ["csv", "xlsx", "xls", "pdf", "zip"] as const;
@@ -51,6 +51,21 @@ export interface SourceLocation {
   archiveMemberName: string | null;
   archiveMemberFormat: FileFormat | null;
   archiveMemberSha256: string | null;
+  pageNumber: number | null;
+  pageLineNumber: number | null;
+  sheetName: string | null;
+  sheetIndex: number | null;
+  rowNumber: number | null;
+  logicalRecordNumber: number | null;
+  physicalLineStart: number | null;
+  physicalLineEnd: number | null;
+  boundingBoxPt: BoundingBox | null;
+  /** Sayfa sınırında birleştirilen parçaların kaynak konumları. */
+  fragmentLocations?: FragmentLocation[];
+}
+
+/** Birleştirilen bir parçanın sayfa/satır konumu. */
+export interface FragmentLocation {
   pageNumber: number | null;
   pageLineNumber: number | null;
   sheetName: string | null;
@@ -129,6 +144,8 @@ export interface InternalRecord {
   dataVolume: DataVolumeInfo | null;
   rawData: RawData;
   quality: Quality;
+  /** Tekrar/benzerlik grubu; kayıt bir gruba girmediyse null. */
+  tekrarGrubuId: string | null;
 }
 
 export interface ExportBoundingBox {
@@ -146,6 +163,24 @@ export interface ExportSource {
   arsiv_uyesi_adi: string | null;
   arsiv_uyesi_bicimi: FileFormat | null;
   arsiv_uyesi_sha256: string | null;
+  sayfa_no: number | null;
+  sayfa_satir_no: number | null;
+  sayfa_adi: string | null;
+  sayfa_sirasi: number | null;
+  satir_no: number | null;
+  mantiksal_kayit_no: number | null;
+  fiziksel_satir_baslangici: number | null;
+  fiziksel_satir_bitisi: number | null;
+  sinir_kutusu_pt: ExportBoundingBox | null;
+  /**
+   * Sayfa sınırında birleştirilen parçaların bütün kaynak konumları.
+   * Birleştirme yoksa alan bulunmaz.
+   */
+  parca_konumlari?: ExportFragmentLocation[];
+}
+
+/** Sayfa sınırında birleştirilen bir parçanın kaynak konumu. */
+export interface ExportFragmentLocation {
   sayfa_no: number | null;
   sayfa_satir_no: number | null;
   sayfa_adi: string | null;
@@ -232,6 +267,8 @@ export interface ExportRecord {
   veri_miktari?: ExportDataVolume | null;
   ham_veri: ExportRawData;
   kalite: ExportQuality;
+  /** Tekrar/benzerlik grubu; kayıt bir gruba girmediyse null. */
+  tekrar_grubu_id: string | null;
 }
 
 export type SourceUnitKind = "dosya" | "csv" | "excel_sayfasi" | "pdf_sayfasi" | "arsiv_uyesi";
@@ -253,6 +290,9 @@ export interface SourceUnitAccount {
   ocr_kullanildi: boolean;
   ilk_ayristirma_zamani_utc: string | null;
   son_ayristirma_zamani_utc: string | null;
+  /** Bu birimi çözen profil; karışık arşivlerde birim bazında değişebilir. */
+  profil_kimligi?: string | null;
+  profil_surumu?: string | null;
 }
 
 export interface SkippedItem {
@@ -283,6 +323,13 @@ export interface ManifestProfile {
   profil_surumu: string | null;
 }
 
+/** Manifestte kullanılan her profil ve kapsadığı kaynak birim sayısı. */
+export interface ManifestProfileUse {
+  profil_kimligi: string;
+  profil_surumu: string;
+  birim_sayisi: number;
+}
+
 export interface ManifestEnvironment {
   isleme_yontemi: "yerel_tarayici";
   ocr_motoru: string | null;
@@ -298,6 +345,8 @@ export interface ManifestSummary {
   inceleme_gerektiren_kayit_sayisi: number;
   reddedilen_aday_sayisi: number;
   yinelenen_aday_sayisi: number;
+  /** Bulunan tekrar/benzerlik çifti sayısı; kayıtlar silinmez. */
+  tekrar_grubu_sayisi: number;
   atlanan_satir_sayisi: number;
   hata_sayisi: number;
   uyari_sayisi: number;
@@ -318,6 +367,10 @@ export interface Manifest {
   disa_aktarim_dili: "tr-TR";
   kaynak_dosya: ManifestSourceFile;
   profil: ManifestProfile;
+  /** Aynı dosyada birden fazla profil kullanıldıysa true (ör. karışık operatörlü ZIP). */
+  profil_karmasik: boolean;
+  /** Dosya içinde kullanılan profiller ve kapsadıkları birim sayıları. */
+  kullanilan_profiller: ManifestProfileUse[];
   calisma_ortami: ManifestEnvironment;
   ozet: ManifestSummary;
   kaynak_birimleri: SourceUnitAccount[];

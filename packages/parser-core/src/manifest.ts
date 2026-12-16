@@ -6,6 +6,7 @@ import {
   type Manifest,
   type ManifestEnvironment,
   type ManifestError,
+  type ManifestProfileUse,
   type ManifestSummary,
   type SkippedItem,
   type SourceUnitAccount,
@@ -34,6 +35,9 @@ export interface ManifestBuildInput {
   bilgiSayisi?: number;
   engelleyiciUyariSayisi?: number;
   yinelenenAdaySayisi?: number;
+  tekrarGrubuSayisi?: number;
+  /** Dosya içinde kullanılan profiller; birden fazlaysa karışık profil bildirilir. */
+  profileUses?: readonly ManifestProfileUse[];
   accountingIssues: readonly string[];
   reportedRecordCount?: number | null;
   reportedCountScope?: "known" | "unknown";
@@ -77,6 +81,7 @@ function summarize(input: ManifestBuildInput): ManifestSummary {
     inceleme_gerektiren_kayit_sayisi: review,
     reddedilen_aday_sayisi: rejected,
     yinelenen_aday_sayisi: input.yinelenenAdaySayisi ?? 0,
+    tekrar_grubu_sayisi: input.tekrarGrubuSayisi ?? 0,
     atlanan_satir_sayisi: skipped,
     hata_sayisi: input.errors.length,
     uyari_sayisi: input.warningCount,
@@ -120,6 +125,8 @@ export function buildManifest(input: ManifestBuildInput): Manifest {
       profil_kimligi: input.profile?.id ?? null,
       profil_surumu: input.profile?.version ?? null,
     },
+    profil_karmasik: (input.profileUses?.length ?? 0) > 1,
+    kullanilan_profiller: [...(input.profileUses ?? [])],
     calisma_ortami: environment,
     ozet: summarize(input),
     kaynak_birimleri: [...input.units],
