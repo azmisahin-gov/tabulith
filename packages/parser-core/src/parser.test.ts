@@ -1,4 +1,6 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { PARSER_VERSION } from "./parser.js";
 import type { FileFormat } from "@tabulith/record-schema";
 import { ParserError } from "./errors.js";
 import { bytesInputSource } from "./input.js";
@@ -546,5 +548,14 @@ describe("createParser hata yolları", () => {
       true,
     );
     expect(events.some((event) => event.type === "complete")).toBe(true);
+  });
+});
+
+describe("Sürüm bildirimi", () => {
+  it("PARSER_VERSION paket sürümüyle aynıdır", () => {
+    const manifest = JSON.parse(
+      readFileSync(new URL("../package.json", import.meta.url), "utf8"),
+    ) as { version: string };
+    expect(PARSER_VERSION).toBe(manifest.version);
   });
 });

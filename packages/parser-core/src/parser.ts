@@ -38,7 +38,7 @@ import type {
   SkipCategory,
 } from "./types.js";
 
-export const PARSER_VERSION = "1.2.0";
+export const PARSER_VERSION = "1.6.1";
 export const DEFAULT_APP_VERSION = "1.0.0";
 
 const KNOWN_EXTENSIONS: Record<string, FileFormat> = {

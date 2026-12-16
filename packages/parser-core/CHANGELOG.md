@@ -1,5 +1,12 @@
 # @tabulith/parser-core
 
+## 1.6.1
+
+### Patch Changes
+
+- `PARSER_VERSION` paket sürümüyle eşitlendi; manifest `ayristirici_surumu` artık doğru sürümü
+  bildiriyor (önceden 1.2.0'da sabit kalmıştı).
+
 ## 1.6.0
 
 ### Minor Changes
