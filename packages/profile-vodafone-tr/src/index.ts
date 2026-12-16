@@ -81,7 +81,7 @@ export const vodafoneTrXlsxVerification: ProfileVerification = {
 
 export const vodafoneTrXlsxProfile: OperatorProfile = {
   id: VODAFONE_TR_XLSX_PROFILE_ID,
-  version: "1.1.1",
+  version: "1.1.3",
   organizationLabel: "Vodafone TR arama dökümü (XLSX, tam doğrulandı)",
   countryCode: "TR",
   timezone: "Europe/Istanbul",

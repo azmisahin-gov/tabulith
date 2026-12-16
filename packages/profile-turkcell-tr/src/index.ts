@@ -182,7 +182,7 @@ export const turkcellTrPdfVerification: ProfileVerification = {
 
 export const turkcellTrPdfProfile: OperatorProfile = {
   id: TURKCELL_TR_PDF_PROFILE_ID,
-  version: "1.2.0",
+  version: "1.2.2",
   organizationLabel: "Turkcell PDF arama dökümü (tam doğrulandı)",
   countryCode: "TR",
   timezone: "Europe/Istanbul",

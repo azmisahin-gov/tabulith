@@ -2,6 +2,16 @@
 
 Bütün önemli değişiklikler bu dosyada tutulur. Sürüm numaraları SemVer 2.0.0 izler.
 
+## 3.8.1 — 2026-12-16
+
+### Düzeltildi
+
+- Profil paket sürümleri ile profillerin iç `version` alanları hizalandı:
+  `profile-turkcell-tr` 1.2.2 ve `profile-vodafone-tr` 1.1.3. 3.8.0 tarball’larında
+  paket sürümü 1.2.1/1.1.2 iken iç alan 1.2.0/1.1.1 kalmıştı; arayüz yanlış profil
+  sürümü gösteriyordu.
+- Uygulama sürümü 3.8.1.
+
 ## 3.8.0 — 2026-12-16
 
 ### Eklendi

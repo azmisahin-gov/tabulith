@@ -90,7 +90,7 @@ describe("Vodafone TR XLSX profili — altın test", () => {
     expect(vodafoneTrXlsxProfiles).toEqual([vodafoneTrXlsxProfile]);
     expect(findVodafoneTrXlsxProfile("vodafone-tr-xlsx")).toBe(vodafoneTrXlsxProfile);
     expect(findVodafoneTrXlsxProfile("vodafone-tr")).toBeNull();
-    expect(vodafoneTrXlsxProfile.version).toBe("1.1.1");
+    expect(vodafoneTrXlsxProfile.version).toBe("1.1.3");
     expect(vodafoneTrXlsxProfile.testedFormats).toEqual(["xlsx"]);
     expect(vodafoneTrXlsxProfile.headerRow).toBe(3);
     expect(vodafoneTrXlsxProfile.timezone).toBe("Europe/Istanbul");
