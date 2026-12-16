@@ -2,6 +2,15 @@
 
 Bütün önemli değişiklikler bu dosyada tutulur. Sürüm numaraları SemVer 2.0.0 izler.
 
+## 3.9.1 — 2026-12-16
+
+### Düzeltildi
+
+- `@tabulith/export-csv` 1.3.0 ve `@tabulith/export-jsonl` 1.3.0: şema 1.3.0'ın
+  `tekrar_grubu_id` ve `kaynak.parca_konumlari` alanlarını taşır. CSV çıktısına
+  `tekrar_grubu_id` sütunu eklendi. 3.9.0 tarball'larında dışa aktarma paketleri
+  1.2.0 sürümüyle yayımlanmıştı; sürüm numarası içerikle hizalandı.
+
 ## 3.9.0 — 2026-12-16
 
 ### Eklendi
