@@ -1,5 +1,36 @@
 # Değişiklik Günlüğü — @tabulith/profile-vodafone-tr
 
+## 1.1.0 — 2026-12-16
+
+### Eklendi
+
+- TİP kod sözlüğü: `01` = VODAFONE ÇIKIŞLI ARAMA (ses, giden) ve `31` = VODAFONE ÇIKIŞLI SMS
+  (SMS, giden). Sözlük sürümü `2.0.0`; lejantta olmayan kodlar tür ve yön `bilinmiyor` olarak
+  `inceleme` durumuna ayrılır, kod uydurulmaz.
+- `footerPatterns`: `vodafone çıkışlı arama` ve `vodafone çıkışlı sms` lejant satırları veri
+  sayılmaz.
+- Altın testler: `01`/`31` tür-yön eşlemesi, saniye süresi, gün/ay/yıl tarih sırası, lejant
+  satırlarının veri sayılmaması, bilinmeyen kod (`99`), boş hücre ve şifreli/şifresiz eşitlik.
+
+### Değişti
+
+- `durationFormat`: `null` → `"seconds"`. Süre değeri tamsayı saniye olarak okunur;
+  `DURATION_AMBIGUOUS` artık üretilmez.
+- `timezoneSource`: `"profile"` → `"user"`. Belgede saat dilimi satırı yok; Europe/Istanbul
+  değeri kullanıcı teyidiyle kullanılır ve kayıtlar `TIMEZONE_ASSUMED` uyarısı taşır.
+- `dateFormat`/`timeFormat`/`dateTimeFormat` doğrulandı: `dd/MM/yyyy HH:mm:ss`, gün/ay/yıl.
+- Doğrulama düzeyi `structure` → `full`. `provisional` listesinde yalnız `reportedCountLabel`
+  kalır; bildirilen toplam satırı olmadığı için sayım mutabakatı karşılaştırılamıyor.
+- Geçici genel `footerPatterns` desenleri (`lejant`, `toplam`, `tip kodu`) doğrulanmış lejant
+  satırlarıyla değiştirildi.
+- Sentetik fixture lejant satırları `kod:açıklama` biçimine geçti; fixture'da bildirilen
+  toplam satırı yoktur. Şifreli fixture yeni içerikle yeniden üretildi.
+
+### Notlar
+
+- Paket ham kayıt, telefon numarası, parola veya gerçek belge sayısı içermez; fixture
+  numaraları `0555` sentetik aralığındadır.
+
 ## 1.0.0 — 2026-12-16
 
 ### Eklendi

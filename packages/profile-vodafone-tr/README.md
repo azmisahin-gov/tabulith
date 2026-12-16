@@ -2,11 +2,12 @@
 
 Vodafone TR arama dökümü (XLSX) için yayımlanabilir Tabulith operatör profili.
 
-## Durum: yapı doğrulandı (`level: "structure"`)
+## Durum: tam doğrulandı (`level: "full"`)
 
-Profil, şifreli bir Vodafone XLS/XLSX dökümünün **şifresiz yerel kopyasından** üretilen yapı
-raporundan (rapor sürümü 1.0.0) türetildi. Paket ham değer içermez: telefon numarası, isim,
-IMEI/IMSI, konum, mesaj içeriği, kaynakta bildirilen kayıt sayısı ve rapordaki maskeli
+Profil, şifreli bir Vodafone XLSX dökümünün **şifresiz yerel kopyasından** üretilen yapı
+raporundan (rapor sürümü 1.0.0) ve belge sahibinin verdiği TİP kod lejantı, süre biçimi,
+tarih sırası ve saat dilimi teyidinden türetildi. Paket ham değer içermez: telefon numarası,
+isim, IMEI/IMSI, konum, mesaj içeriği, kaynakta bildirilen kayıt sayısı ve rapordaki maskeli
 değerler pakete yazılmaz.
 
 Doğrulanan alanlar:
@@ -14,24 +15,25 @@ Doğrulanan alanlar:
 - Sütun başlıkları ve görsel sıra: `Sıra`, `Tip`, `Arayan`, `Aranan`, `Tarih-zaman`, `Süre`.
   `Sıra` yalnız kayıt sırasıdır ve eşlenmez.
 - Başlık 3. satırdadır; 1-2. satırlar metadata ve birleşik hücrelerdir, veri sayılmaz.
-- Tarih deseni `##/##/#### ##:##:##` → `dd/MM/yyyy HH:mm:ss`.
+- Tarih/saat biçimi `dd/MM/yyyy HH:mm:ss`; gün/ay/yıl sırası doğrulandı.
+- `durationFormat: "seconds"`; `Süre` sütunu tamsayı saniyedir.
+- TİP kod lejantı: `01` = VODAFONE ÇIKIŞLI ARAMA (ses, giden), `31` = VODAFONE ÇIKIŞLI SMS
+  (SMS, giden).
+- `footerPatterns`: `vodafone çıkışlı arama`, `vodafone çıkışlı sms`. Lejant satırları veri
+  sayılmaz.
+- Saat dilimi `Europe/Istanbul`, `timezoneSource: "user"`: belgede saat dilimi satırı yoktur,
+  değer kullanıcı teyidiyle kullanılır. Kayıtlar `TIMEZONE_ASSUMED` uyarısı taşır.
 - Tek çalışma sayfası, `A1:F5259`; bütün hücreler metin biçimindedir.
 - Yalnız `.xlsx` biçimi test edildi (`testedFormats: ["xlsx"]`): şifresiz ve OOXML Agile
   şifreli sentetik fixture'lar.
 
-Geçici (doğrulanmayı bekleyen) alanlar:
+Geçici (doğrulanmayı bekleyen) tek alan:
 
-- `dictionary`: TİP kod lejantı gelmedi. Sözlük **bilinçli olarak boştur**; kod uydurulmaz.
-  Bütün kayıtlar `TYPE_CODE_UNKNOWN` ve `DIRECTION_CODE_UNKNOWN` ile `inceleme` durumundadır.
-- `durationFormat`: `Süre` sütununun biçimi raporda yok. `null` bırakıldı; süre değeri
-  okunmaz (`DURATION_AMBIGUOUS`), ham değer korunur.
-- `timezone`: Belge saat dilimi satırı bildirmiyor. `Europe/Istanbul` profil düzeyinde
-  varsayıldı (`timezoneSource: "profile"`); kayıtlar `TIMEZONE_ASSUMED` uyarısı taşır.
-- `dateFormat` (gün/ay sırası): Desen gün/ay sırasını ayırmıyor; Türkçe belge geleneğine göre
-  gün/ay/yıl kabul edildi.
-- `footerPatterns`: Lejant metni raporda yok; yalnız genel Türkçe tablo başlıkları taşınır.
-- `reportedCountLabel`: Bildirilen kayıt sayısı satırı raporda yok; sayım karşılaştırması
-  yapılmaz.
+- `reportedCountLabel`: Belgede bildirilen toplam satırı yoktur. Alan `null` kalır; bildirilen
+  sayı okunmaz ve manifest `sayim_mutabakati` değeri `karsilastirilamiyor` olur.
+
+Lejantta bulunmayan bir TİP kodu görülürse tür ve yön `bilinmiyor` kalır, kayıt `inceleme`
+durumuna ayrılır. Kod uydurulmaz.
 
 ## Şifreleme
 
@@ -57,8 +59,9 @@ const run = await parser.createRun({
 
 ## Sentetik fixture'lar
 
-- `src/fixture.ts`: şifresiz sentetik XLSX üreticisi (metadata, başlık, boş hücre, bilinmeyen
-  kod, lejant ve toplam satırları). Bütün numaralar `0555` sentetik aralığındadır.
+- `src/fixture.ts`: şifresiz sentetik XLSX üreticisi (metadata, başlık, boş hücre, `01`/`31`
+  kodları, bilinmeyen kod `99`, `kod:açıklama` lejant satırları). Bütün numaralar `0555`
+  sentetik aralığındadır.
 - `fixtures/vodafone-sentetik-sifreli.xlsx`: aynı içeriğin OOXML Agile (AES-256-CBC +
   SHA-512, 100.000 spin) şifreli kopyası. Sentetik parola `sentetik-vodafone-parola` olup
   testlerde açıkça tanımlıdır; gerçek belge parolası değildir.
@@ -74,8 +77,8 @@ node scripts/generate-encrypted-xlsx.mjs \
 
 ## Sınırlar
 
-- Kod sözlüğü boş olduğu için kayıtların türü ve yönü `bilinmiyor` kalır; bu bir hata değil,
-  lejant gelene kadarki doğru davranıştır.
 - Profil yalnız `.xlsx` biçiminde test edildi; `.xls`, CSV, PDF ve ZIP kapsam dışıdır.
-- Bildirilen kayıt sayısı satırı doğrulanmadığı için `sayim_mutabakati` değeri
+- Saat dilimi kaynakta yoktur; kullanıcı teyitli varsayım kullanıldığı için kayıtlar
+  `TIMEZONE_ASSUMED` uyarısıyla `inceleme` durumundadır.
+- Bildirilen kayıt sayısı satırı olmadığı için `sayim_mutabakati` değeri
   `karsilastirilamiyor` olur.

@@ -6,8 +6,8 @@ import type { OperatorProfile } from "@tabulith/parser-core";
 /**
  * Geliştirici demosunda seçilebilen profiller.
  *
- * Yayımlanan ürün profilleri Turkcell PDF (tam doğrulandı) ve Vodafone TR XLSX
- * (yapı doğrulandı) profilleridir. `test-genel` yalnız adaptör davranışını denemek
+ * Yayımlanan ürün profilleri Turkcell PDF ve Vodafone TR XLSX profilleridir; ikisi de
+ * tam doğrulanmıştır. `test-genel` yalnız adaptör davranışını denemek
  * için kullanılan private test fixture'ıdır ve yayımlanmaz.
  */
 export const demoProfiles: readonly OperatorProfile[] = [

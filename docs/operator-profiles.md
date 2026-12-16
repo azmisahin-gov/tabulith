@@ -69,38 +69,35 @@ manifest `sayim_mutabakati` değeri kabul edilen + inceleme toplamıyla karşıl
 geliştirici demosu bu test profilini kullanır. Profil yoksa adaptörler
 `COLUMN_MAPPING_MISSING` hatası üretir; sahte başarı üretilmez.
 
-## Yayımlanan profil: Vodafone TR XLSX (yapı doğrulandı)
+## Yayımlanan profil: Vodafone TR XLSX (tam doğrulandı)
 
-`@tabulith/profile-vodafone-tr` 1.0.0, şifreli bir Vodafone XLS/XLSX dökümünün **şifresiz
-yerel kopyasından** üretilen yapı raporundan (rapor sürümü 1.0.0) türetildi. Rapor sütun
-başlıklarını ve tarih desenini içerir; TİP kod lejantını, süre biçimini, saat dilimi satırını
-ve bildirilen kayıt sayısı satırını içermez. Bu nedenle profil `level: "structure"` düzeyinde
-yayımlandı ve eksik alanlar `provisional` listesinde açıkça işaretlendi.
+`@tabulith/profile-vodafone-tr` 1.1.0, şifreli bir Vodafone XLSX dökümünün **şifresiz yerel
+kopyasından** üretilen yapı raporundan (rapor sürümü 1.0.0) ve belge sahibinin verdiği TİP kod
+lejantı, süre biçimi, tarih sırası ve saat dilimi teyidinden türetildi. Profil
+`level: "full"` düzeyinde yayımlandı; `provisional` listesinde yalnız `reportedCountLabel`
+kalır.
 
-| Alan                         | Durum      | Dayanak                                                           |
-| ---------------------------- | ---------- | ----------------------------------------------------------------- |
-| `columns`                    | Doğrulandı | Rapor başlıkları: Sıra, Tip, Arayan, Aranan, Tarih-zaman, Süre    |
-| `headerRow`                  | Doğrulandı | Başlık 3. satır; 1-2. satırlar metadata ve birleşik hücre         |
-| `dateTimeFormat` (desen)     | Doğrulandı | Rapordaki `##/##/#### ##:##:##` deseni                            |
-| `worksheetLayout`            | Doğrulandı | Tek çalışma sayfası, `A1:F5259`, veri 4. satırdan başlar          |
-| `reportedCountScope`         | Doğrulandı | Raporda bildirilen sayı satırı yok; karşılaştırma yapılmaz        |
-| `testedFormats`              | Doğrulandı | Yalnız `.xlsx` (şifresiz ve OOXML Agile şifreli) test edildi      |
-| `dictionary`                 | Geçici     | TİP kod lejantı gelmedi; sözlük bilinçli olarak **boş**           |
-| `dateFormat` (gün/ay sırası) | Geçici     | Desen gün/ay sırasını ayırmıyor; Türkçe gelenek (gün/ay/yıl)      |
-| `durationFormat`             | Geçici     | Süre sütununun biçimi raporda yok; `null` bırakıldı               |
-| `timezone`                   | Geçici     | Belge saat dilimi satırı bildirmiyor; `timezoneSource: "profile"` |
-| `footerPatterns`             | Geçici     | Lejant metni raporda yok; yalnız genel Türkçe tablo başlıkları    |
-| `reportedCountLabel`         | Geçici     | Bildirilen kayıt sayısı satırı raporda yok                        |
+| Alan                                           | Durum      | Dayanak                                                                     |
+| ---------------------------------------------- | ---------- | --------------------------------------------------------------------------- |
+| `columns`                                      | Doğrulandı | Rapor başlıkları: Sıra, Tip, Arayan, Aranan, Tarih-zaman, Süre              |
+| `headerRow`                                    | Doğrulandı | Başlık 3. satır; 1-2. satırlar metadata ve birleşik hücre                   |
+| `dateFormat` / `timeFormat` / `dateTimeFormat` | Doğrulandı | `dd/MM/yyyy HH:mm:ss`; gün/ay/yıl sırası teyit edildi                       |
+| `durationFormat`                               | Doğrulandı | `Süre` sütunu tamsayı saniye → `"seconds"`                                  |
+| `dictionary`                                   | Doğrulandı | Lejant: `01` ses/giden, `31` SMS/giden                                      |
+| `footerPatterns`                               | Doğrulandı | `01:VODAFONE ÇIKIŞLI ARAMA`, `31:VODAFONE ÇIKIŞLI SMS` lejant satırları     |
+| `timezone`                                     | Doğrulandı | Belgede saat dilimi satırı yok; kullanıcı Europe/Istanbul teyidi (`"user"`) |
+| `worksheetLayout`                              | Doğrulandı | Tek çalışma sayfası, `A1:F5259`, veri 4. satırdan başlar                    |
+| `reportedCountScope`                           | Doğrulandı | Belgede bildirilen sayı satırı yok; karşılaştırma yapılmaz                  |
+| `testedFormats`                                | Doğrulandı | Yalnız `.xlsx` (şifresiz ve OOXML Agile şifreli) test edildi                |
+| `reportedCountLabel`                           | Geçici     | Bildirilen kayıt sayısı satırı belgede yok                                  |
 
-`vodafoneTrXlsxVerification.level = "structure"` ve `provisional` listesi yukarıdaki geçici
-alanları içerir. Sözlük boş olduğu için her kayıt `TYPE_CODE_UNKNOWN` ve
-`DIRECTION_CODE_UNKNOWN` uyarısıyla `inceleme` durumuna ayrılır; kod uydurulmaz. Süre biçimi
-doğrulanmadığı için süre değeri okunmaz (`DURATION_AMBIGUOUS`), ham değer korunur. Saat
-dilimi profil düzeyinde varsayıldığı için kayıtlar `TIMEZONE_ASSUMED` uyarısı taşır.
-
-Profilin `full` düzeyine taşınması için gereken bilgi: TİP kod lejantı (`kod = açıklama`),
-süre sütununun biçimi, saat dilimi satırının varlığı ve gün/ay sırası. Ham kayıt gönderilmesi
-gerekmez; yalnız bu üstbilgi/lejant bilgisi yeterlidir.
+`vodafoneTrXlsxVerification.level = "full"` ve `provisional` listesi yalnız
+`reportedCountLabel` alanını içerir. `01` ve `31` kodları ses/SMS ve giden olarak eşlenir;
+lejantta bulunmayan kodlar (ör. `99`) tür ve yön `bilinmiyor` olarak `inceleme` durumuna
+ayrılır, kod uydurulmaz. Süre tamsayı saniye olarak okunur. Saat dilimi belgede olmadığı ve
+kullanıcı teyidi kullanıldığı için kayıtlar `TIMEZONE_ASSUMED` uyarısı taşır ve `inceleme`
+durumunda kalır. Bildirilen toplam satırı olmadığı için `sayim_mutabakati` değeri
+`karsilastirilamiyor` olur.
 
 Şifreleme: belge `.xlsx` (OOXML) olduğu için Agile ve Standard şifreleme desteklenen
 kapsamdadır ve adaptör testleri bunu kapsar. Eski `.xls` + BIFF `FILEPASS` biçimi
@@ -118,9 +115,9 @@ desteklenmez; adaptör bu dosyayı `ENCRYPTION_UNSUPPORTED` ile açıkça redded
 ## Uygulama ve SDK kullanımı
 
 SDK tüketicisi `OperatorProfile` nesnesini kendisi oluşturup `createRun({ profile })`
-çağrısına verir. 3.6.0 ile iki yayımlanmış profil paketi vardır:
+çağrısına verir. 3.7.0 ile iki yayımlanmış profil paketi vardır:
 `findTurkcellTrPdfProfile` (Turkcell PDF, tam doğrulandı) ve `findVodafoneTrXlsxProfile`
-(Vodafone TR XLSX, yapı doğrulandı). Genel veya operatör dışı profil yoktur; motor içinde
+(Vodafone TR XLSX, tam doğrulandı). Genel veya operatör dışı profil yoktur; motor içinde
 operatöre özel kod bulunmaz. Tüketici, seçili profilin `testedFormats` listesine bakarak
 dosya biçiminin profil tarafından desteklenip desteklenmediğini denetlemelidir.
 OCR ile üretilen metinlerde tip ve yön alanları yalnız seçili profilin sözlüğüyle kesinleşir.
