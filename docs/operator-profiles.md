@@ -54,8 +54,13 @@ içermez; kaynakta bildirilen kayıt sayısı da pakete yazılmaz, yalnız okuna
 
 Yön yalnız TİP kodu açıklamasında açıkça geçiyorsa atanır: "Arama" → giden, "Aranma" →
 gelen, "yönlendirme" → yönlendirilen. `YÖNLENDİRME` sütunu belgede tamamen boştur; boş hücre
-kaydırmaya yol açmaz. Açıklaması yön belirtmeyen kodlarda (ör. `10`, `50`, `80`) yön
-`bilinmiyor` kalır ve kayıt `inceleme` durumuna ayrılır; bu bir hata değil, doğru davranıştır.
+kaydırmaya yol açmaz.
+
+Ek olarak `10` (Telefon) ve `90` (SMS) kodları **giden** olarak eşlendi: bu döküm türünde
+`ARAYAN` her satırda sorgulanan MSISDN'dir ve belge sahibi tüm kayıtların giden olduğunu teyit
+etmiştir. Eş kodlar `30` ve `80` yönsüz bırakıldı; bir dökümde görülürlerse yön `bilinmiyor`
+kalır ve kayıt `inceleme` durumuna ayrılır. Diğer yönsüz kodlarda (ör. `50–55`) da davranış
+aynıdır; bu bir hata değil, doğru davranıştır.
 
 `reportedCountLabel` ile `Tespit edilen kayıt sayısı` satırı okunur. Satır veri sayılmaz ve
 manifest `sayim_mutabakati` değeri kabul edilen + inceleme toplamıyla karşılaştırılır.

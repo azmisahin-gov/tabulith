@@ -1,6 +1,6 @@
 {
   "name": "@tabulith/profile-turkcell-tr",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Tabulith Turkcell PDF arama dökümü profili: yapı doğrulandı, sütun ve kod eşlemesi geçici",
   "license": "Apache-2.0",
   "type": "module",

@@ -83,7 +83,10 @@ describe("Turkcell PDF profili — altın test", () => {
     expect(byCode.get("26")).toMatchObject({ recordType: "sms", direction: "incoming" });
     expect(byCode.get("50")).toMatchObject({ recordType: "mms" });
     // Açıklaması yön belirtmeyen kodlarda yön atanmaz.
-    expect(byCode.get("10")?.direction).toBeUndefined();
+    // Belge sahibi teyidiyle giden: 10 ve 90. Eş kodlar 30/80 yönsüz kalır.
+    expect(byCode.get("10")).toMatchObject({ recordType: "voice", direction: "outgoing" });
+    expect(byCode.get("90")).toMatchObject({ recordType: "sms", direction: "outgoing" });
+    expect(byCode.get("30")?.direction).toBeUndefined();
     expect(byCode.get("80")?.direction).toBeUndefined();
     expect(byCode.get("99")).toBeUndefined();
   });
@@ -133,14 +136,14 @@ describe("Turkcell PDF profili — altın test", () => {
       {
         page: 1,
         type: "voice",
-        direction: "unknown",
+        direction: "outgoing",
         rawType: "10",
         caller: "+905553330003",
         callee: "+905554440004",
         seconds: 61,
         local: "2023-09-17T10:20:30+03:00",
         utc: "2023-09-17T07:20:30.000Z",
-        status: "review",
+        status: "accepted",
       },
       {
         page: 2,
@@ -223,14 +226,14 @@ describe("Turkcell PDF profili — altın test", () => {
     expect(unknownType[0]?.quality.warningCodes).toContain("TYPE_CODE_UNKNOWN");
     expect(unknownType[0]?.quality.status).toBe("review");
 
-    for (const code of ["10", "50", "80"]) {
+    for (const code of ["50", "80"]) {
       const record = records.find((item) => item.classification.rawTypeCode === code);
       expect(record?.classification.direction).toBe("unknown");
       expect(record?.quality.warningCodes).toContain("DIRECTION_CODE_UNKNOWN");
       expect(record?.quality.status).toBe("review");
     }
 
-    for (const code of ["14", "18", "40", "26"]) {
+    for (const code of ["14", "18", "40", "26", "10"]) {
       const record = records.find((item) => item.classification.rawTypeCode === code);
       expect(record?.quality.status).toBe("accepted");
       expect(record?.quality.warningCodes).toEqual([]);
@@ -271,8 +274,8 @@ describe("Turkcell PDF profili — altın test", () => {
     const accepted = manifest.ozet.kabul_edilen_kayit_sayisi;
     const review = manifest.ozet.inceleme_gerektiren_kayit_sayisi;
     expect(accepted + review).toBe(FIXTURE_REPORTED_COUNT);
-    expect(accepted).toBe(4);
-    expect(review).toBe(4);
+    expect(accepted).toBe(5);
+    expect(review).toBe(3);
     expect(manifest.ozet.aday_kayit_sayisi).toBe(FIXTURE_REPORTED_COUNT);
     expect(manifest.ozet.sayim_mutabakati).toBe("eslesti");
     expect(manifest.profil.profil_kimligi).toBe("turkcell-tr-pdf");

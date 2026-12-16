@@ -1,5 +1,13 @@
 # Değişiklik Günlüğü — @tabulith/profile-turkcell-tr
 
+## 1.2.0 — 2026-12-16
+
+### Değişti
+
+- TİP `10` (Telefon) ve `90` (SMS) kodlarına giden yönü eklendi (belge sahibi teyidi; bu
+  döküm türünde `ARAYAN` = sorgulanan MSISDN).
+- `30` ve `80` yönsüz bırakıldı; görülürlerse inceleme üretir.
+
 ## 1.1.0 — 2026-12-15
 
 ### Eklendi

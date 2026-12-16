@@ -25,10 +25,22 @@ export const turkcellTrPdfDictionary: CodeDictionary = {
   id: "turkcell-tr-pdf",
   version: "2.0.0",
   entries: [
-    { rawCode: "10", recordType: "voice", description: "Telefon" },
+    {
+      rawCode: "10",
+      recordType: "voice",
+      // Lejant yön belirtmiyor; bu döküm türünde ARAYAN = sorgulanan MSISDN olduğu
+      // ve tüm kayıtlar giden olduğu belge sahibince teyit edildi (bkz. notes).
+      direction: "outgoing",
+      description: "Telefon",
+    },
     { rawCode: "30", recordType: "voice", description: "Telefon" },
     { rawCode: "80", recordType: "sms", description: "SMS" },
-    { rawCode: "90", recordType: "sms", description: "SMS" },
+    {
+      rawCode: "90",
+      recordType: "sms",
+      direction: "outgoing",
+      description: "SMS",
+    },
     { rawCode: "25", recordType: "voice", description: "Uluslararası dolaşım" },
     { rawCode: "35", recordType: "voice", description: "Uluslararası dolaşım" },
     { rawCode: "40", recordType: "voice", direction: "redirected", description: "Yönlendirme" },
@@ -163,13 +175,14 @@ export const turkcellTrPdfVerification: ProfileVerification = {
   provisional: [],
   note:
     "Sütun başlıkları ve TİP kod lejantı belgenin kendi başlık satırından ve lejantından " +
-    "doğrulandı. Yön yalnız açıklamasında geçen kodlarda atanır; belirsiz yönler bilinmiyor " +
-    "kalır ve kayıt inceleme durumuna ayrılır.",
+    "doğrulandı. Yön, lejantta açıkça geçen kodlarda ve bu döküm türünün tamamı giden " +
+    "olduğu için 10/90 kodlarında atanır (belge sahibi teyidi). Diğer yönsüz kodlar " +
+    "bilinmiyor kalır ve kayıt inceleme durumuna ayrılır.",
 };
 
 export const turkcellTrPdfProfile: OperatorProfile = {
   id: TURKCELL_TR_PDF_PROFILE_ID,
-  version: "1.1.0",
+  version: "1.2.0",
   organizationLabel: "Turkcell PDF arama dökümü (tam doğrulandı)",
   countryCode: "TR",
   timezone: "Europe/Istanbul",
@@ -227,9 +240,11 @@ export const turkcellTrPdfProfile: OperatorProfile = {
   dictionary: turkcellTrPdfDictionary,
   notes:
     "Sütun başlıkları (TİP, ARAYAN, ARANAN, YÖNLENDİRME, TARİH/SAAT, SÜRE) ve TİP kod " +
-    "lejantı belgeyle doğrulandı. YÖNLENDİRME sütunu belgede boştur; yön yalnız TİP kodu " +
-    "açıklamasından çıkarılır. Açıklaması yön belirtmeyen kodlarda yön bilinmiyor kalır ve " +
-    "kayıt inceleme durumuna ayrılır.",
+    "lejantı belgeyle doğrulandı. YÖNLENDİRME sütunu belgede boştur. Bu döküm türünde " +
+    "ARAYAN her satırda sorgulanan MSISDN'dir ve belge sahibi tüm kayıtların giden olduğunu " +
+    "teyit etmiştir; lejantı yön belirtmeyen 10 (Telefon) ve 90 (SMS) kodları bu nedenle " +
+    "giden olarak eşlendi. Eş kodlar 30 ve 80 yönsüz bırakıldı; bir dökümde görülürse yön " +
+    "bilinmiyor kalır ve kayıt inceleme durumuna ayrılır.",
   validFrom: null,
   validTo: null,
   testedFormats: ["pdf"],
