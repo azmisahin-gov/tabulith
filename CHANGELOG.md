@@ -2,6 +2,15 @@
 
 Bütün önemli değişiklikler bu dosyada tutulur. Sürüm numaraları SemVer 2.0.0 izler.
 
+## 3.5.1 — 2026-12-16
+
+### Düzeltildi
+
+- `@tabulith/parser-core` manifestteki `ayristirici_surumu` alanı **1.2.0** olarak sabit kalmıştı;
+  kurulu paket 1.6.0 olsa da rapor “Tabulith parser 1.2.0” yazıyordu. `PARSER_VERSION` paket
+  sürümüne eşitlendi ve bunu doğrulayan test eklendi.
+- `@tabulith/parser-core` 1.6.1; sürüm 3.5.1.
+
 ## 3.5.0 — 2026-12-16
 
 ### Eklendi
