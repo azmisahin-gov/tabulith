@@ -76,6 +76,7 @@ oluşturulur ve yalnız sizin başlattığınız indirme ile kaydedilir.
 - [3.2.0 sürüm notları](docs/release-notes-3.2.0.md)
 - [3.6.0 sürüm notları](docs/release-notes-3.6.0.md)
 - [3.7.0 sürüm notları](docs/release-notes-3.7.0.md)
+- [3.7.1 sürüm notları](docs/release-notes-3.7.1.md)
 - [Veri şeması](docs/data-schema.md)
 - [Desteklenen biçimler](docs/supported-formats.md)
 - [Gizlilik](docs/privacy.md)
@@ -94,7 +95,7 @@ oluşturulur ve yalnız sizin başlattığınız indirme ile kaydedilir.
   `FILEPASS` şifrelemesi desteklenmez. Şifreli `.xls` dosyası `ENCRYPTION_UNSUPPORTED`
   hatasıyla açıkça reddedilir; parola doğru olsa da destek varmış gibi davranılmaz.
 - Yayımlanan operatör profilleri: `@tabulith/profile-turkcell-tr` 1.2.0 (**tam doğrulandı**)
-  ve `@tabulith/profile-vodafone-tr` 1.1.0 (**tam doğrulandı**). Turkcell PDF profilinde
+  ve `@tabulith/profile-vodafone-tr` 1.1.1 (**tam doğrulandı**). Turkcell PDF profilinde
   sütun başlıkları (TİP, ARAYAN, ARANAN, YÖNLENDİRME, TARİH/SAAT, SÜRE), TİP kod lejantı ve
   `Zaman Dilimi: Europe/Istanbul` belgeyle eşleşir. YÖNLENDİRME sütunu belgede boştur; yön
   yalnız TİP kodu açıklamasından çıkarılır. Açıklaması yön belirtmeyen kodlarda yön
@@ -103,7 +104,8 @@ oluşturulur ve yalnız sizin başlattığınız indirme ile kaydedilir.
   SMS/giden), saniye cinsinden süre ve `dd/MM/yyyy HH:mm:ss` tarih sırası doğrulandı.
   Lejantta bulunmayan kodlar tür ve yön `bilinmiyor` olarak `inceleme` durumuna ayrılır.
   Belgede saat dilimi satırı yoktur; `Europe/Istanbul` kullanıcı teyidiyle kullanılır
-  (`timezoneSource: "user"`), bu nedenle kayıtlar `TIMEZONE_ASSUMED` uyarısı taşır.
+  (`timezoneSource: "user"`). Kayıtlar engelleyici olmayan `TIMEZONE_USER_CONFIRMED` bilgi
+  kodunu taşır ve doğru sınıflandırıldıklarında `sorunsuz` kalır.
   Bildirilen toplam satırı olmadığı için `sayim_mutabakati` karşılaştırılamaz. Profil yalnız
   `.xlsx` biçiminde test edildi; `.xls` biçimi `testedFormats` dışındadır.
 - `@tabulith/test-profile` yalnız testlerde kullanılan private bir fixture’dır; ürün profili

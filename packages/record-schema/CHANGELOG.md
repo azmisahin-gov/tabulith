@@ -1,5 +1,13 @@
 # @tabulith/record-schema
 
+## 1.3.1
+
+### Patch Changes
+
+- `TIMEZONE_USER_CONFIRMED` uyarı kodu eklendi ve `NON_BLOCKING_WARNING_CODES` içinde yer alır.
+  Kaynakta saat dilimi yokken kullanıcının açık teyidi kaydı incelemeye almaz.
+- `TIMEZONE_ASSUMED` açıklaması yalnız profil varsayımını anlatacak biçimde daraltıldı.
+
 ## 1.3.0
 
 ### Minor Changes

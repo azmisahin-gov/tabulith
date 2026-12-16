@@ -74,8 +74,12 @@ export const WARNING_CATALOG = {
     suggestion: "Profilde IANA saat dilimini açıkça tanımlayın.",
   },
   TIMEZONE_ASSUMED: {
-    message: "Saat dilimi kaynakta yok; profil veya kullanıcı varsayımı kullanıldı.",
+    message: "Saat dilimi kaynakta yok; profil varsayımı kullanıldı.",
     suggestion: "Tarihsel doğruluk için kaynak saat dilimini teyit edin.",
+  },
+  TIMEZONE_USER_CONFIRMED: {
+    message: "Saat dilimi kaynakta yok; kullanıcı teyidiyle belirlendi.",
+    suggestion: "Teyit edilen saat dilimi belgede yazılıysa kaynak satırıyla eşleştirin.",
   },
   DATE_AMBIGUOUS: {
     message: "Tarih biçimi belirsiz; gün/ay sırası otomatik yorumlanmadı.",
@@ -355,13 +359,16 @@ export function describeError(code: string): DescribedCode {
  * Kaydı `inceleme` durumuna taşımayan bilgi kodları.
  *
  * Kısa kodlar ve 444/850 servis numaraları geçerli numaralardır; yalnız abone
- * hattı olmadıkları için E.164 üretilmez. Bunlar veri kalitesi sorunu değildir,
- * bu nedenle kayıt `sorunsuz` kalır ve kod bilgi olarak raporlanır.
+ * hattı olmadıkları için E.164 üretilmez. `TIMEZONE_USER_CONFIRMED` ise kaynakta saat
+ * dilimi olmadığında kullanıcının açık teyidini bildirir; profil varsayımından farklıdır.
+ * Bunlar veri kalitesi sorunu değildir, bu nedenle kayıt `sorunsuz` kalır ve kod bilgi
+ * olarak raporlanır.
  */
 export const NON_BLOCKING_WARNING_CODES: ReadonlySet<string> = new Set([
   "PHONE_SERVICE_NUMBER",
   "PHONE_SHORT_CODE",
   "PHONE_INTERNATIONAL",
+  "TIMEZONE_USER_CONFIRMED",
 ]);
 
 export function isBlockingWarning(code: string): boolean {

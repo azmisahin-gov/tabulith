@@ -1,6 +1,6 @@
 {
   "name": "@tabulith/parser-core",
-  "version": "1.6.1",
+  "version": "1.6.2",
   "description": "Tabulith adaptör orkestrasyonu, olay akışı, kaynak muhasebesi ve manifest üretimi",
   "license": "Apache-2.0",
   "type": "module",

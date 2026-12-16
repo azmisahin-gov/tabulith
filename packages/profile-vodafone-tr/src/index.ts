@@ -73,14 +73,15 @@ export const vodafoneTrXlsxVerification: ProfileVerification = {
     "(dd/MM/yyyy HH:mm:ss, gün/ay/yıl sırası) ve TİP kod lejantı doğrulandı: " +
     "01 = VODAFONE ÇIKIŞLI ARAMA (ses, giden), 31 = VODAFONE ÇIKIŞLI SMS (SMS, giden). " +
     "Süre sütunu tamsayı saniyedir. Belgede saat dilimi satırı yoktur; kullanıcı Vodafone TR " +
-    'için Europe/Istanbul teyidini verdi, bu nedenle timezoneSource "user" işaretlendi. ' +
+    'için Europe/Istanbul teyidini verdi, bu nedenle timezoneSource "user" işaretlendi ve ' +
+    "kayıtlar engelleyici olmayan TIMEZONE_USER_CONFIRMED bilgi kodunu taşır. " +
     "Bildirilen toplam satırı yoktur; sayım mutabakatı karşılaştırılamıyor ve " +
     "reportedCountLabel null kalır.",
 };
 
 export const vodafoneTrXlsxProfile: OperatorProfile = {
   id: VODAFONE_TR_XLSX_PROFILE_ID,
-  version: "1.1.0",
+  version: "1.1.1",
   organizationLabel: "Vodafone TR arama dökümü (XLSX, tam doğrulandı)",
   countryCode: "TR",
   timezone: "Europe/Istanbul",
@@ -126,8 +127,8 @@ export const vodafoneTrXlsxProfile: OperatorProfile = {
     "yalnız kayıt sırasıdır ve eşlenmez. TİP kod lejantı: 01 ses/giden, 31 SMS/giden; " +
     "lejantta olmayan kodlar tür ve yön bilinmiyor olarak incelemede kalır. Süre tamsayı " +
     "saniyedir. Saat dilimi belgede yoktur; kullanıcı Europe/Istanbul teyidi verdi " +
-    "(timezoneSource: user), kayıtlar TIMEZONE_ASSUMED uyarısı taşır. Bildirilen toplam " +
-    "satırı yoktur; sayım mutabakatı karşılaştırılamıyor.",
+    "(timezoneSource: user) ve kayıtlar engelleyici olmayan TIMEZONE_USER_CONFIRMED bilgi " +
+    "kodunu taşır. Bildirilen toplam satırı yoktur; sayım mutabakatı karşılaştırılamıyor.",
   validFrom: null,
   validTo: null,
   testedFormats: ["xlsx"],

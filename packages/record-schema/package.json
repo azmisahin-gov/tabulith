@@ -1,6 +1,6 @@
 {
   "name": "@tabulith/record-schema",
-  "version": "1.3.0",
+  "version": "1.3.1",
   "description": "Tabulith kayıt, manifest ve Türkçe dışa aktarma şeması",
   "license": "Apache-2.0",
   "type": "module",

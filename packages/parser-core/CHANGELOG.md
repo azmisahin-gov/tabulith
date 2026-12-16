@@ -1,5 +1,14 @@
 # @tabulith/parser-core
 
+## 1.6.2
+
+### Patch Changes
+
+- Kullanıcı teyitli saat dilimi varsayım sayılmıyor: `timezoneSource: "user"` için
+  `TIMEZONE_ASSUMED` yerine engelleyici olmayan `TIMEZONE_USER_CONFIRMED` bilgi kodu üretilir.
+  `timezoneSource: "profile"` davranışı aynı kalır (`TIMEZONE_ASSUMED`, kayıt `inceleme`);
+  `timezoneSource: "source"` hiç uyarı üretmez.
+
 ## 1.6.1
 
 ### Patch Changes

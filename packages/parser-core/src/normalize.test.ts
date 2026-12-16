@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { isBlockingWarning } from "@tabulith/record-schema";
 import { buildRecordId } from "./hashing.js";
 import {
   classifyCodes,
@@ -132,6 +133,48 @@ describe("parseDateTimeFields", () => {
     expect(result.timezone).toBe("Europe/Istanbul");
     expect(result.timezoneSource).toBe("profile");
     expect(result.warningCodes).toContain("TIMEZONE_ASSUMED");
+  });
+
+  it("profil varsayımını incelemeye alır, kullanıcı teyidini bilgi kodu sayar", () => {
+    const assumed = parseDateTimeFields(
+      { dateTime: "01.02.2026 10:00:00", date: null, time: null },
+      profile,
+    );
+    expect(assumed.warningCodes).toContain("TIMEZONE_ASSUMED");
+    expect(assumed.warningCodes).not.toContain("TIMEZONE_USER_CONFIRMED");
+    expect(assumed.warningCodes.some(isBlockingWarning)).toBe(true);
+
+    const confirmed = parseDateTimeFields(
+      { dateTime: "01.02.2026 10:00:00", date: null, time: null },
+      { ...profile, timezoneSource: "user" },
+    );
+    expect(confirmed.timezoneSource).toBe("user");
+    expect(confirmed.localStart).toBe("2026-02-01T10:00:00+03:00");
+    expect(confirmed.utcStart).toBe("2026-02-01T07:00:00.000Z");
+    expect(confirmed.warningCodes).toContain("TIMEZONE_USER_CONFIRMED");
+    expect(confirmed.warningCodes).not.toContain("TIMEZONE_ASSUMED");
+    expect(confirmed.warningCodes.some(isBlockingWarning)).toBe(false);
+  });
+
+  it("kullanıcı teyidini override ile de kabul eder", () => {
+    const result = parseDateTimeFields(
+      { dateTime: "01.02.2026 10:00:00", date: null, time: null },
+      { ...profile, timezoneSource: "unknown" },
+      { timezone: "Europe/Istanbul", timezoneSource: "user" },
+    );
+    expect(result.timezoneSource).toBe("user");
+    expect(result.warningCodes).toEqual(["TIMEZONE_USER_CONFIRMED"]);
+  });
+
+  it("kaynak saat diliminde hiçbir saat dilimi uyarısı üretmez", () => {
+    const result = parseDateTimeFields(
+      { dateTime: "01.02.2026 10:00:00", date: null, time: null },
+      { ...profile, timezoneSource: "source" },
+    );
+    expect(result.timezoneSource).toBe("source");
+    expect(result.warningCodes).not.toContain("TIMEZONE_ASSUMED");
+    expect(result.warningCodes).not.toContain("TIMEZONE_USER_CONFIRMED");
+    expect(result.warningCodes).toEqual([]);
   });
 
   it("ayrı tarih ve saat sütunlarını birleştirir", () => {
