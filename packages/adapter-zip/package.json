@@ -29,7 +29,7 @@
     "@tabulith/adapter-xlsx": "workspace:*",
     "@tabulith/parser-core": "workspace:*",
     "@tabulith/record-schema": "workspace:*",
-    "@zip.js/zip.js": "^2.25.1"
+    "@zip.js/zip.js": "^2.27.0"
   },
   "devDependencies": {
     "@tabulith/test-profile": "workspace:*"
